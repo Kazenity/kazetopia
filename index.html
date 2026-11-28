@@ -4907,7 +4907,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }).catch(fehler);
     if (tab === 'protokoll') rpc('admin_protokoll', { p_tage: protoTage }).then(function (p) {
       p = p || [];
-      var KAT = [['alle', 'Alle'], ['kauf', '🛍️ Käufe'], ['glueck', '🍀 Glück'], ['freund', '🤝 Freunde'], ['code', '🎟️ Codes'], ['werben', '🌱 Werben'], ['feedback', '💡 Feedback'], ['konto', '👤 Konten']];
+      var KAT = [['alle', 'Alle'], ['kauf', '🛍️ Käufe'], ['glueck', '🍀 Glück'], ['freund', '🤝 Freunde'], ['code', '🎟️ Codes'], ['werben', '🌱 Werben'], ['feedback', '💡 Feedback'], ['konto', '👤 Konten'], ['einladung', '💌 Einladungen']];
       var zahlen = {}; p.forEach(function (x) { zahlen[x.k] = (zahlen[x.k] || 0) + 1; });
       function nm(l) { return '<b' + fs(l) + '>' + esc(prof(l).n || l) + '</b>'; }
       function zeile(x) {
@@ -4919,6 +4919,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         else if (x.k === 'werben') { i = '🌱'; t = nm(x.l) + ' hat ' + nm(d.g) + ' eingeladen <span class="leise">· ' + (d.s === 'belohnt' ? '✅ belohnt' : d.s === 'abgelehnt' ? '✖️ abgelehnt' : '⏳ wartet') + '</span>'; }
         else if (x.k === 'feedback') { i = '💡'; t = nm(x.l) + ' hat Feedback geschickt <span class="leise">· ' + esc(({ neu: 'neu', in_arbeit: 'in Bearbeitung', hilfreich: 'hilfreich', umgesetzt: 'umgesetzt', abgelehnt: 'passt nicht' })[d.s] || d.s) + '</span>'; }
         else if (x.k === 'konto') { i = '👤'; t = 'Neues Konto: ' + nm(x.l); }
+        else if (x.k === 'einladung') { i = '💌'; t = 'Bot hat ' + nm(x.l) + ' im Chat eingeladen' + (d.z ? ' <span class="leise">· ' + zahl(d.z) + ' Zeni</span>' : '') + ' <span class="leise">· ' + (d.m ? (new Date(d.m) >= new Date(x.t) ? '✅ hat sich angemeldet' : '✅ war schon Mitglied') : '⏳ noch nicht angemeldet') + '</span>'; }
         return '<div class="protz"><span class="proti">' + i + '</span><span class="prott">' + t + '</span><span class="leise protw">' + wann(x.t) + '</span></div>';
       }
       var liste = protoFilter === 'alle' ? p : p.filter(function (x) { return x.k === protoFilter; });
