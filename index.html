@@ -3848,6 +3848,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (a.siegerC) sub.push('Im Chat vorne: ' + zName(a.siegerC.l) + ' mit ' + zahl(a.siegerC.v) + ' Nachrichten.');
     if (sub.length) h += '<div class="ztg-sub">' + sub.join(' ') + '</div>';
     if (a.kolumne) h += '<div class="ztg-teil"><h4>✍️ Kazes Kolumne</h4><div class="ztg-kol">' + esc(a.kolumne) + '</div></div>';
+    if (a.glueckspilz && a.glueckspilz.l) h += '<div class="ztg-teil"><h4>🍀 Glückspilz der Woche</h4><div class="ztg-z">🎲 ' + zName(a.glueckspilz.l) + ' hat bei Zeni or Zero alles riskiert – <b>+' + zahl(a.glueckspilz.d) + ' Zeni</b> <span class="leise">(+' + a.glueckspilz.p + ' %)</span></div></div>';
     if (a.auf && a.auf.length) h += '<div class="ztg-teil"><h4>📈 Aufsteiger der Woche</h4><div class="ztg-z">' + a.auf.map(function (x, k) { return ['🥇', '🥈', '🥉'][k] + ' ' + zName(x.l) + ' <span class="leise">+' + zahl(x.p) + ' Plätze</span>'; }).join('<br>') + '</div></div>';
     if (a.topW && a.topW.length) h += '<div class="ztg-teil"><h4>⏱️ Am längsten dabei</h4><div class="ztg-z">' + a.topW.map(function (x, k) { return (k + 1) + '. ' + zName(x.l) + ' <span class="leise">' + String(x.v).replace('.', ',') + ' Std.</span>'; }).join('<br>') + '</div></div>';
     if (a.topC && a.topC.length) h += '<div class="ztg-teil"><h4>💬 Die fleißigsten Chatter</h4><div class="ztg-z">' + a.topC.map(function (x, k) { return (k + 1) + '. ' + zName(x.l) + ' <span class="leise">' + zahl(x.v) + '</span>'; }).join('<br>') + '</div></div>';
