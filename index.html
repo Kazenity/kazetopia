@@ -751,6 +751,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .tresorbox .tzins.jackpot { color: #ff7ad9; text-shadow: 0 0 18px rgba(255,122,217,.6); }
   @keyframes tzdreh { 0% { transform: translateY(-3px); } 50% { transform: translateY(3px); } 100% { transform: translateY(-3px); } }
   .tresorinfo { font-size: 12px; color: var(--grau); line-height: 1.5; margin-top: 10px; }
+  .trmodus { margin-bottom: 10px; }
+  .trwarn { background: rgba(255,90,90,.1); border: 1px solid rgba(255,110,110,.35); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+  .trok { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; margin: 8px 0 2px; color: var(--hell); }
+  .tresorbox.zoz .tzahl { color: #ffd166; }
+  .tresorbox.wackelt { animation: trwackel .18s linear infinite; }
+  @keyframes trwackel { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+  .tresorbox .tzins.raub { color: #ff6b6b; text-shadow: 0 0 18px rgba(255,80,80,.55); }
+  .tresorbox .tzins.gut { color: #7bd88f; }
+  .tresorbox.raubfx { animation: trraub .5s ease-out 1; }
+  @keyframes trraub { 0% { filter: brightness(1); } 30% { filter: brightness(.35) saturate(.4); } 100% { filter: brightness(1); } }
+  .tresorbox.goldfx { animation: trgold 1.2s ease-out 1; border-radius: 16px; }
+  @keyframes trgold { 0% { box-shadow: 0 0 0 rgba(255,209,102,0); } 30% { box-shadow: 0 0 40px 10px rgba(255,209,102,.55); } 100% { box-shadow: 0 0 0 rgba(255,209,102,0); } }
   .rbkopf { font-size: 12.5px; color: var(--grau); margin: -4px 0 10px; }
   .ztg-kopf { text-align: center; border-bottom: 3px double var(--rand); padding-bottom: 10px; margin-bottom: 12px; }
   .ztg-kopf .ztg-titel { font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: 900; letter-spacing: .02em; color: var(--hell); line-height: 1.1; }
@@ -3965,48 +3977,74 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🔐 Zeni-Tresor</b><div class="kk">Schließ Zeni für 7 Tage ein – beim Abholen gibt es einen Überraschungs-Zins.</div></div></div><div id="tresorinh"><p class="leise">Lade …</p></div></div>');
     tresorLaden().then(tresorZeigen).catch(function (x) { var el = $('tresorinh'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Der Tresor ist noch nicht freigeschaltet.' : x.message) + '</p>'; });
   }
-  var TRESOR_INFO = '<div class="tresorinfo">🎲 Zins beim Abholen: 1 % (25 %) · 2 % (35 %) · 3 % (25 %) · 4 % (12 %) · 🌟 6 % (3 %)<br>📦 1.000 bis 100.000 Zeni · ein Tresor gleichzeitig · nach 7 Tagen selbst abholen<br>⚠️ Früher rausholen: kein Zins und 5 % Gebühr</div>';
+  // 🔐 Tresor v2 (Supabase-Update 60): sicherer Tresor 4/5/6/8/12 % + 🎲 „Zeni or Zero“ (gespiegelt −100 … +100 %), freigeschaltet über intern.schalter tresor_v2
+  var trModus = 'sicher';
+  function tresorInfo(v2, modus) {
+    if (modus === 'zoz') return '<div class="tresorinfo">🎲 Ergebnis beim Abholen: 🦹 −100 % (7 %) · −50 % (13 %) · −25 % (20 %) · ±0 % (20 %) · +25 % (20 %) · +50 % (13 %) · 💎 +100 % (7 %)<br>⚖️ Gewinn und Verlust sind exakt gleich wahrscheinlich<br>📦 1.000 bis 100.000 Zeni · kein Tresor-Booster · kein vorzeitiges Abholen</div>';
+    return '<div class="tresorinfo">🎲 Zins beim Abholen: ' + (v2 ? '4 % (30 %) · 5 % (35 %) · 6 % (20 %) · 8 % (12 %) · 🌟 12 % (3 %)' : '1 % (25 %) · 2 % (35 %) · 3 % (25 %) · 4 % (12 %) · 🌟 6 % (3 %)') + '<br>📦 1.000 bis 100.000 Zeni · ein Tresor gleichzeitig · nach 7 Tagen selbst abholen<br>⚠️ Früher rausholen: kein Zins und 5 % Gebühr</div>';
+  }
+  function trProzent(z) { return (z > 0 ? '+' : z < 0 ? '−' : '±') + Math.abs(z) + ' %'; }
   function tresorZeigen() {
     var el = $('tresorinh'); if (!el || !tresorDaten) return;
-    var d = tresorDaten, a = d.aktiv, z = d.zuletzt, h = '';
+    var d = tresorDaten, a = d.aktiv, z = d.zuletzt, h = '', v2 = !!d.v2;
+    if (!v2) trModus = 'sicher';
     if (!a) {
-      var max = Math.min(100000, Math.max(0, d.zeni || 0));
-      h = '<div class="tresorbox"><div class="tunter">Du hast <b>' + zahl(d.zeni || 0) + ' Zeni</b></div></div>' +
+      var max = Math.min(100000, Math.max(0, d.zeni || 0)), zoz = trModus === 'zoz';
+      h = (v2 ? '<div class="schalter trmodus"><button data-trm="sicher"' + (!zoz ? ' class="aktiv"' : '') + '>🔐 Sicher</button><button data-trm="zoz"' + (zoz ? ' class="aktiv"' : '') + '>🎲 Zeni or Zero</button></div>' : '') +
+        (zoz ? '<div class="trwarn">🦹 <b>High Risk:</b> Nach 7 Tagen kannst du deinen Einsatz <b>verdoppeln</b> – oder Einbrecher räumen den Tresor aus und du verlierst bis zu <b>alles</b>.</div>' : '') +
+        '<div class="tresorbox"><div class="tunter">Du hast <b>' + zahl(d.zeni || 0) + ' Zeni</b></div></div>' +
         '<input class="codefeld" id="trbetrag" type="number" inputmode="numeric" min="1000" max="100000" step="1000" placeholder="Betrag (1.000 – 100.000)" value="' + (max >= 1000 ? Math.min(max, 10000) : '') + '">' +
-        '<div class="edknoepfe"><button class="vlink" id="trmax">Maximum</button><button class="vtw" id="trein">🔐 Einschließen</button></div><p class="leise" id="trinfo"></p>' +
-        (z ? '<p class="leise">Zuletzt: ' + zahl(z.betrag) + ' Zeni · ' + (z.status === 'frueh' ? 'früher abgeholt (' + zahl(z.auszahlung) + ' zurück)' : z.zins + ' % Zins (+' + zahl(z.auszahlung - z.betrag) + ')') + '</p>' : '') + TRESOR_INFO;
+        (zoz ? '<label class="trok"><input type="checkbox" id="trok"> Mir ist klar, dass ich meinen Einsatz komplett verlieren kann.</label>' : '') +
+        '<div class="edknoepfe"><button class="vlink" id="trmax">Maximum</button><button class="vtw" id="trein">' + (zoz ? '🎲 Alles riskieren' : '🔐 Einschließen') + '</button></div><p class="leise" id="trinfo"></p>' +
+        (z ? '<p class="leise">Zuletzt: ' + zahl(z.betrag) + ' Zeni · ' + (z.status === 'frueh' ? 'früher abgeholt (' + zahl(z.auszahlung) + ' zurück)' : z.modus === 'zoz' ? '🎲 ' + trProzent(z.zins) + ' (' + (z.auszahlung - z.betrag >= 0 ? '+' : '−') + zahl(Math.abs(z.auszahlung - z.betrag)) + ')' : z.zins + ' % Zins (+' + zahl(z.auszahlung - z.betrag) + ')') + '</p>' : '') + tresorInfo(v2, trModus);
       el.innerHTML = h;
+      Array.prototype.forEach.call(el.querySelectorAll('[data-trm]'), function (b) { b.onclick = function () { trModus = b.getAttribute('data-trm'); tresorZeigen(); }; });
       $('trmax').onclick = function () { $('trbetrag').value = Math.floor(max / 100) * 100; };
       $('trein').onclick = function () {
         var b = Math.floor(Number($('trbetrag').value) || 0), k = this;
         if (b < 1000 || b > 100000) { $('trinfo').textContent = 'Bitte zwischen 1.000 und 100.000 Zeni.'; return; }
         if (b > (d.zeni || 0)) { $('trinfo').textContent = 'So viele Zeni hast du nicht.'; return; }
+        if (zoz && !$('trok').checked) { $('trinfo').textContent = 'Bitte bestätige zuerst, dass du alles verlieren kannst.'; return; }
         k.disabled = true; $('trinfo').textContent = 'Schließe ein …';
-        sFrisch().then(function () { return sbFetch('/rest/v1/rpc/tresor_einzahlen', { method: 'POST', body: { p_betrag: b } }); })
+        sFrisch().then(function () { return sbFetch('/rest/v1/rpc/tresor_einzahlen', { method: 'POST', body: { p_betrag: b, p_modus: zoz ? 'zoz' : 'sicher' } }); })
           .then(function (r) { if (r && typeof r.rest === 'number') liveZeni = r.rest; zeniOben(); return tresorLaden(); }).then(function () { tresorZeigen(); if (reiter === 'ich') zeigen(); })
           .catch(function (x) { k.disabled = false; $('trinfo').textContent = '❌ ' + x.message; });
       };
       return;
     }
-    var bereit = a.bereit || new Date(a.faellig) <= new Date();
-    h = '<div class="tresorbox"><div class="tunter">Im Tresor' + (a.bonus ? ' · 🔐 Booster +' + a.bonus + ' % Zins' : '') + '</div><div class="tzahl">' + zahl(a.betrag) + ' Zeni</div><div class="tunter">' +
-      (bereit ? '✨ Fertig – hol dir deinen Zins!' : 'Fertig am ' + new Date(a.faellig).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr · ' + tresorRest(a.faellig)) + '</div><div class="tzins" id="trzins" hidden></div></div>' +
-      (bereit ? '<div class="edknoepfe"><button class="vtw" id="trab">🎲 Abholen</button></div>' : '<div class="edknoepfe"><button class="vlink" id="trfrueh">Früher abholen (−5 %, kein Zins)</button></div>') +
-      '<p class="leise" id="trinfo"></p>' + TRESOR_INFO;
+    var bereit = a.bereit || new Date(a.faellig) <= new Date(), azoz = a.modus === 'zoz';
+    h = '<div class="tresorbox' + (azoz ? ' zoz' : '') + '" id="trbox"><div class="tunter">' + (azoz ? '🎲 Zeni or Zero' : 'Im Tresor' + (a.bonus ? ' · 🔐 Booster +' + a.bonus + ' % Zins' : '')) + '</div><div class="tzahl">' + zahl(a.betrag) + ' Zeni</div><div class="tunter">' +
+      (bereit ? (azoz ? '✨ Fertig – traust du dich?' : '✨ Fertig – hol dir deinen Zins!') : 'Fertig am ' + new Date(a.faellig).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr · ' + tresorRest(a.faellig)) + '</div><div class="tzins" id="trzins" hidden></div></div>' +
+      (bereit ? '<div class="edknoepfe"><button class="vtw" id="trab">' + (azoz ? '🎲 Tresor öffnen' : '🎲 Abholen') + '</button></div>' : azoz ? '<p class="leise" style="text-align:center">🔒 Rein ist rein – bei Zeni or Zero gibt es kein vorzeitiges Abholen.</p>' : '<div class="edknoepfe"><button class="vlink" id="trfrueh">Früher abholen (−5 %, kein Zins)</button></div>') +
+      '<p class="leise" id="trinfo"></p>' + tresorInfo(v2, azoz ? 'zoz' : 'sicher');
     el.innerHTML = h;
     if ($('trab')) $('trab').onclick = function () {
       var k = this; k.disabled = true; $('trinfo').textContent = '';
       var zs = $('trzins'); zs.hidden = false; zs.classList.add('dreht');
-      var werte = [1, 2, 3, 4, 6], i = 0, iv = setInterval(function () { zs.textContent = werte[i++ % werte.length] + ' %'; }, 90);
+      if (azoz) $('trbox').classList.add('wackelt');
+      var werte = azoz ? [-100, 50, -25, 100, 0, -50, 25] : v2 ? [4, 5, 6, 8, 12] : [1, 2, 3, 4, 6], i = 0;
+      var iv = setInterval(function () { var w = werte[i++ % werte.length]; zs.textContent = azoz ? trProzent(w) : w + ' %'; }, 90);
       var start = Date.now();
       sFrisch().then(function () { return sbFetch('/rest/v1/rpc/tresor_abholen', { method: 'POST', body: { p_frueh: false } }); }).then(function (r) {
         setTimeout(function () {
-          clearInterval(iv); zs.classList.remove('dreht'); zs.textContent = r.zins + ' %'; if (r.zins >= 6) zs.classList.add('jackpot');
+          clearInterval(iv); zs.classList.remove('dreht'); $('trbox').classList.remove('wackelt');
           if (typeof r.rest === 'number') liveZeni = r.rest; zeniOben();
-          $('trinfo').innerHTML = (r.zins >= 6 ? '🌟 <b>JACKPOT-WOCHE!</b> ' : r.zins >= 4 ? '🎉 Starke Woche! ' : '') + '<b>+' + zahl(r.gewinn) + ' Zeni</b> Zins · ' + zahl(r.auszahlung) + ' Zeni sind zurück auf deinem Konto.';
+          if (r.modus === 'zoz') {
+            zs.textContent = trProzent(r.zins);
+            zs.classList.add(r.zins < 0 ? 'raub' : r.zins >= 100 ? 'jackpot' : 'gut');
+            $('trbox').classList.add(r.zins < 0 ? 'raubfx' : r.zins > 0 ? 'goldfx' : 'x');
+            $('trinfo').innerHTML = r.zins <= -100 ? '🦹 <b>TOTALRAUB!</b> Einbrecher haben alles mitgenommen – <b>−' + zahl(-r.gewinn) + ' Zeni</b>.'
+              : r.zins < 0 ? '🦹 <b>Einbruch!</b> Die Einbrecher haben <b>' + zahl(-r.gewinn) + ' Zeni</b> erwischt · ' + zahl(r.auszahlung) + ' Zeni sind zurück auf deinem Konto.'
+              : r.zins === 0 ? '😮‍💨 Glück gehabt – alles noch da. ' + zahl(r.auszahlung) + ' Zeni sind zurück auf deinem Konto.'
+              : (r.zins >= 100 ? '💎 <b>VERDOPPELT!</b> ' : '🎉 ') + '<b>+' + zahl(r.gewinn) + ' Zeni</b> · ' + zahl(r.auszahlung) + ' Zeni sind zurück auf deinem Konto.';
+          } else {
+            var basis = r.zins - (r.bonus || 0), jp = v2 ? basis >= 12 : basis >= 6;
+            zs.textContent = r.zins + ' %'; if (jp) zs.classList.add('jackpot');
+            $('trinfo').innerHTML = (jp ? '🌟 <b>JACKPOT-WOCHE!</b> ' : basis >= (v2 ? 8 : 4) ? '🎉 Starke Woche! ' : '') + '<b>+' + zahl(r.gewinn) + ' Zeni</b> Zins · ' + zahl(r.auszahlung) + ' Zeni sind zurück auf deinem Konto.';
+          }
           k.textContent = 'Schließen'; k.disabled = false; k.onclick = function () { tresorLaden().then(tresorZeigen); if (reiter === 'ich') zeigen(); };
-        }, Math.max(0, 1800 - (Date.now() - start)));
-      }).catch(function (x) { clearInterval(iv); zs.hidden = true; k.disabled = false; $('trinfo').textContent = '❌ ' + x.message; });
+        }, Math.max(0, (azoz ? 2600 : 1800) - (Date.now() - start)));
+      }).catch(function (x) { clearInterval(iv); zs.hidden = true; $('trbox').classList.remove('wackelt'); k.disabled = false; $('trinfo').textContent = '❌ ' + x.message; });
     };
     if ($('trfrueh')) $('trfrueh').onclick = function () {
       var k = this;
