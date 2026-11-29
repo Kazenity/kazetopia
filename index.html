@@ -3987,8 +3987,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var hl = [];
       if (r.glueck && r.glueck[0]) hl.push('🎰 ' + rbName(r.glueck[0]) + ' hat ' + zahl(r.glueck[0][2]) + ' Zeni gewonnen (' + esc(r.glueck[0][3]) + ')');
       if (r.clips && r.clips.length) hl.push('🎬 ' + r.clips.length + (r.clips.length === 1 ? ' neuer Clip' : ' neue Clips'));
-      h += '<div class="rbich"><h4>' + (sitzung ? 'DAS HAST DU VERPASST' : 'SO LIEF DER STREAM') + '</h4><div class="rbzeile" style="border:0;padding:0">' + r.leute + ' Leute waren ' + rbDauer(r.sek) + ' lang dabei' + (hl.length ? '<br>' + hl.join('<br>') : '') + '</div>' +
-        (sitzung ? '' : '<p class="leise" style="margin:8px 0 0">Melde dich an, dann siehst du hier deine eigenen Werte.</p>') + '</div>';
+      var istKaze = ich === 'kazenity';
+      h += '<div class="rbich"><h4>' + (istKaze ? '🎥 DEIN STREAM (ALS STREAMER)' : sitzung ? 'DAS HAST DU VERPASST' : 'SO LIEF DER STREAM') + '</h4><div class="rbzeile" style="border:0;padding:0">' + r.leute + ' Leute waren ' + rbDauer(r.sek) + ' lang dabei' + (hl.length ? '<br>' + hl.join('<br>') : '') + '</div>' +
+        (sitzung || istKaze ? '' : '<p class="leise" style="margin:8px 0 0">Melde dich an, dann siehst du hier deine eigenen Werte.</p>') + '</div>';
     }
     h += '<div class="rbzeile">👥 <b>' + r.leute + '</b> dabei' + (r.neu ? ', davon <b>' + r.neu + '</b> zum ersten Mal' : '') + '</div>';
     if (r.mvp) h += '<div class="rbzeile">⏱️ Am längsten dabei: ' + rbName(r.mvp) + ' <span class="leise">(' + rbDauer(r.mvp[2]) + ')</span></div>';
