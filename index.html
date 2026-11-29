@@ -1023,6 +1023,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .bwn { padding: 12px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: inherit; font: 800 18px inherit; font-family: inherit; cursor: pointer; }
   .bwn.an { background: linear-gradient(135deg, #9be7ff, #7aa8ff); color: #0d1730; border-color: transparent; }
   .bwn:disabled { opacity: .5; }
+  .bwhalb { display: flex; justify-content: center; margin: -4px 0 10px; }
+  .bwhk { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: inherit; font: 700 13px inherit; font-family: inherit; cursor: pointer; }
+  .bwhk.an { background: rgba(155,231,255,.18); border-color: #9be7ff; color: #9be7ff; }
   .bwfuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fzcomm { margin-top: 4px; font-size: 13px; } .fzcomm b { color: #9be7ff; }
   /* 💬 Kazes Fazit */
@@ -1501,15 +1504,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function bewZeile(x, si) {
     var b = bewD[x.n] || {}, n = b.n || 0;
     var schnitt = b.d != null ? '👥 Community <b>' + bewZahl(b.d) + '</b> <span class="leise">· ' + n + ' Stimmen</span>' : '👥 <span class="leise">' + (n ? 'Noch ' + (3 - n) + ' Stimme' + (3 - n === 1 ? '' : 'n') + ' bis zum Schnitt' : 'Noch keine Community-Note') + '</span>';
-    return '<span class="cbw">' + schnitt + '</span><button class="bewknopf' + (b.m ? ' ja' : '') + '" data-bew="' + si + '">' + (b.m ? '⭐ Deine Note: ' + b.m : '⭐ Bewerten') + '</button>';
+    return '<span class="cbw">' + schnitt + '</span><button class="bewknopf' + (b.m ? ' ja' : '') + '" data-bew="' + si + '">' + (b.m ? '⭐ Deine Note: ' + bewZahl(+b.m) : '⭐ Bewerten') + '</button>';
   }
   function bewDialog(i) {
     var x = (daten && daten.spiele || [])[i]; if (!x) return;
     if (!sitzung || !sitzung.name) { einloggenFragen(); return; }
     var b = bewD[x.n] || {};
-    var knoepfe = ''; for (var k = 1; k <= 10; k++) knoepfe += '<button class="bwn' + (b.m === k ? ' an' : '') + '" data-bwn="' + k + '">' + k + '</button>';
+    var halb = !!(b.m && +b.m % 1), knoepfe = '';
+    var bwNote = function (k) { return k + (halb && k < 10 ? 0.5 : 0); };
+    for (var k = 1; k <= 10; k++) knoepfe += '<button class="bwn' + (b.m && Math.floor(+b.m) === k ? ' an' : '') + '" data-bwn="' + k + '">' + bewZahl(bwNote(k)) + '</button>';
     karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>⭐ Deine Bewertung</b><div class="kk">' + esc(x.n) + '</div></div></div>' +
-      '<p class="leise">Wie fandest du das Spiel im Stream? Kaze gibt ⭐ ' + esc(x.r || '') + ' – und du?</p><div class="bwgrid">' + knoepfe + '</div>' +
+      '<p class="leise">Wie fandest du das Spiel im Stream? Kaze gibt ⭐ ' + esc(x.r || '') + ' – und du?</p><div class="bwgrid">' + knoepfe + '</div><div class="bwhalb"><button class="bwhk' + (halb ? ' an' : '') + '" id="bwhalb">½ Halbe Note (z. B. 8,5)</button></div>' +
       '<div class="bwfuss"><span id="bwmsg" class="leise">' + (b.d != null ? '👥 Community-Schnitt: ' + bewZahl(b.d) + ' (' + b.n + ' Stimmen)' : 'Der Schnitt erscheint ab 3 Stimmen.') + '</span>' + (b.m ? '<button class="vlink" id="bwweg">Bewertung entfernen</button>' : '') + '</div></div>');
     var senden = function (note) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.disabled = true; });
@@ -1519,12 +1524,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           bewD[x.n] = r || {}; bewLaden.alt = '';
           try { zaehlen('bewertung'); } catch (e) { }
           $('bwmsg').textContent = note ? '✅ Gespeichert – danke!' : '🗑️ Bewertung entfernt.';
-          Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.disabled = false; y.classList.toggle('an', +y.getAttribute('data-bwn') === note); });
+          Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.disabled = false; y.classList.toggle('an', note != null && +y.getAttribute('data-bwn') === Math.floor(note)); });
           if (typeof zeigen === 'function') zeigen();
         })
         .catch(function (e) { $('bwmsg').textContent = '❌ ' + e.message; Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.disabled = false; }); });
     };
-    Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.onclick = function () { senden(+y.getAttribute('data-bwn')); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.onclick = function () { senden(bwNote(+y.getAttribute('data-bwn'))); }; });
+    $('bwhalb').onclick = function () {
+      halb = !halb; this.classList.toggle('an', halb);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-bwn]'), function (y) { y.textContent = bewZahl(bwNote(+y.getAttribute('data-bwn'))); });
+    };
     if ($('bwweg')) $('bwweg').onclick = function () { senden(null); };
   }
   function liveLaden() {
