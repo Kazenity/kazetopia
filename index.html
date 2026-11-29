@@ -495,6 +495,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .advflocken { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; } .advflocken i { position: absolute; top: -20px; color: #fff; font-style: normal; animation: advfall 2.4s ease-in forwards; text-shadow: 0 0 6px rgba(255,255,255,.8); }
   @keyframes advfall { to { transform: translateY(105vh) rotate(200deg); opacity: .2; } }
   .advadmcode { background: linear-gradient(135deg, #0b0b0d, #1d1a14); border: 1px solid #d9b45a; border-radius: 14px; padding: 12px; margin: 8px 0; text-align: center; } .advadmcode b { display: block; font-size: 24px; letter-spacing: 3px; color: #f3d98a; margin: 4px 0; } .advadmcode small { color: #d9c592; }
+  .admclip { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rand); } .admclip:first-of-type { border-top: 0; }
+  .admclipb { position: relative; flex: 0 0 160px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--dunkel); display: block; }
+  .admclipb img { width: 100%; height: 100%; object-fit: cover; display: block; } .admclipb i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 22px; color: #fff; background: rgba(0,0,0,.25); }
+  .admclipt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; } .admclipt > b { overflow-wrap: anywhere; }
+  .admclipk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  @media (max-width: 520px) { .admclipb { flex-basis: 110px; } }
+  .qwarte { font-size: 12px; color: #ffd166; margin-top: 5px; font-weight: 700; }
   .advadmz { align-items: center; } .advadmz.heute { border-color: #d9b45a; } .advcodefeld { width: 120px; flex: 0 0 auto; background: var(--bg); color: var(--hell); border: 1px solid var(--rand); border-radius: 8px; padding: 6px 8px; font-family: inherit; text-transform: uppercase; }
   #xcount { cursor: default; user-select: none; -webkit-user-select: none; }
   .shopgrid.sreihe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
@@ -975,6 +982,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   /* 🛠️ Admin neu */
   .adminreiter { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
   .adminreiter::-webkit-scrollbar { display: none; } .adminreiter button { flex: none; white-space: nowrap; }
+  /* 🖥️ Admin am PC: breites Fenster, alle Unterreiter sichtbar (kein verstecktes Wischen) */
+  @media (min-width: 900px) {
+    .karte:has(#adm) { max-width: 1040px; padding: 26px 32px 22px; }
+    .karte:has(#adm) .admgruppen { grid-template-columns: repeat(4, minmax(0, 220px)); justify-content: start; }
+    .karte:has(#adm) .adminreiter { flex-wrap: wrap !important; overflow: visible; }
+    #adm .admauf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #adm .admclipb { flex-basis: 220px; }
+    #adm .admform { flex-wrap: wrap; }
+  }
   .admbadge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #ff5c5c; color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; }
   .admvorl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
   .admvorl button { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: inherit; border-radius: 999px; padding: 5px 10px; font: 700 12px inherit; font-family: inherit; cursor: pointer; }
@@ -2717,12 +2733,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (starter) h += '<div class="leise qinfo">🌱 Starter-Quests für neue Zuschauer.</div>';
     meine.forEach(function (x, i) {
       var v = f ? (f[i] || 0) : null, fertig = v !== null && v >= x.ziel, pr = v !== null ? Math.min(100, v / Math.max(1, x.ziel) * 100) : 0;
+      var qid = ((eigene ? q.pro[l] : starter ? q.starter : [])[i]) || '', kw = !fertig && l && /^p_k\|/.test(qid) && q.kwarte ? (q.kwarte[l] || 0) : 0;
       h += '<div class="qe' + (fertig ? ' fertig' : '') + '"><div class="qkopf"><b>' + (fertig ? '✅ ' : '') + esc(x.text) + '' + '</b>' + (v !== null ? '<span>' + zahl(Math.min(v, x.ziel)) + ' / ' + zahl(x.ziel) + (x.einheit ? ' ' + esc(x.einheit) : '') + '</span>' : '') + '</div>' +
-        (v !== null ? '<div class="qbar"><i style="width:' + pr + '%"></i></div>' : '') + '<div class="qlohn">🎁 ' + esc(x.lohn) + (fertig ? ' · erhalten' : '') + '</div></div>';
+        (v !== null ? '<div class="qbar"><i style="width:' + pr + '%"></i></div>' : '') + (kw ? '<div class="qwarte">⏳ ' + (kw === 1 ? 'Dein Clip wartet' : kw + ' Clips warten') + ' auf Kazes Freigabe</div>' : '') + '<div class="qlohn">🎁 ' + esc(x.lohn) + (fertig ? ' · erhalten' : '') + '</div></div>';
     });
     if (!l) h += '<div class="leise qinfo">' + (q.pro ? 'Jeder bekommt eigene Quests. ' : '') + 'Melde dich an oder tipp bei deinem Namen auf <b>⭐ Das bin ich</b>, um ' + (q.pro ? 'deine Quests' : 'deinen Fortschritt') + ' zu sehen.</div>';
 
-    return h + '<div class="leise qinfo">Neue Quests ' + (rest <= 1 ? 'morgen' : 'in ' + rest + ' Tagen') + ' · wird während der Streams alle 10 Minuten aktualisiert, Clips alle 20 Min..</div></details>';
+    return h + '<div class="leise qinfo">Neue Quests ' + (rest <= 1 ? 'morgen' : 'in ' + rest + ' Tagen') + ' · wird während der Streams alle 10 Minuten aktualisiert, Clips alle 20 Min. – Clips zählen erst nach Kazes Freigabe.</div></details>';
   }
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'questkarte') { try { localStorage.setItem('kz_quest_auf', e.target.open ? '1' : '0'); } catch (x) { } } }, true);
   // 🎒 Sammlung auf der Profilkarte (gekaufte und erspielte Artikel)
@@ -4303,7 +4320,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function hashOeffnen(h) {
     if (h === '#push') pushVerlaufDialog(); else if (h === '#zeitung') zeitungDialog(0); else if (h === '#rueckblick') rbDialog();
-    else if (h === '#post' && sitzung) posteingangOeffnen(); else if (h === '#tresor' && sitzung) tresorDialog(); else if (h === '#advent') advDialog();
+    else if (h === '#post' && sitzung) posteingangOeffnen(); else if (h === '#tresor' && sitzung) tresorDialog(); else if (h === '#advent') advDialog(); else if (h === '#clipfrei' && sitzung && sitzung.name === 'kazenity') adminOeffnen('clips');
   }
   function pushDialogInnen() {
     zaehlen('push');
@@ -4578,29 +4595,33 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['plan', 'advent', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
-    var ADM_N = { advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['plan', 'advent', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var ADM_N = { clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     var admGr = ADM_GR.filter(function (g) { return g[2].indexOf(tab) >= 0; })[0] || ADM_GR[0];
     var reiterH = '<div class="admgruppen">' + ADM_GR.map(function (g) { return '<button data-adm="' + g[2][0] + '" data-admg="' + g[0] + '"' + (g === admGr ? ' class="aktiv"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       (admGr[2].length > 1 ? '<div class="unterreiter adminreiter">' + admGr[2].map(function (x) { return '<button data-adm="' + x + '"' + (x === tab ? ' class="aktiv"' : '') + '>' + ADM_N[x] + '</button>'; }).join('') + '</div>' : '');
     karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Nur für dich sichtbar · Änderungen gelten sofort</div></div></div>' + reiterH + '<div id="adm">Lade …</div></div>');
     Array.prototype.forEach.call(document.querySelectorAll('[data-adm]'), function (b) { b.onclick = function () { adminOeffnen(b.getAttribute('data-adm')); }; });
     var rpc = function (n, b) { return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); };
-    rpc('admin_aufgaben').then(function (a) {
+    Promise.all([rpc('admin_aufgaben').catch(function () { return {}; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
+      var a = r[0] || {}, cl = r[1] && r[1].offen ? r[1].offen.length : 0;
       var setz = function (g, n) { var b = document.querySelector('[data-admg="' + g + '"]'); if (b && n > 0 && !b.querySelector('.admbadge')) b.insertAdjacentHTML('beforeend', ' <span class="admbadge">' + n + '</span>'); };
-      setz('comm', (+a.fb || 0) + (+a.vor || 0)); setz('heute', +a.meld || 0);
+      setz('comm', (+a.fb || 0) + (+a.vor || 0) + cl); setz('heute', +a.meld || 0);
+      var cb = document.querySelector('.adminreiter [data-adm="clips"]'); if (cb && cl > 0 && !cb.querySelector('.admbadge')) cb.insertAdjacentHTML('beforeend', ' <span class="admbadge">' + cl + '</span>');
     }).catch(function () { });
     var fehler = function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 18 fehlt noch.' : x.message) + '</p>'; };
     function wann(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
     if (tab === 'start') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
-      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; })]).then(function (r) {
+      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
         var a = r[0] || {}, u = r[1] || {}, m = r[2] || [];
         var spl = (daten && daten.spiele || []).filter(function (x) { return x.r; }), ohneFz = spl.filter(function (x) { return !fazitD[x.n]; }).length;
         var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
         var auf = [];
         var ad = r[3], adT = ad && ad.heute && (ad.tage || []).filter(function (x) { return x.tag === ad.heute && x.code; })[0];
         if (adT && new Date().getMonth() === 11 && new Date().getDate() <= 24) auf.push(['advent', '🎙️', 'Heute im Stream sagen: „' + esc(adT.code) + '“', 'Codewort fürs Stream-Türchen (+' + zahl(ad.konfig ? ad.konfig.code_bonus : 1000) + ' Zeni)']);
+        var clN = r[4] && r[4].offen ? r[4].offen.length : 0;
+        if (clN) auf.push(['clips', '🎬', clN + (clN === 1 ? ' Clip wartet auf Freigabe' : ' Clips warten auf Freigabe'), 'Ansehen und freigeben oder ablehnen']);
         if (a.fb) auf.push(['feedback', '💡', a.fb + (a.fb === 1 ? ' neues Feedback' : ' neue Feedbacks'), 'Antworten oder einsortieren']);
         if (a.vor) auf.push(['voting', '🎮', a.vor + (a.vor === 1 ? ' Spiel-Vorschlag wartet' : ' Spiel-Vorschläge warten'), 'Freigeben oder ablehnen']);
         if (m.length) auf.push(['#meld', '🚩', m.length + (m.length === 1 ? ' gemeldete Nachricht' : ' gemeldete Nachrichten'), 'Unten ansehen']);
@@ -4970,9 +4991,25 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           .then(function () { $('advcinfo2').textContent = '✓ Alle Codewörter gespeichert'; }).catch(function (x) { $('advcinfo2').textContent = '❌ ' + x.message; });
       };
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202|admin_advent/.test(x.message) ? 'Supabase-Update 58 fehlt noch.' : x.message) + '</p>'; });
+    if (tab === 'clips') rpc('admin_clips').then(function (c) {
+      var off = c.offen || [], fe = c.fertig || [];
+      var zeile = function (x, warten) {
+        return '<div class="admclip"><a href="' + esc(x.u || '#') + '" target="_blank" rel="noopener" class="admclipb"><img loading="lazy" alt="" src="' + esc(x.b || '') + '"><i>▶</i></a><div class="admclipt"><b>' + esc(x.ti || 'Ohne Titel') + '</b><span class="leise">von <b>' + esc(prof(x.l).n || x.n || x.l) + '</b> · ' + wann(x.t) + '</span>' +
+          (warten ? '<div class="admclipk"><button class="vtw" data-clipok="' + esc(x.id) + '">✅ Zählt</button><button class="vlink" data-clipnein="' + esc(x.id) + '">❌ Zählt nicht</button></div>'
+            : '<div class="admclipk"><span>' + (x.s === 'ok' ? '✅ freigegeben' : '❌ abgelehnt') + '</span><button class="vlink" data-clipzurueck="' + esc(x.id) + '">↩️ ändern</button></div>') + '</div></div>';
+      };
+      var h = '<div class="sbox"><h3>🎬 WARTEN AUF FREIGABE' + (off.length ? ' · ' + off.length : '') + '</h3>' + (off.length ? off.map(function (x) { return zeile(x, true); }).join('') : '<p class="leise">Alles erledigt ✓ Neue Clips meldet dir eine Push-Nachricht.</p>') +
+        '<p class="leise">Nur freigegebene Clips zählen für Clip-Quests, Gemeinschafts-Quest, Regisseur, Clipper der Woche, Top-Clips und den Community-Clip. Deine eigenen Clips zählen immer. Ein ❌ lässt die Quest offen, der Zuschauer kann einen neuen Clip machen. Zählt nach dem nächsten Bot-Update (spätestens 20 Min.).</p></div>';
+      if (fe.length) h += '<div class="sbox"><h3>🗂️ ZULETZT ENTSCHIEDEN</h3>' + fe.map(function (x) { return zeile(x, false); }).join('') + '</div>';
+      $('adm').innerHTML = h;
+      var setzen = function (id, st, b) { b.disabled = true; rpc('admin_clip_setzen', { p_id: id, p_status: st }).then(function () { adminOeffnen('clips'); }).catch(fehler); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-clipok]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipok'), 'ok', b); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-clipnein]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipnein'), 'nein', b); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-clipzurueck]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipzurueck'), 'offen', b); }; });
+    }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
     if (tab === 'codes') rpc('admin_codes').then(function (c) {
-      var h = '<div class="sbox"><h3>＋ NEUER CODE</h3><div class="admform"><input id="acode" placeholder="CODE" maxlength="30"><button class="vlink" id="azufall">🎲</button><input id="azeni" type="number" min="0" placeholder="Zeni" value="1000"><input id="amax" type="number" min="1" placeholder="Wie viele Leute (leer = ∞)"><input id="abis" type="date"><label><input type="checkbox" id="alive"> nur live</label><button class="vtw" id="aspeichern">Anlegen</button></div><p class="leise" id="ainfo"></p></div>';
-      h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button></span></div>'; }).join('');
+      var h = '<div class="sbox"><h3>＋ NEUER CODE</h3><div class="admform"><input id="acode" placeholder="CODE" maxlength="30"><button class="vlink" id="azufall">🎲</button><input id="azeni" type="number" min="0" placeholder="Zeni" value="1000"><input id="amax" type="number" min="1" placeholder="Wie viele Leute (leer = ∞)"><input id="abis" type="date"><label><input type="checkbox" id="alive"> nur live</label><label><input type="checkbox" id="apush"> nur mit Push 🔔</label><button class="vtw" id="aspeichern">Anlegen</button></div><p class="leise" id="ainfo"></p></div>';
+      h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + (x.push ? ' · 🔔 nur Push' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button></span></div>'; }).join('');
       $('adm').innerHTML = h;
       $('azufall').onclick = function () { var z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = 'KAZE-'; var a = new Uint8Array(6); crypto.getRandomValues(a); a.forEach(function (n) { r += z[n % z.length]; }); $('acode').value = r; };
       $('aspeichern').onclick = function () {
@@ -4980,7 +5017,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (!/^[A-Z0-9][A-Z0-9_-]{2,29}$/.test(k)) { $('ainfo').textContent = 'Code: 3–30 Zeichen, nur A–Z, 0–9, - und _'; return; }
         if (!(z > 0)) { $('ainfo').textContent = 'Bitte Zeni eintragen.'; return; }
         this.disabled = true;
-        rpc('admin_code_speichern', { p_code: k, p_zeni: z, p_artikel: null, p_max: mx, p_bis: bis, p_nur_live: $('alive').checked, p_aktiv: true, p_notiz: null }).then(function () {
+        rpc('admin_code_speichern', { p_code: k, p_zeni: z, p_artikel: null, p_max: mx, p_bis: bis, p_nur_live: $('alive').checked, p_nur_push: $('apush').checked, p_aktiv: true, p_notiz: null }).then(function () {
           try { navigator.clipboard.writeText(k); } catch (x) { }
           adminOeffnen('codes');
         }).catch(function (x) { $('ainfo').textContent = '❌ ' + x.message; $('aspeichern').disabled = false; });
@@ -4988,7 +5025,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       Array.prototype.forEach.call(document.querySelectorAll('[data-ca]'), function (b) { b.onclick = function () {
         var x = (c || []).filter(function (y) { return y.code === b.getAttribute('data-ca'); })[0]; if (!x) return;
         b.disabled = true;
-        rpc('admin_code_speichern', { p_code: x.code, p_zeni: x.zeni, p_artikel: x.artikel, p_max: x.max, p_bis: x.bis, p_nur_live: x.live, p_aktiv: !x.aktiv, p_notiz: x.notiz }).then(function () { adminOeffnen('codes'); }).catch(fehler);
+        rpc('admin_code_speichern', { p_code: x.code, p_zeni: x.zeni, p_artikel: x.artikel, p_max: x.max, p_bis: x.bis, p_nur_live: x.live, p_nur_push: !!x.push, p_aktiv: !x.aktiv, p_notiz: x.notiz }).then(function () { adminOeffnen('codes'); }).catch(fehler);
       }; });
     }).catch(fehler);
   }
@@ -5131,7 +5168,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       $('codeok').disabled = true; $('codeinfo').textContent = 'Wird geprüft …';
       sFrisch().then(function () { return sbFetch('/rest/v1/rpc/code_einloesen', { method: 'POST', body: { p_code: k } }); })
         .then(function (r) {
-          if (!r || !r.ok) { $('codeinfo').textContent = '❌ ' + ((r && r.fehler) || 'Das hat nicht geklappt.'); $('codeok').disabled = false; return; }
+          if (!r || !r.ok) {
+            $('codeinfo').textContent = '❌ ' + ((r && r.fehler) || 'Das hat nicht geklappt.'); $('codeok').disabled = false;
+            if (r && r.push) { $('codeinfo').insertAdjacentHTML('beforeend', '<div class="edknoepfe"><button class="vtw" id="codepush">🔔 Push einschalten</button></div>'); $('codepush').onclick = function () { profilZu(); setTimeout(pushDialog, 250); }; }
+            return;
+          }
           if (typeof r.rest === 'number') liveZeni = r.rest;
           if (r.artikel) sofortBesitz[r.artikel] = true;
           var was = [r.zeni ? '<b>+' + zahl(r.zeni) + ' Zeni</b>' : '', r.artikel ? '<b>„' + esc(kosName(r.artikel)) + '“</b>' : ''].filter(Boolean).join(' und ');
@@ -5750,7 +5791,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     liveMischen(); setTimeout(liveLaden, 300);
     plaetzeMerken(d);
     kopfleiste();
-    if (sitzung) nutzerLaden().then(function () { kopfleiste(); zeigen(); werbenPruefen(); if (!codeOffenPruefen()) willkommenPruefen(); setTimeout(adminMeldungen, 1500); setTimeout(geheimPruefen, 2500); setTimeout(serieBesuch, 3200); setTimeout(jubToast, 5200); setTimeout(gruenderCheck, 6500); setTimeout(gsLaden, 4000); if (location.hash === '#tresor') setTimeout(tresorDialog, 800); if (location.hash === '#post') setTimeout(posteingangOeffnen, 900); pushPruefen(); });
+    if (sitzung) nutzerLaden().then(function () { kopfleiste(); zeigen(); werbenPruefen(); if (!codeOffenPruefen()) willkommenPruefen(); setTimeout(adminMeldungen, 1500); setTimeout(geheimPruefen, 2500); setTimeout(serieBesuch, 3200); setTimeout(jubToast, 5200); setTimeout(gruenderCheck, 6500); setTimeout(gsLaden, 4000); if (location.hash === '#tresor') setTimeout(tresorDialog, 800); if (location.hash === '#post') setTimeout(posteingangOeffnen, 900); if (location.hash === '#clipfrei' && sitzung.name === 'kazenity') setTimeout(function () { adminOeffnen('clips'); }, 900); pushPruefen(); });
     reiterMarkieren();
     $('stand').textContent = 'Stand: ' + (d.stand || '–');
     if (d._offline) { var ob = document.createElement('div'); ob.className = 'offlineband'; ob.textContent = '📴 Gerade keine Verbindung – du siehst den letzten Stand vom ' + (d.stand || 'letzten Besuch') + '.'; var hd = document.querySelector('header'); if (hd) hd.parentNode.insertBefore(ob, hd.nextSibling); }
@@ -5770,6 +5811,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (location.hash === '#rueckblick') setTimeout(rbDialog, 600);
     if (location.hash === '#zeitung') setTimeout(function () { zeitungDialog(0); }, 600);
     if (location.hash === '#push') setTimeout(function () { pushVerlaufDialog(); }, 1200);
+    if (location.hash === '#advent') setTimeout(advDialog, 900);
     window.addEventListener('hashchange', function () { hashOeffnen(location.hash); });
     zLaden().then(function (d) { if (d && d.liste && d.liste.length && reiter === 'start') zeigen(); });
     if (location.hash === '#pass') setTimeout(passDialog, 700);
