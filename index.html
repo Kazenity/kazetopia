@@ -3986,7 +3986,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     } else {
       var hl = [];
       if (r.glueck && r.glueck[0]) hl.push('🎰 ' + rbName(r.glueck[0]) + ' hat ' + zahl(r.glueck[0][2]) + ' Zeni gewonnen (' + esc(r.glueck[0][3]) + ')');
-      if (r.clips && r.clips.length) hl.push('🎬 ' + r.clips.length + (r.clips.length === 1 ? ' neuer Clip' : ' neue Clips'));
+      hl.push('<span id="rbclipn"></span>');   // Anzahl kommt aus Supabase (alle Clips im Stream, ohne abgelehnte)
       var istKaze = ich === 'kazenity';
       h += '<div class="rbich"><h4>' + (istKaze ? '🎥 DEIN STREAM (ALS STREAMER)' : sitzung ? 'DAS HAST DU VERPASST' : 'SO LIEF DER STREAM') + '</h4><div class="rbzeile" style="border:0;padding:0">' + r.leute + ' Leute waren ' + rbDauer(r.sek) + ' lang dabei' + (hl.length ? '<br>' + hl.join('<br>') : '') + '</div>' +
         (sitzung || istKaze ? '' : '<p class="leise" style="margin:8px 0 0">Melde dich an, dann siehst du hier deine eigenen Werte.</p>') + '</div>';
@@ -3995,8 +3995,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (r.mvp) h += '<div class="rbzeile">⏱️ Am längsten dabei: ' + rbName(r.mvp) + ' <span class="leise">(' + rbDauer(r.mvp[2]) + ')</span></div>';
     if (r.top && r.top.length) h += '<div class="rbzeile">💬 Top-Chatter: ' + r.top.map(function (x, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + rbName(x) + ' <span class="leise">' + zahl(x[2]) + '</span>'; }).join(' · ') + '</div>';
     if (r.glueck && r.glueck.length) h += '<div class="rbzeile">🎰 Glücksmomente: ' + r.glueck.map(function (x) { return rbName(x) + ' <span class="leise">+' + zahl(x[2]) + ' (' + esc(x[3]) + ')</span>'; }).join(' · ') + '</div>';
-    if (r.clips && r.clips.length) h += '<div class="rbzeile">🎬 Clips: ' + r.clips.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.titel || 'Clip') + '</a>' + (c.von ? ' <span class="leise">von ' + esc(c.von) + '</span>' : ''); }).join(' · ') + '</div>';
+    if (r.clips && r.clips.length) h += '<div class="rbzeile">🎬 Top-Clips: ' + r.clips.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.titel || 'Clip') + '</a>' + (c.von ? ' <span class="leise">von ' + esc(c.von) + '</span>' : ''); }).join(' · ') + '</div>';
     el.innerHTML = h;
+    try {
+      var rv = new Date(String(r.start).replace(' ', 'T') + ':00'), rb = new Date(rv.getTime() + ((r.sek || 0) + 1800) * 1000);
+      fetch(SB_URL + '/rest/v1/rpc/clips_anzahl', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_von: rv.toISOString(), p_bis: rb.toISOString() }) })
+        .then(function (x) { return x.ok ? x.json() : null; }).then(function (n) { var c = $('rbclipn'); if (c && n > 0) c.innerHTML = '🎬 ' + n + (n === 1 ? ' Clip' : ' Clips') + ' erstellt'; }).catch(function () { });
+    } catch (x) { }
     Array.prototype.forEach.call(el.querySelectorAll('[data-rb]'), function (b) { b.onclick = function () { rbWahl = Number(b.getAttribute('data-rb')); rbZeigen(); }; });
   }
 
