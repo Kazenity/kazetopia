@@ -477,8 +477,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .advgeschenk.alt { animation: none; border-color: var(--rand); background: var(--flaeche); }
   .advgeschenk .advgi { font-size: 34px; } .advgeschenk b { display: block; font-size: 16px; } .advgeschenk small { display: block; color: var(--grau); font-size: 12px; } .advgeschenk .vlink { margin-top: 4px; padding: 0; }
   @keyframes advauf { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
-  .advunten { display: flex; gap: 14px; align-items: center; margin-top: 6px; } .advunten small { display: block; color: var(--grau); font-size: 12px; margin-top: 4px; }
-  .advbaum { width: 92px; flex: 0 0 auto; } .advstern { filter: drop-shadow(0 0 4px #ffd166); } .advflamme { animation: advflack 1.2s ease-in-out infinite alternate; transform-origin: center bottom; }
+  .advunten { margin-top: 10px; } .advunten small { display: block; color: var(--grau); font-size: 12px; margin-top: 4px; }
+  .advbuehne { position: relative; margin: 4px auto 8px; max-width: 260px; padding: 14px 0 0; border-radius: 20px; overflow: hidden; text-align: center;
+    background: radial-gradient(ellipse at 50% 45%, rgba(255,209,102,.18), transparent 62%), linear-gradient(180deg, rgba(46,18,62,.75), rgba(18,7,28,.75)); border: 1px solid rgba(255,255,255,.08); }
+  .advbuehne::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.4px 1.4px at 18% 22%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 78% 16%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 88% 48%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 10% 58%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 64% 8%, #fff 50%, transparent 52%); opacity: .55; pointer-events: none; }
+  .advboden { position: absolute; left: -10%; right: -10%; bottom: -26px; height: 52px; border-radius: 50%; background: linear-gradient(180deg, #f3eefe, #cfc6ea); box-shadow: 0 -4px 18px rgba(255,255,255,.18); }
+  .advbaum { position: relative; z-index: 1; width: 190px; display: block; margin: 0 auto -6px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+  .advbaumtitel { text-align: center; font-weight: 800; font-size: 15px; margin: 2px 0 6px; } .advbaumtitel b { color: #ffd166; } .advstern { filter: drop-shadow(0 0 4px #ffd166); } .advflamme { animation: advflack 1.2s ease-in-out infinite alternate; transform-origin: center bottom; }
   @keyframes advflack { from { opacity: .75; } to { opacity: 1; } }
   .advflocken { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; } .advflocken i { position: absolute; top: -20px; color: #fff; font-style: normal; animation: advfall 2.4s ease-in forwards; text-shadow: 0 0 6px rgba(255,255,255,.8); }
   @keyframes advfall { to { transform: translateY(105vh) rotate(200deg); opacity: .2; } }
@@ -4132,7 +4137,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         (o ? '<span class="advico">' + advIcon(o) + '</span>' : zu ? '' : heute ? '<span class="advhint">öffnen</span>' : '<span class="advhint">🔒 ' + zahl(adv.nach_preis) + '</span>') + '</button>';
     }).join('') + '</div>';
     var n = offen.length;
-    h += '<div class="advunten">' + advBaum(n, offen) + '<div><b>🌲 Dein Weihnachtsbaum · ' + n + ' / 24</b><small>Jedes Türchen hängt eine Kugel auf, die Adventssonntage zünden eine Kerze an, Heiligabend setzt den Stern.</small>' +
+    h += '<div class="advunten"><div class="advbuehne">' + advBaum(n, offen) + '<div class="advboden"></div></div><div class="advbaumtitel">🌲 Dein Weihnachtsbaum · <b>' + n + ' / 24</b></div><div><small>Jedes Türchen hängt eine Kugel auf, die Adventssonntage zünden eine Kerze an, Heiligabend setzt den Stern.</small>' +
       '<small>🏆 Alle 24 Türchen: Titel <b>„Adventswichtel“</b> + Rahmen <b>„Adventskranz“</b>' + (n === 24 ? ' + 🎅 Rahmen <b>„Weihnachtsmann“</b> – <b>geschafft! 🎉</b>' : ' – und eine geheime Überraschung 🤫') + '</small>' +
       '<small>🎁 Was drin ist, sieht man erst beim Öffnen – für alle gleich.</small><small>🔒 Verpasste Türchen werden versiegelt. Das Siegel lässt sich bis Heiligabend mit Zeni brechen – ab 5.000 Zeni, jedes weitere Siegel wird teurer (höchstens ' + zahl(adv.nach_max || 30000) + ').</small>' +
       (adv.geheim ? '<small>🕵️ Geheimes Türchen gefunden ✓</small>' : adv.heute ? '<small>🤫 Irgendwo auf Kazetopia versteckt sich noch ein 25. Türchen …</small>' : '') + '</div></div>';
