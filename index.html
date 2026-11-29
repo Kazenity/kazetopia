@@ -960,14 +960,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .santakarte .zeni { font-size: 28px; font-weight: 800; color: var(--gold, #ffd166); margin: 6px 0; }
   @keyframes santahuepf { 0% { transform: scale(.3) rotate(-20deg); } 60% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
   /* ✨ Namenseffekte (in Listen ruhig, im Profil und Shop animiert; „Animationen aus“ = immer ruhig) */
-  [data-ne="sakura"], [data-ne="glut"], [data-ne="frost"], [data-ne="glitzer"], [data-ne="regenbogen"] { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
+  [data-ne="sakura"], [data-ne="glut"], [data-ne="frost"], [data-ne="glitzer"], [data-ne="regenbogen"], [data-ne="miami"], [data-ne="polar"] { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
   [data-ne="sakura"] { background-image: linear-gradient(90deg, #ffb7d0, #ffffff, #ff8fb8, #ffd6e5); }
   [data-ne="glut"] { background-image: linear-gradient(90deg, #ff4d2e, #ff9f43, #ffd166, #ff4d2e); filter: drop-shadow(0 0 4px rgba(255,120,40,.55)); }
   [data-ne="frost"] { background-image: linear-gradient(90deg, #9be7ff, #ffffff, #74c0fc, #e3f6ff); filter: drop-shadow(0 0 3px rgba(155,231,255,.6)); }
   [data-ne="neon"] { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor; }
   [data-ne="glitzer"] { background-image: linear-gradient(100deg, #ffd166 0%, #fff6d6 20%, #ffd166 40%, #ffb703 60%, #ffd166 100%); filter: drop-shadow(0 0 3px rgba(255,209,102,.6)); }
   [data-ne="regenbogen"] { background-image: linear-gradient(90deg, #ff5c8a, #ff9f43, #ffd166, #7bd88f, #4dabf7, #b197fc, #ff5c8a); }
-  .karte [data-ne="glitzer"], .karte [data-ne="regenbogen"], .karte [data-ne="sakura"], .karte [data-ne="frost"], .karte [data-ne="glut"], .neffshop[data-ne] { animation: neffwelle 4s linear infinite; }
+  /* 🌴 Miami Sunset + 🌌 Polar Night – Farben von evalyn_bloom (Feedback 29.11.2026) */
+  [data-ne="miami"] { background-image: linear-gradient(90deg, #ffc83e, #ff8a4b, #ff556c, #ef5ec0, #685eef, #ffc83e); filter: drop-shadow(0 0 3px rgba(255,85,108,.45)); }
+  [data-ne="polar"] { background-image: linear-gradient(90deg, #45adec, #4ff8b7, #ff5bb0, #b346dc, #3134bf, #45adec); filter: drop-shadow(0 0 3px rgba(79,248,183,.4)); }
+  .karte [data-ne="glitzer"], .karte [data-ne="regenbogen"], .karte [data-ne="miami"], .karte [data-ne="polar"], .karte [data-ne="sakura"], .karte [data-ne="frost"], .karte [data-ne="glut"], .neffshop[data-ne] { animation: neffwelle 4s linear infinite; }
   .karte [data-ne="neon"], .neffshop[data-ne="neon"] { animation: neffneon 2.2s ease-in-out infinite; }
   @keyframes neffwelle { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
   @keyframes neffneon { 0%, 100% { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor; } 50% { text-shadow: 0 0 3px currentColor, 0 0 14px currentColor; } }
