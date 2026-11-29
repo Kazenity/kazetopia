@@ -4108,6 +4108,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       else if (ADV_GROSS.indexOf(i) >= 0) s += '<rect x="' + (p[0] - 2.5) + '" y="' + (p[1] - 4) + '" width="5" height="9" rx="1.2" fill="' + (an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (an ? '<ellipse class="advflamme" cx="' + p[0] + '" cy="' + (p[1] - 7) + '" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
       else s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (an ? 4.2 : 3) + '" fill="' + (an ? ADV_KUGEL[i % ADV_KUGEL.length] : 'rgba(255,255,255,.14)') + '"' + (an ? ' stroke="#fff" stroke-opacity=".5" stroke-width=".8"' : '') + '/>';
     }
+    // 1. Advent: erste Kerze brennt automatisch für alle (Sonntag vor Türchen 6)
+    var hj = new Date(), j = hj.getFullYear(), v4 = new Date(j, 11, 24); v4.setDate(24 - v4.getDay());
+    var a1 = new Date(j, 11, v4.getDate() - 21), a1an = hj >= a1 && hj.getMonth() >= 10;
+    s += '<rect x="71.5" y="137" width="5" height="9" rx="1.2" fill="' + (a1an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (a1an ? '<ellipse class="advflamme" cx="74" cy="134" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
     return s + '</svg>';
   }
   function advDialog() {
@@ -4137,7 +4141,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         (o ? '<span class="advico">' + advIcon(o) + '</span>' : zu ? '' : heute ? '<span class="advhint">öffnen</span>' : '<span class="advhint">🔒 ' + zahl(adv.nach_preis) + '</span>') + '</button>';
     }).join('') + '</div>';
     var n = offen.length;
-    h += '<div class="advunten"><div class="advbuehne">' + advBaum(n, offen) + '<div class="advboden"></div></div><div class="advbaumtitel">🌲 Dein Weihnachtsbaum · <b>' + n + ' / 24</b></div><div><small>Jedes Türchen hängt eine Kugel auf, die Adventssonntage zünden eine Kerze an, Heiligabend setzt den Stern.</small>' +
+    h += '<div class="advunten"><div class="advbuehne">' + advBaum(n, offen) + '<div class="advboden"></div></div><div class="advbaumtitel">🌲 Dein Weihnachtsbaum · <b>' + n + ' / 24</b></div><div><small>Jedes Türchen hängt eine Kugel auf. Am 1. Advent brennt die erste Kerze, die Sonntagstürchen 6, 13 und 20 zünden die nächsten an, Heiligabend setzt den Stern.</small>' +
       '<small>🏆 Alle 24 Türchen: Titel <b>„Adventswichtel“</b> + Rahmen <b>„Adventskranz“</b>' + (n === 24 ? ' + 🎅 Rahmen <b>„Weihnachtsmann“</b> – <b>geschafft! 🎉</b>' : ' – und eine geheime Überraschung 🤫') + '</small>' +
       '<small>🎁 Was drin ist, sieht man erst beim Öffnen – für alle gleich.</small><small>🔒 Verpasste Türchen werden versiegelt. Das Siegel lässt sich bis Heiligabend mit Zeni brechen – ab 5.000 Zeni, jedes weitere Siegel wird teurer (höchstens ' + zahl(adv.nach_max || 30000) + ').</small>' +
       (adv.geheim ? '<small>🕵️ Geheimes Türchen gefunden ✓</small>' : adv.heute ? '<small>🤫 Irgendwo auf Kazetopia versteckt sich noch ein 25. Türchen …</small>' : '') + '</div></div>';
