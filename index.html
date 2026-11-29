@@ -484,7 +484,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .advboden { position: absolute; left: -10%; right: -10%; bottom: -26px; height: 52px; border-radius: 50%; background: linear-gradient(180deg, #f3eefe, #cfc6ea); box-shadow: 0 -4px 18px rgba(255,255,255,.18); }
   .advbaum { position: relative; z-index: 1; width: 190px; display: block; margin: 0 auto -6px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
   .advbaumtitel { text-align: center; font-weight: 800; font-size: 15px; margin: 2px 0 6px; } .advbaumtitel b { color: #ffd166; } .advstern { filter: drop-shadow(0 0 4px #ffd166); } .advflamme { animation: advflack 1.2s ease-in-out infinite alternate; transform-origin: center bottom; }
-  @keyframes advflack { from { opacity: .75; } to { opacity: 1; } }
+  @keyframes advflack { 0% { transform: scale(1,1) skewX(0); } 25% { transform: scale(.92,1.12) skewX(-6deg); } 50% { transform: scale(1.05,.9) skewX(3deg); } 75% { transform: scale(.95,1.08) skewX(5deg); } 100% { transform: scale(1,1) skewX(0); } }
+  .advflamme { transform-box: fill-box; transform-origin: 50% 100%; animation: advflack 1.6s ease-in-out infinite !important; }
+  .advschein { transform-box: fill-box; transform-origin: center; animation: advschein 2.4s ease-in-out infinite; }
+  @keyframes advschein { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.15); } }
+  .advlicht { animation: advlauf 3s linear infinite; } @keyframes advlauf { to { stroke-dashoffset: -20; } }
+  .advkugel { animation: advfunkel 3.2s ease-in-out infinite; } @keyframes advfunkel { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
+  .advstern { transform-box: fill-box; transform-origin: center; animation: advstern 2.8s ease-in-out infinite; } @keyframes advstern { 0%,100% { filter: drop-shadow(0 0 3px #ffd166); transform: scale(1); } 50% { filter: drop-shadow(0 0 9px #ffd166); transform: scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .advflamme, .advschein, .advlicht, .advkugel, .advstern { animation: none !important; } }
   .advflocken { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; } .advflocken i { position: absolute; top: -20px; color: #fff; font-style: normal; animation: advfall 2.4s ease-in forwards; text-shadow: 0 0 6px rgba(255,255,255,.8); }
   @keyframes advfall { to { transform: translateY(105vh) rotate(200deg); opacity: .2; } }
   .advadmcode { background: linear-gradient(135deg, #0b0b0d, #1d1a14); border: 1px solid #d9b45a; border-radius: 14px; padding: 12px; margin: 8px 0; text-align: center; } .advadmcode b { display: block; font-size: 24px; letter-spacing: 3px; color: #f3d98a; margin: 4px 0; } .advadmcode small { color: #d9c592; }
@@ -4101,17 +4108,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function advBaum(n, offen) {
     var s = '<svg class="advbaum" viewBox="0 0 120 170" aria-hidden="true"><rect x="53" y="146" width="14" height="16" rx="2" fill="#7a4a2a"/>' +
       '<path d="M60 22 L98 72 H82 L106 106 H88 L114 146 H6 L32 106 H14 L38 72 H22 Z" fill="#1f6b3f"/><path d="M60 22 L98 72 H82 L106 106 H88 L114 146 H60 Z" fill="#185934"/>' +
-      '<path d="M30 100 Q60 112 92 96 M22 134 Q60 148 100 130" stroke="#ffd98a" stroke-width="1.4" fill="none" stroke-dasharray="2 3" opacity=".8"/>';
+      '<defs><radialGradient id="advglut"><stop offset="0" stop-color="#ffcf70" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs><path class="advlicht" d="M30 100 Q60 112 92 96 M22 134 Q60 148 100 130" stroke="#ffd98a" stroke-width="1.4" fill="none" stroke-dasharray="2 3" opacity=".8"/>';
     for (var i = 1; i <= 24; i++) {
       var p = ADV_PLATZ[i - 1], an = offen.indexOf(i) >= 0;
       if (i === 24) s += an ? '<path class="advstern" d="M60 6 L64 17 L76 17 L66 24 L70 35 L60 28 L50 35 L54 24 L44 17 L56 17 Z" fill="#ffd166"/>' : '<path d="M60 6 L64 17 L76 17 L66 24 L70 35 L60 28 L50 35 L54 24 L44 17 L56 17 Z" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-dasharray="2 2"/>';
-      else if (ADV_GROSS.indexOf(i) >= 0) s += '<rect x="' + (p[0] - 2.5) + '" y="' + (p[1] - 4) + '" width="5" height="9" rx="1.2" fill="' + (an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (an ? '<ellipse class="advflamme" cx="' + p[0] + '" cy="' + (p[1] - 7) + '" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
-      else s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (an ? 4.2 : 3) + '" fill="' + (an ? ADV_KUGEL[i % ADV_KUGEL.length] : 'rgba(255,255,255,.14)') + '"' + (an ? ' stroke="#fff" stroke-opacity=".5" stroke-width=".8"' : '') + '/>';
+      else if (ADV_GROSS.indexOf(i) >= 0) s += '<rect x="' + (p[0] - 2.5) + '" y="' + (p[1] - 4) + '" width="5" height="9" rx="1.2" fill="' + (an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (an ? '<circle class="advschein" cx="' + p[0] + '" cy="' + (p[1] - 7) + '" r="8" fill="url(#advglut)"/><ellipse class="advflamme" cx="' + p[0] + '" cy="' + (p[1] - 7) + '" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
+      else s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (an ? 4.2 : 3) + '" fill="' + (an ? ADV_KUGEL[i % ADV_KUGEL.length] : 'rgba(255,255,255,.14)') + '"' + (an ? ' class="advkugel" style="animation-delay:-' + (i * 0.7 % 3.2).toFixed(1) + 's" stroke="#fff" stroke-opacity=".5" stroke-width=".8"' : '') + '/>';
     }
     // 1. Advent: erste Kerze brennt automatisch für alle (Sonntag vor Türchen 6)
     var hj = new Date(), j = hj.getFullYear(), v4 = new Date(j, 11, 24); v4.setDate(24 - v4.getDay());
     var a1 = new Date(j, 11, v4.getDate() - 21), a1an = hj >= a1 && hj.getMonth() >= 10;
-    s += '<rect x="71.5" y="137" width="5" height="9" rx="1.2" fill="' + (a1an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (a1an ? '<ellipse class="advflamme" cx="74" cy="134" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
+    s += '<rect x="71.5" y="137" width="5" height="9" rx="1.2" fill="' + (a1an ? '#fff4e0' : 'rgba(255,255,255,.15)') + '"/>' + (a1an ? '<circle class="advschein" cx="74" cy="134" r="8" fill="url(#advglut)"/><ellipse class="advflamme" cx="74" cy="134" rx="2.2" ry="3.6" fill="#ffb347"/>' : '');
     return s + '</svg>';
   }
   function advDialog() {
