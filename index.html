@@ -1421,7 +1421,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function kosArtikel(id) { return shopArtikel().filter(function (a) { return a.id === id; })[0]; }
   function kosName(id) { var a = kosArtikel(id); return a ? a.name : id; }
   // 🟢 Live aus Supabase: Inventar, Rahmen-Farben und Profil-Designs sofort für alle sichtbar (der Bot bucht nur noch die Zeni)
-  var kosLive = null, designLive = null;
+  var kosLive = null, designLive = null, manLive = null;
   function liveMischen() {
     if (!daten) return;
     daten.shop = daten.shop || {};
@@ -1446,6 +1446,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         ds[l] = d;
       });
     }
+    // 🏅 Von Hand (Admin): Banner, Gruß, Kazes Wahl – sofort, ohne auf den Bot zu warten
+    if (manLive) {
+      if (!('_bb' in daten)) daten._bb = daten.banner || null;   // Banner vom Bot (alte Datei) merken
+      daten.banner = manLive.banner && manLive.banner.titel ? { titel: manLive.banner.titel, text: manLive.banner.text || '', bis: manLive.banner.bis || '' } : daten._bb;
+      var spl = daten.spieler = daten.spieler || {};
+      Object.keys(manLive.gruss || {}).forEach(function (l) { var g = manLive.gruss[l]; if (spl[l] && g && g.x) spl[l].gr = { x: g.x, t: g.t }; });
+      Object.keys(manLive.wahl || {}).forEach(function (l) { if (spl[l]) spl[l].kw = manLive.wahl[l] || ''; });
+      eventbandZeigen();
+    }
+  }
+  function eventbandZeigen() {
+    var eb = daten && daten.banner, el = $('eventband'); if (!el) return;
+    if (eb && eb.titel && (!eb.bis || new Date(eb.bis + 'T23:59:59') >= new Date())) {
+      el.innerHTML = '<b>' + esc(eb.titel) + '</b>' + (eb.text ? '<span>' + esc(eb.text) + '</span>' : '') + (eb.bis ? '<small>bis ' + esc(eb.bis.split('-').reverse().join('.')) + '</small>' : '');
+      el.style.display = 'block';
+      el.onclick = function () { this.classList.toggle('offen'); };
+    } else el.style.display = 'none';
   }
   // 🏅 Gründungsmitglied: die ersten 50 Mitglieder bekommen den Titel für immer
   var gruenderFrei = null;
@@ -1550,8 +1567,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       fetch(SB_URL + '/rest/v1/profil_oeffentlich?select=*', { headers: hd }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/rpc/fazit_alle', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/rpc/gruender_frei', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch(SB_URL + '/rest/v1/rpc/sale_preise', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(SB_URL + '/rest/v1/rpc/sale_preise', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(SB_URL + '/rest/v1/rpc/manuell_live', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
+      if (r[5] && typeof r[5] === 'object') manLive = r[5];
       var neu = JSON.stringify(r);
       if (r[0]) kosLive = r[0];
       if (r[2] && typeof r[2] === 'object') fazitD = r[2];
@@ -4623,8 +4642,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['plan', 'advent', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
-    var ADM_N = { clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['plan', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var ADM_N = { manuell: '🏅 Von Hand', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     var admGr = ADM_GR.filter(function (g) { return g[2].indexOf(tab) >= 0; })[0] || ADM_GR[0];
     var reiterH = '<div class="admgruppen">' + ADM_GR.map(function (g) { return '<button data-adm="' + g[2][0] + '" data-admg="' + g[0] + '"' + (g === admGr ? ' class="aktiv"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       (admGr[2].length > 1 ? '<div class="unterreiter adminreiter">' + admGr[2].map(function (x) { return '<button data-adm="' + x + '"' + (x === tab ? ' class="aktiv"' : '') + '>' + ADM_N[x] + '</button>'; }).join('') + '</div>' : '');
@@ -5035,6 +5054,40 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipnein]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipnein'), 'nein', b); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipzurueck]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipzurueck'), 'offen', b); }; });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
+    if (tab === 'manuell') rpc('admin_manuell').then(function (L) {
+      L = L || [];
+      var nach = function (a) { return L.filter(function (x) { return x.art === a; }); };
+      var nm = function (l) { return esc((prof(l) && prof(l).n) || l); };
+      var weg = function (x, frei) { return frei ? '<button class="vlink" data-manweg="' + x.id + '">✕ entfernen</button>' : '<span class="leise">✓ vergeben</span>'; };
+      var bn = nach('banner')[0], heute = heuteIso();
+      var evOpt = Object.keys(EVENTS).map(function (c) { return '<option value="' + c + '">' + EVENTS[c][0] + ' ' + esc(EVENTS[c][1]) + '</option>'; }).join('');
+      var spOpt = Object.keys((daten && daten.stempel) || {}).concat((daten && daten.spiele || []).map(function (x) { return x.n; })).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+      var h = '<p class="leise">Alles, was du hier einträgst, ist sofort bzw. beim nächsten Bot-Upload auf der Seite. Die Kommandozentrale brauchst du dafür nicht mehr.</p>';
+      h += '<div class="sbox"><h3>📣 EVENT-BANNER</h3>' + (bn ? '<div class="kzzeile"><b>' + esc(bn.w.titel) + '</b><span>' + (bn.w.bis ? 'bis ' + esc(bn.w.bis.split('-').reverse().join('.')) : 'ohne Ende') + '</span>' + weg(bn, true) + '</div>' : '<p class="leise">' + (daten && daten._bb && daten._bb.titel ? 'Aktuell aus der alten Datei: „' + esc(daten._bb.titel) + '“' + (daten._bb.bis ? ' (bis ' + esc(daten._bb.bis.split('-').reverse().join('.')) + ')' : '') + '. Ein neuer Banner hier ersetzt ihn.' : 'Gerade kein Banner.') + '</p>') +
+        '<div class="admform"><input id="mbt" maxlength="80" placeholder="Titel (z. B. 🎄 Adventskalender läuft!)"><textarea id="mbx" maxlength="300" rows="2" placeholder="Text (max. 300 Zeichen)"></textarea><label class="leise">Sichtbar bis <input id="mbb" type="date" min="' + heute + '"></label><button class="vtw" id="mbok">Banner setzen</button></div><p class="leise" id="mbi"></p></div>';
+      h += '<div class="sbox"><h3>💜 GRUSS AUFS PROFIL</h3>' + nach('gruss').map(function (x) { return '<div class="kzzeile"><b>' + nm(x.l) + '</b><span>„' + esc(x.w.x) + '“</span>' + weg(x, true) + '</div>'; }).join('') +
+        '<div class="admform"><input id="mgl" placeholder="Twitch-Name"><input id="mgx" maxlength="140" placeholder="Gruß (max. 140 Zeichen)"><button class="vtw" id="mgok">Gruß speichern</button></div><p class="leise" id="mgi">Ein neuer Gruß an dieselbe Person ersetzt den alten.</p></div>';
+      h += '<div class="sbox"><h3>👑 KAZES WAHL</h3>' + nach('wahl').map(function (x) { return '<div class="kzzeile"><b>' + nm(x.l) + '</b><span>' + esc(x.w.grund || '') + '</span>' + weg(x, true) + '</div>'; }).join('') +
+        '<div class="admform"><input id="mwl" placeholder="Twitch-Name"><input id="mwg" maxlength="120" placeholder="Grund (optional)"><button class="vtw" id="mwok">Abzeichen geben</button></div><p class="leise" id="mwi"></p></div>';
+      h += '<div class="sbox"><h3>🏅 EVENT-ABZEICHEN</h3>' + nach('event').map(function (x) { var e = EVENTS[x.w.code]; return '<div class="kzzeile"><b>' + nm(x.l) + '</b><span>' + (e ? e[0] + ' ' + esc(e[1]) : esc(x.w.code)) + '</span>' + weg(x, !x.g) + '</div>'; }).join('') +
+        '<div class="admform"><input id="mel" placeholder="Twitch-Name"><select id="mec" class="edsel">' + evOpt + '</select><button class="vtw" id="meok">Abzeichen geben</button></div><p class="leise" id="mei">Kommt beim nächsten Bot-Upload aufs Profil. Danach kann es nicht mehr zurückgenommen werden.</p></div>';
+      h += '<div class="sbox"><h3>📕 STEMPEL</h3>' + nach('stempel').map(function (x) { return '<div class="kzzeile"><b>' + nm(x.l) + '</b><span>' + (x.w.a === 'g' ? '🌟 Gold · ' : '📕 ') + esc(x.w.s) + '</span>' + weg(x, !x.g) + '</div>'; }).join('') +
+        '<div class="admform"><input id="msl" placeholder="Twitch-Name"><input id="mss" list="msslist" placeholder="Spiel"><datalist id="msslist">' + spOpt + '</datalist><label class="leise"><input type="checkbox" id="msg"> 🌟 Gold</label><button class="vtw" id="msok">Stempel geben</button></div><p class="leise" id="msi">Der Bot bucht beim nächsten Upload ' + zahl(5000) + ' Zeni (Gold ' + zahl(15000) + ', wer schon einen normalen hat, bekommt nur den Unterschied) und sagt es im Chat an, wenn du live bist.</p></div>';
+      $('adm').innerHTML = h;
+      var setzen = function (art, login, wert, info, knopf) {
+        knopf.disabled = true; $(info).textContent = 'Speichere …';
+        rpc('admin_manuell_setzen', { p_art: art, p_login: login, p_wert: wert }).then(function () { liveLaden(); adminOeffnen('manuell'); })
+          .catch(function (x) { $(info).textContent = '❌ ' + x.message; knopf.disabled = false; });
+      };
+      $('mbok').onclick = function () { setzen('banner', null, { titel: $('mbt').value.trim(), text: $('mbx').value.trim(), bis: $('mbb').value }, 'mbi', this); };
+      $('mgok').onclick = function () { setzen('gruss', $('mgl').value, { x: $('mgx').value.trim() }, 'mgi', this); };
+      $('mwok').onclick = function () { setzen('wahl', $('mwl').value, { grund: $('mwg').value.trim() }, 'mwi', this); };
+      $('meok').onclick = function () { setzen('event', $('mel').value, { code: $('mec').value }, 'mei', this); };
+      $('msok').onclick = function () { setzen('stempel', $('msl').value, { s: $('mss').value.trim(), a: $('msg').checked ? 'g' : 'n' }, 'msi', this); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-manweg]'), function (b) { b.onclick = function () {
+        b.disabled = true; rpc('admin_manuell_loeschen', { p_id: Number(b.getAttribute('data-manweg')) }).then(function () { liveLaden(); adminOeffnen('manuell'); }).catch(fehler);
+      }; });
+    }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 71 fehlt noch.' : x.message) + '</p>'; });
     if (tab === 'codes') rpc('admin_codes').then(function (c) {
       var h = '<div class="sbox"><h3>＋ NEUER CODE</h3><div class="admform"><input id="acode" placeholder="CODE" maxlength="30"><button class="vlink" id="azufall">🎲</button><input id="azeni" type="number" min="0" placeholder="Zeni" value="1000"><input id="amax" type="number" min="1" placeholder="Wie viele Leute (leer = ∞)"><input id="abis" type="date"><label><input type="checkbox" id="alive"> nur live</label><label><input type="checkbox" id="apush"> nur mit Push 🔔</label><button class="vtw" id="aspeichern">Anlegen</button></div><p class="leise" id="ainfo"></p></div>';
       h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + (x.push ? ' · 🔔 nur Push' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button></span></div>'; }).join('');
@@ -5830,12 +5883,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       $('live').innerHTML = '<div class="punkt"></div><div class="txt"><b>Kaze ist gerade live' + (d.live.spiel ? ' · ' + esc(d.live.spiel) : '') + '</b><span>' + esc(d.live.titel || '') + '</span></div><div class="los">Zuschauen</div>';
       $('live').style.display = 'flex';
     }
-    var eb = d.banner;
-    if (eb && eb.titel && (!eb.bis || new Date(eb.bis + 'T23:59:59') >= new Date())) {
-      $('eventband').innerHTML = '<b>' + esc(eb.titel) + '</b>' + (eb.text ? '<span>' + esc(eb.text) + '</span>' : '') + (eb.bis ? '<small>bis ' + esc(eb.bis.split('-').reverse().join('.')) + '</small>' : '');
-      $('eventband').style.display = 'block';
-      $('eventband').onclick = function () { this.classList.toggle('offen'); };
-    }
+    eventbandZeigen();
     zeigen();
     if (location.hash === '#datenschutz') datenschutz();
     if (location.hash === '#shop') geheZu('shop');
