@@ -2337,8 +2337,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     setTimeout(function () { t.classList.add('weg'); }, 8000); setTimeout(function () { t.remove(); }, 8700);
   }
   function gebKarte() {
-    var g = daten && daten.geburtstag;
-    if (!g || !g.namen || !g.namen.length || g.tag !== heuteIso()) return '';
+    var g0 = daten && daten.geburtstag, hz = heuteIso();
+    // Bot v20.51 schickt die nächsten 14 Tage mit (g0.tage) – so klappt es auch, wenn der Bot heute nicht läuft
+    var g = g0 && g0.tage && g0.tage[hz] ? { tag: hz, namen: g0.tage[hz] } : g0;
+    if (!g || !g.namen || !g.namen.length || g.tag !== hz) return '';
     var l = ich || (sitzung && sitzung.name) || '', selbst = g.namen.indexOf(l) >= 0;
     var andere = g.namen.filter(function (n) { return n !== l; });
     var chips = andere.map(function (n) { return '<span class="z"' + dl(n) + '>' + bild(n) + '<span' + fs(n) + '>' + esc(prof(n).n || n) + '</span></span>'; }).join('');
