@@ -3997,12 +3997,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (r.mvp) h += '<div class="rbzeile">⏱️ Am längsten dabei: ' + rbName(r.mvp) + ' <span class="leise">(' + rbDauer(r.mvp[2]) + ')</span></div>';
     if (r.top && r.top.length) h += '<div class="rbzeile">💬 Top-Chatter: ' + r.top.map(function (x, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + rbName(x) + ' <span class="leise">' + zahl(x[2]) + '</span>'; }).join(' · ') + '</div>';
     if (r.glueck && r.glueck.length) h += '<div class="rbzeile">🎰 Glücksmomente: ' + r.glueck.map(function (x) { return rbName(x) + ' <span class="leise">+' + zahl(x[2]) + ' (' + esc(x[3]) + ')</span>'; }).join(' · ') + '</div>';
-    if (r.clips && r.clips.length) h += '<div class="rbzeile">🎬 Top-Clips: ' + r.clips.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.titel || 'Clip') + '</a>' + (c.von ? ' <span class="leise">von ' + esc(c.von) + '</span>' : ''); }).join(' · ') + '</div>';
+    // Clips: ab dem 29.11. nur freigegebene (live aus Supabase, auch später freigegebene) – ältere Streams wie bisher vom Bot
+    var rbClipZeile = function (L) { return L && L.length ? '🎬 Clips: ' + L.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.titel || 'Clip') + '</a>' + (c.von ? ' <span class="leise">von ' + esc(c.von) + '</span>' : ''); }).join(' · ') : ''; };
+    var rbAlt = String(r.start || '') < '2026-11-29';
+    h += '<div class="rbzeile" id="rbclips"' + (rbAlt && r.clips && r.clips.length ? '' : ' style="display:none"') + '>' + (rbAlt ? rbClipZeile(r.clips) : '') + '</div>';
     el.innerHTML = h;
     try {
       var rv = new Date(String(r.start).replace(' ', 'T') + ':00'), rb = new Date(rv.getTime() + ((r.sek || 0) + 1800) * 1000);
       fetch(SB_URL + '/rest/v1/rpc/clips_anzahl', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_von: rv.toISOString(), p_bis: rb.toISOString() }) })
         .then(function (x) { return x.ok ? x.json() : null; }).then(function (n) { var c = $('rbclipn'); if (c && n > 0) c.innerHTML = '🎬 ' + n + (n === 1 ? ' Clip' : ' Clips') + ' erstellt'; }).catch(function () { });
+      if (!rbAlt) fetch(SB_URL + '/rest/v1/rpc/clips_rueckblick', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_von: rv.toISOString(), p_bis: rb.toISOString() }) })
+        .then(function (x) { return x.ok ? x.json() : null; }).then(function (L) { var c = $('rbclips'); if (c && L && L.length) { c.innerHTML = rbClipZeile(L); c.style.display = ''; } }).catch(function () { });
     } catch (x) { }
     Array.prototype.forEach.call(el.querySelectorAll('[data-rb]'), function (b) { b.onclick = function () { rbWahl = Number(b.getAttribute('data-rb')); rbZeigen(); }; });
   }
