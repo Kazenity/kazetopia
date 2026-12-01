@@ -4164,6 +4164,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!adv || !adv.heute || !adv.amtag) return '';
     if (!sitzung) return '<div class="sbox advkarte" data-adv="1"><div class="advkz"><span class="advki">🎄</span><div><b>ADVENTSKALENDER · TÜRCHEN ' + adv.heute + '</b><small>Mit Twitch anmelden und jeden Tag ein Türchen öffnen</small></div><button class="vbtn" data-adv="1">Ansehen ›</button></div></div>';
     if (advOffen(adv.heute)) return '';
+    if (String(sitzung.name || '').toLowerCase() === 'kazenity') return '';   // Kaze kann keine Türchen öffnen – Karte nicht zeigen
     return '<div class="sbox advkarte neu" data-adv="1"><div class="advkz"><span class="advki">🎄</span><div><b>TÜRCHEN ' + adv.heute + ' IST OFFEN!</b><small>' + (adv.anzahl ? adv.anzahl + ' von ' + adv.ziel + ' haben heute schon geöffnet' : 'Sei heute der Erste') + '</small></div><button class="vbtn" data-adv="1">Öffnen ›</button></div></div>';
   }
   // 🌲 Weihnachtsbaum: jede geöffnete Tür hängt eine Kugel auf, an den Adventssonntagen eine Kerze, am 24. den Stern
