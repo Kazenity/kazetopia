@@ -730,6 +730,19 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .kzzeile { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rand); font-size: 13px; flex-wrap: wrap; }
   .kzzeile b { min-width: 110px; } .kzzeile span { flex: 1; } .kzzeile .kzknoepfe { flex: none; display: flex; gap: 6px; }
   .vozeile .kztext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .vozeile .kztext b { min-width: 0; } .vozeile .kztext span { flex: none; }
+  .shzeile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: inherit; color: var(--hell); background: transparent; border: 0; border-top: 1px solid var(--rand); padding: 8px 2px; cursor: pointer; }
+  .shzeile.aus { opacity: .55; }
+  .shzeile img.rah { width: 40px; height: 40px; object-fit: contain; flex: none; }
+  .shzeile img.ban { width: 72px; height: 24px; object-fit: cover; border-radius: 5px; flex: none; }
+  .shzeile .shico { width: 40px; text-align: center; font-style: normal; font-size: 20px; flex: none; }
+  .shzeile .shtx { flex: 1; min-width: 0; } .shzeile .shtx b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .shzeile .shtx small { color: var(--grau); font-size: 12px; }
+  .shzeile .shzahl { text-align: center; flex: none; min-width: 56px; } .shzeile .shzahl b { display: block; font-size: 15px; } .shzeile .shzahl small { color: var(--grau); font-size: 11px; }
+  .shform { display: grid; gap: 10px; } .shform label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--grau); }
+  .shform input:not([type=checkbox]):not([type=range]):not([type=file]) { font-family: inherit; font-size: 14px; color: var(--hell); background: var(--bg); border: 1px solid var(--rand); border-radius: 10px; padding: 9px 10px; }
+  .shform .shcheck { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--hell); }
+  .shzeit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .shvor img.rah, .shvor img:not(.ban) { width: 120px; height: 120px; object-fit: contain; background: repeating-conic-gradient(rgba(255,255,255,.08) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 12px; }
+  .shvor img.ban { width: 100%; max-width: 420px; aspect-ratio: 1200 / 396; object-fit: cover; border-radius: 10px; }
   .admform { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .admform input:not([type=checkbox]) { font-family: inherit; font-size: 13px; color: var(--hell); background: var(--bg); border: 1px solid var(--rand); border-radius: 10px; padding: 8px 10px; min-width: 0; flex: 1 1 120px; }
   .admform label { font-size: 13px; display: flex; align-items: center; gap: 4px; }
@@ -1416,7 +1429,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function dl(n) { return ' data-l="' + esc(String(n || '').toLowerCase()) + '"'; }
   // ================= Kosmetik & Zeni-Shop =================
   var KOS_BASIS = 'bilder/kos/';
-  function kosBild(id) { if (!/^[a-z0-9_]+$/.test(id)) return ''; var a = kosArtikel(id), e = a && /^(png|jpg|webp)$/.test(a.bild || '') ? a.bild : 'webp'; return KOS_BASIS + id + '.' + e + (a && a.v ? '?v=' + a.v : ''); }
+  function kosBild(id) { if (!/^[a-z0-9_]+$/.test(id)) return ''; var a = kosArtikel(id), e = a && /^(png|jpg|webp)$/.test(a.bild || '') ? a.bild : 'webp'; return (a && a.sb ? SB_URL + '/storage/v1/object/public/kos/' : KOS_BASIS) + id + '.' + e + (a && a.v ? '?v=' + a.v : ''); }
   function shopArtikel() { return (daten && daten.shop && daten.shop.artikel) || []; }
   function kosArtikel(id) { return shopArtikel().filter(function (a) { return a.id === id; })[0]; }
   function kosName(id) { var a = kosArtikel(id); return a ? a.name : id; }
@@ -4643,8 +4656,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['plan', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
-    var ADM_N = { manuell: '🏅 Von Hand', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'plan', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var ADM_N = { shop: '🛍️ Shop', manuell: '🏅 Von Hand', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     var admGr = ADM_GR.filter(function (g) { return g[2].indexOf(tab) >= 0; })[0] || ADM_GR[0];
     var reiterH = '<div class="admgruppen">' + ADM_GR.map(function (g) { return '<button data-adm="' + g[2][0] + '" data-admg="' + g[0] + '"' + (g === admGr ? ' class="aktiv"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       (admGr[2].length > 1 ? '<div class="unterreiter adminreiter">' + admGr[2].map(function (x) { return '<button data-adm="' + x + '"' + (x === tab ? ' class="aktiv"' : '') + '>' + ADM_N[x] + '</button>'; }).join('') + '</div>' : '');
@@ -5089,6 +5102,227 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         b.disabled = true; rpc('admin_manuell_loeschen', { p_id: Number(b.getAttribute('data-manweg')) }).then(function () { liveLaden(); adminOeffnen('manuell'); }).catch(fehler);
       }; });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 71 fehlt noch.' : x.message) + '</p>'; });
+    if (tab === 'shop') rpc('admin_shop').then(function (S) {
+      if (!S || !S.doc) throw new Error('Supabase-Update 72 fehlt noch.');
+      var doc = S.doc, ver = S.ver, art = doc.artikel || [];
+      var KAT = [['rahmen', '⭕ Rahmen'], ['banner', '🖼️ Banner'], ['titel', '🏷️ Titel'], ['effekt', '✨ Namenseffekte'], ['hintergrund', '🌌 Hintergründe']];
+      var PREIS = { g: 10000, s: 30000, e: 100000, l: 300000, m: 750000, x: 1000000 };
+      var TYP = [['standard', 'Immer im Shop'], ['rotation', '🔄 Rotation (Wochen-Auslage)'], ['saison', '⏳ Saison (Zeitraum)'], ['quest', '🎯 Nur Belohnung'], ['aus', '🚫 Nicht im Shop']];
+      var kat = function (a) { return String(a.id).split('_')[0]; };
+      var typVon = function (a) { if (a.kaufbar === false) return a.quest ? 'quest' : 'aus'; return a.typ === 'rotation' ? 'rotation' : a.typ === 'saison' ? 'saison' : 'standard'; };
+      var kaufbar = function (a) { return a.kaufbar !== false; };
+      var bildUrl = function (a) { if (!a || !/^(rahmen|banner)_/.test(a.id)) return ''; var e = /^(png|jpg|webp)$/.test(a.bild || '') ? a.bild : 'webp'; return (a.sb ? SB_URL + '/storage/v1/object/public/kos/' : KOS_BASIS) + a.id + '.' + e + (a.v ? '?v=' + a.v : ''); };
+      var md = function (s) { return s && s.length === 5 ? s.substring(3) + '.' + s.substring(0, 2) + '.' : ''; };
+      var verk = S.verkauft || {}, verk7 = S.verkauft7 || {}, bes = S.besitzer || {};
+      var stand = (window.__shopAdm = window.__shopAdm || { f: 'alle', q: '' });
+
+      function speichern(neuDoc, info, fertig) {
+        if (info) info.textContent = 'Speichere …';
+        return rpc('admin_shop_speichern', { p_doc: neuDoc, p_ver: ver }).then(function (r) { ver = r.ver; doc = neuDoc; art = doc.artikel || []; if (fertig) fertig(); })
+          .catch(function (x) { if (info) info.textContent = '❌ ' + x.message; else fehler(x); throw x; });
+      }
+      function kopie() { return JSON.parse(JSON.stringify(doc)); }
+
+      function liste() {
+        var best = Object.keys(verk7).sort(function (a, b) { return verk7[b] - verk7[a]; })[0];
+        var nie = art.filter(function (a) { return kaufbar(a) && (+a.preis || 0) > 0 && !verk[a.id]; });
+        var imShop = art.filter(function (a) { return kaufbar(a); }).length;
+        var h = '<p class="leise">Hier pflegst du den kompletten Shop – auch vom Handy. Läuft der Bot, ist jede Änderung nach spätestens 1–2 Minuten auf der Seite. Die Kommandozentrale brauchst du für den Shop nicht mehr.</p>';
+        h += '<div class="sbox"><div class="admkpi"><div><b>' + zahl(S.kaeufe7 || 0) + '</b><span>Käufe (7 Tage)</span></div><div><b>' + zahl(S.umsatz7 || 0) + '</b><span>Zeni ausgegeben</span></div><div><b>' + imShop + '</b><span>Artikel im Shop</span></div></div>' +
+          '<p class="leise" style="margin-top:8px">🏆 Bestseller der Woche: <b>' + (best ? esc(kosNameD(best)) + '</b> (' + verk7[best] + '×)' : '–</b>') + ' · 💤 Noch nie gekauft: <button class="vlink" id="shnie">' + nie.length + ' Artikel</button></p><div id="shnieliste"></div></div>';
+        h += '<div class="sbox"><div class="admform"><input id="shq" placeholder="🔍 Artikel suchen" value="' + esc(stand.q) + '"><button class="vtw" id="shneu">＋ Neuer Artikel</button></div>' +
+          '<div class="unterreiter" style="margin-top:8px">' + [['alle', 'Alle']].concat(KAT).map(function (k) { return '<button data-shf="' + k[0] + '"' + (stand.f === k[0] ? ' class="aktiv"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div><div id="shliste"></div></div>';
+        h += '<div class="sbox"><h3>🔄 AUSLAGE (ROTATION)</h3><div id="shausl"></div></div>';
+        h += '<div class="sbox"><h3>🔥 ANGEBOT DER WOCHE</h3><div id="shang"></div></div>';
+        h += '<div class="sbox"><h3>🎒 INVENTAR EINER PERSON</h3><div class="admform"><input id="shinvl" placeholder="Twitch-Name"><button class="vtw" id="shinvok">Anzeigen</button></div><div id="shinv"></div></div>';
+        $('adm').innerHTML = h;
+        zeichneListe(); zeichneAuslage(); zeichneAngebot();
+        $('shq').oninput = function () { stand.q = this.value; zeichneListe(); };
+        Array.prototype.forEach.call(document.querySelectorAll('[data-shf]'), function (b) { b.onclick = function () { stand.f = b.getAttribute('data-shf'); Array.prototype.forEach.call(document.querySelectorAll('[data-shf]'), function (x) { x.classList.toggle('aktiv', x === b); }); zeichneListe(); }; });
+        $('shneu').onclick = function () { editor(null); };
+        $('shnie').onclick = function () { var el = $('shnieliste'); el.innerHTML = el.innerHTML ? '' : nie.map(function (a) { return '<div class="kzzeile"><b>' + esc(a.name) + '</b><span class="leise">' + STUFE[a.stufe][0] + ' ' + zahl(a.preis) + ' Zeni · ' + TYP.filter(function (t) { return t[0] === typVon(a); })[0][1] + '</span></div>'; }).join('') || '<p class="leise">Alles schon mal gekauft ✓</p>'; };
+        $('shinvok').onclick = function () { inventar($('shinvl').value); };
+        $('shinvl').onkeydown = function (e) { if (e.key === 'Enter') inventar(this.value); };
+      }
+      function kosNameD(id) { var a = art.filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; }
+
+      function zeichneListe() {
+        var q = stand.q.trim().toLowerCase();
+        var L = art.filter(function (a) { return (stand.f === 'alle' || kat(a) === stand.f) && (!q || (a.name + ' ' + a.id).toLowerCase().indexOf(q) >= 0); });
+        L.sort(function (a, b) { return (kaufbar(b) - kaufbar(a)) || ('gselmx'.indexOf(a.stufe) - 'gselmx'.indexOf(b.stufe)) || String(a.name).localeCompare(String(b.name), 'de'); });
+        $('shliste').innerHTML = (L.length ? L.map(function (a) {
+          var u = bildUrl(a), t = typVon(a);
+          return '<button class="shzeile' + (kaufbar(a) ? '' : ' aus') + '" data-shed="' + esc(a.id) + '">' + (u ? '<img loading="lazy" alt="" src="' + esc(u) + '" class="' + (kat(a) === 'banner' ? 'ban' : 'rah') + '">' : '<i class="shico">' + (kat(a) === 'titel' ? '🏷️' : kat(a) === 'effekt' ? '✨' : '🌌') + '</i>') +
+            '<span class="shtx"><b>' + esc(a.name) + '</b><small>' + STUFE[a.stufe][0] + ' ' + STUFE[a.stufe][1] + ' · ' + ((+a.preis || 0) > 0 ? zahl(a.preis) + ' Zeni' : 'gratis') + ' · ' + TYP.filter(function (x) { return x[0] === t; })[0][1] + (t === 'saison' ? ' ' + md(a.von) + '–' + md(a.bis) : '') + '</small></span>' +
+            '<span class="shzahl"><b>' + (bes[a.id] || 0) + '</b><small>Besitzer</small></span></button>';
+        }).join('') : '<p class="leise">Nichts gefunden.</p>');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-shed]'), function (b) { b.onclick = function () { editor(b.getAttribute('data-shed')); }; });
+      }
+
+      function sonntage(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); var r = []; for (var i = 1; i <= n; i++) { var x = new Date(d); x.setDate(d.getDate() + 7 * i); r.push(x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2)); } return r; }
+      function zeichneAuslage() {
+        var rot = art.filter(function (a) { return a.typ === 'rotation' && kaufbar(a); });
+        var jetzt = shopArtikel().filter(function (a) { return a.auslage; });
+        var eing = doc.eingeplant || {}, pl = doc.auslagePlaetze != null ? doc.auslagePlaetze : 4;
+        var h = '<div class="admform"><label>Plätze pro Woche <select id="shpl" class="edsel" style="width:auto">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<option' + (n === pl ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><span class="leise">' + rot.length + ' Artikel in der Rotation</span></div>';
+        h += '<p class="leise" style="margin-top:8px"><b>Diese Woche:</b> ' + (jetzt.length ? jetzt.map(function (a) { return esc(a.name); }).join(' · ') : '–') + '</p>';
+        var nx = (daten && daten.shop && daten.shop.auslage && daten.shop.auslage.naechste) || [];
+        if (nx.length) h += '<p class="leise"><b>Nächste Woche (Vorschau):</b> ' + nx.map(function (id) { return esc(kosNameD(id)); }).join(' · ') + '</p>';
+        h += '<p class="leise">Fest einplanen – kommt in der gewählten Woche sicher in die Auslage, der Rest wird automatisch aufgefüllt:</p>';
+        h += sonntage(4).map(function (w) {
+          var ids = eing[w] || [];
+          return '<div class="kzzeile"><b>ab ' + w.split('-').reverse().join('.').substring(0, 6) + '</b><span>' + (ids.length ? ids.map(function (id) { return '<button class="vlink" data-shew="' + w + '" data-shei="' + esc(id) + '">' + esc(kosNameD(id)) + ' ✕</button>'; }).join(' ') : '<span class="leise">automatisch</span>') + '</span>' +
+            '<select class="edsel" style="width:auto;max-width:180px" data-shadd="' + w + '"><option value="">＋ einplanen</option>' + rot.filter(function (a) { return ids.indexOf(a.id) < 0; }).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + '</option>'; }).join('') + '</select></div>';
+        }).join('');
+        h += '<p class="leise" id="shausli"></p>';
+        $('shausl').innerHTML = h;
+        var info = $('shausli');
+        $('shpl').onchange = function () { var d = kopie(); d.auslagePlaetze = Number(this.value); speichern(d, info, function () { info.textContent = '✓ Gespeichert – gilt ab der nächsten Woche bzw. sofort, wenn Plätze frei sind.'; }); };
+        Array.prototype.forEach.call(document.querySelectorAll('[data-shadd]'), function (s) { s.onchange = function () { if (!s.value) return; var d = kopie(), w = s.getAttribute('data-shadd'); d.eingeplant = d.eingeplant || {}; d.eingeplant[w] = (d.eingeplant[w] || []).concat([s.value]); speichern(d, info, zeichneAuslage); }; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-shew]'), function (b) { b.onclick = function () { var d = kopie(), w = b.getAttribute('data-shew'), id = b.getAttribute('data-shei'); d.eingeplant = d.eingeplant || {}; d.eingeplant[w] = (d.eingeplant[w] || []).filter(function (x) { return x !== id; }); if (!d.eingeplant[w].length) delete d.eingeplant[w]; speichern(d, info, zeichneAuslage); }; });
+      }
+
+      function zeichneAngebot() {
+        var ang = daten && daten.shop && daten.shop.angebot, fest = doc.angebot || '';
+        var wahl = art.filter(function (a) { return kaufbar(a) && /^[elm]$/.test(a.stufe) && !a.thron && !a.gutschein && !a.einmalig; });
+        $('shang').innerHTML = '<p class="leise">Jeden Sonntag wird automatisch ein Episch-, Legendär- oder Mythisch-Artikel 20 % günstiger. Du kannst ihn auch selbst festlegen.</p>' +
+          (ang ? '<p class="leise"><b>Gerade:</b> ' + esc(kosNameD(ang.id)) + ' für ' + zahl(ang.preis) + ' Zeni' + (ang.bis ? ' (bis ' + esc(String(ang.bis).split('-').reverse().join('.')) + ')' : '') + '</p>' : '') +
+          '<div class="admform"><select id="shangs" class="edsel"><option value="">🎲 Automatisch</option>' + wahl.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === fest ? ' selected' : '') + '>' + esc(a.name) + ' · ' + zahl(Math.round(a.preis * 0.8 / 1000) * 1000) + ' statt ' + zahl(a.preis) + '</option>'; }).join('') + '</select></div><p class="leise" id="shangi">' + (fest ? '📌 Fest eingestellt.' : '') + '</p>';
+        $('shangs').onchange = function () { var d = kopie(), v = this.value, info = $('shangi'); if (v) d.angebot = v; else delete d.angebot; speichern(d, info, function () { info.textContent = v ? '✓ Fest eingestellt – gilt ab dem nächsten Sonntag (oder sofort, wenn noch keins läuft).' : '✓ Wieder automatisch.'; }); };
+      }
+
+      function inventar(login) {
+        var el = $('shinv'); el.innerHTML = '<p class="leise">Lade …</p>';
+        rpc('admin_inventar', { p_login: login }).then(function (I) {
+          var hat = {}; (I.besitz || []).forEach(function (b) { hat[b.a] = b; });
+          var offen = I.offen || [];
+          var h = '<p class="leise"><b>' + esc(prof(I.l).n || I.l) + '</b> · ' + (I.zeni != null ? zahl(I.zeni) + ' Zeni' : 'noch keine Zeni') + ' · ' + (I.besitz || []).length + ' Artikel' + (offen.length ? ' · ⏳ ' + offen.length + ' Änderung(en) warten auf den Bot' : '') + '</p>';
+          h += (I.besitz || []).map(function (b) { return '<div class="kzzeile"><b>' + esc(kosNameD(b.a)) + '</b><span class="leise">' + (b.p ? 'gekauft für ' + zahl(b.p) + ' Zeni' : 'geschenkt / Belohnung') + '</span><span class="kzknoepfe"><button class="vlink" data-shzu="' + esc(b.a) + '" data-shzp="' + (b.p || 0) + '">↩ zurückbuchen</button></span></div>'; }).join('');
+          h += '<div class="admform" style="margin-top:10px"><select id="shgs" class="edsel"><option value="">🎁 Artikel schenken …</option>' + art.filter(function (a) { return !hat[a.id] && !a.gutschein && !a.thron; }).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' · ' + STUFE[a.stufe][1] + '</option>'; }).join('') + '</select><label><input type="checkbox" id="shgc"> im Chat ansagen</label><button class="vtw" id="shgok">Schenken</button></div><p class="leise" id="shinvi">Geschenke sind sofort auf der Seite. Zurückbuchen nimmt den Artikel weg (auch vom Profil) und gibt auf Wunsch die Zeni zurück – der Bot bucht sie beim nächsten Abgleich.</p>';
+          el.innerHTML = h;
+          var info = $('shinvi');
+          var tun = function (artikel, aktion, z, chat, knopf) {
+            knopf.disabled = true; info.textContent = 'Speichere …';
+            rpc('admin_inventar_aendern', { p_login: I.l, p_artikel: artikel, p_aktion: aktion, p_zeni: z, p_chat: chat }).then(function () { liveLaden(); inventar(I.l); })
+              .catch(function (x) { info.textContent = '❌ ' + x.message; knopf.disabled = false; });
+          };
+          $('shgok').onclick = function () { var v = $('shgs').value; if (!v) { info.textContent = 'Bitte zuerst einen Artikel wählen.'; return; } tun(v, 'schenken', 0, $('shgc').checked, this); };
+          Array.prototype.forEach.call(document.querySelectorAll('[data-shzu]'), function (b) { b.onclick = function () {
+            var a = b.getAttribute('data-shzu'), p = Number(b.getAttribute('data-shzp')) || 0;
+            var z = prompt('„' + kosNameD(a) + '“ von ' + I.l + ' zurückbuchen.\nWie viele Zeni gibt es zurück? (0 = keine)', String(p));
+            if (z === null) return;
+            z = Number(String(z).replace(/\./g, '').trim() || 0);
+            if (!(z >= 0)) { info.textContent = 'Zeni bitte als Zahl.'; return; }
+            tun(a, 'zurueck', z, false, b);
+          }; });
+        }).catch(function (x) { el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
+      }
+
+      function slug(t) { return String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '').substring(0, 40); }
+      function bildMachen(datei, rahmen, gruen) {
+        return new Promise(function (ok, nein) {
+          var img = new Image(), url = URL.createObjectURL(datei);
+          img.onload = function () {
+            var c = document.createElement('canvas'), x = c.getContext('2d');
+            if (rahmen) {
+              c.width = c.height = 320;
+              var s = Math.min(320 / img.width, 320 / img.height), w = img.width * s, hh = img.height * s;
+              x.drawImage(img, (320 - w) / 2, (320 - hh) / 2, w, hh);
+              if (gruen) { var d = x.getImageData(0, 0, 320, 320), p = d.data; for (var i = 0; i < p.length; i += 4) { var r = p[i], g = p[i + 1], b = p[i + 2]; if (g > 120 && g > r * 1.35 && g > b * 1.35) p[i + 3] = 0; else if (g > r && g > b) p[i + 1] = Math.max(r, b); } x.putImageData(d, 0, 0); }
+              c.toBlob(function (bl) { URL.revokeObjectURL(url); bl ? ok({ blob: bl, ext: 'png', typ: 'image/png' }) : nein(new Error('Bild nicht lesbar')); }, 'image/png');
+            } else {
+              c.width = 1200; c.height = 396;
+              var s2 = Math.max(1200 / img.width, 396 / img.height), w2 = img.width * s2, h2 = img.height * s2;
+              x.drawImage(img, (1200 - w2) / 2, (396 - h2) / 2, w2, h2);
+              c.toBlob(function (bl) {
+                URL.revokeObjectURL(url);
+                if (bl && bl.type === 'image/webp') return ok({ blob: bl, ext: 'webp', typ: 'image/webp' });
+                c.toBlob(function (bj) { bj ? ok({ blob: bj, ext: 'jpg', typ: 'image/jpeg' }) : nein(new Error('Bild nicht lesbar')); }, 'image/jpeg', 0.9);
+              }, 'image/webp', 0.88);
+            }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); nein(new Error('Bild nicht lesbar')); };
+          img.src = url;
+        });
+      }
+      function hochladen(id, b) {
+        return sFrisch().then(function () {
+          return fetch(SB_URL + '/storage/v1/object/kos/' + id + '.' + b.ext, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + sitzung.at, 'Content-Type': b.typ, 'x-upsert': 'true', 'cache-control': '3600' }, body: b.blob });
+        }).then(function (r) { if (!r.ok) return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (x) { } throw new Error('Bild-Upload: ' + ((j && (j.message || j.error)) || r.status)); }); });
+      }
+
+      function editor(id) {
+        var a = id ? art.filter(function (x) { return x.id === id; })[0] : null, neu = !a;
+        var k = neu ? 'rahmen' : kat(a), t = neu ? 'standard' : typVon(a), bild = null;
+        var h = '<div class="sbox"><button class="vlink" id="shback">‹ Zurück zur Liste</button><h3 style="margin-top:10px">' + (neu ? '＋ NEUER ARTIKEL' : '✏️ ' + esc(a.name)) + '</h3>';
+        if (!neu) h += '<p class="leise">' + esc(a.id) + ' · ' + (bes[a.id] || 0) + ' Besitzer · ' + (verk[a.id] || 0) + '× verkauft' + (a.still ? ' · Belohnung (still)' : '') + (a.pass ? ' · Saisonpass' : '') + (a.thron ? ' · 👑 Thron' : '') + (a.gutschein ? ' · Gutschein' : '') + '</p>';
+        h += '<div class="shform">';
+        if (neu) h += '<label>Art<select id="ek" class="edsel">' + KAT.slice(0, 3).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>';
+        h += '<label>Name<input id="en" maxlength="60" value="' + esc(neu ? '' : a.name) + '" placeholder="z. B. 🌸 Kirschblüten-Ring"></label>';
+        h += '<label>Seltenheit<select id="es" class="edsel">' + 'gselmx'.split('').map(function (s) { return '<option value="' + s + '"' + (!neu && a.stufe === s ? ' selected' : '') + '>' + STUFE[s][0] + ' ' + STUFE[s][1] + ' · ' + zahl(PREIS[s]) + (s === 'x' ? '+' : '') + '</option>'; }).join('') + '</select></label>';
+        h += '<label>Preis (Zeni)<input id="ep" type="number" min="0" step="1000" value="' + (neu ? PREIS.g : (+a.preis || 0)) + '"></label>';
+        h += '<label>Verfügbarkeit<select id="et" class="edsel">' + TYP.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === t ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
+        h += '<div id="esai" class="shzeit"><label>Von (TT.MM.)<input id="ev" placeholder="15.09." value="' + esc(neu ? '' : md(a.von)) + '"></label><label>Bis (TT.MM.)<input id="eb" placeholder="30.11." value="' + esc(neu ? '' : md(a.bis)) + '"></label></div>';
+        h += '<div id="efarb"><label class="shcheck"><input type="checkbox" id="ef"' + (!neu && a.faerbbar ? ' checked' : '') + '> 🎨 Umfärbbar (Zuschauer können den Rahmen umfärben)</label><label>Grundfarbton <input id="eft" type="range" min="0" max="359" value="' + (!neu && a.farbton != null ? a.farbton : 0) + '"></label></div>';
+        h += '<div id="ebild"><label>Bild <input id="ebd" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="shcheck" id="egr"><input type="checkbox" id="eg"> Grünen Hintergrund (#00FF00) entfernen</label><div class="shvor" id="evor">' + (!neu && bildUrl(a) ? '<img alt="" src="' + esc(bildUrl(a)) + '">' : '') + '</div><p class="leise" id="ebh"></p></div>';
+        h += '</div><div class="edknoepfe" style="margin-top:12px"><button class="vtw" id="eok">Speichern</button>' + (!neu && !(bes[a.id] || verk[a.id]) ? '<button class="vlink" id="eweg">🗑️ Löschen</button>' : '') + '</div><p class="leise" id="ei"></p></div>';
+        $('adm').innerHTML = h;
+        var info = $('ei');
+        var sicht = function () {
+          var kk = neu ? $('ek').value : k, tt = $('et').value;
+          $('esai').style.display = tt === 'saison' ? '' : 'none';
+          $('efarb').style.display = kk === 'rahmen' ? '' : 'none';
+          $('ebild').style.display = kk === 'rahmen' || kk === 'banner' ? '' : 'none';
+          $('egr').style.display = kk === 'rahmen' ? '' : 'none';
+          $('ebh').textContent = kk === 'rahmen' ? 'Ring mit transparenter oder grüner Mitte, wird auf 320 × 320 px gebracht.' : 'Wird auf 1200 × 396 px zugeschnitten (Mitte bleibt).';
+        };
+        var vorschau = function () {
+          var f = $('ebd').files[0]; if (!f) return;
+          var kk = neu ? $('ek').value : k;
+          bildMachen(f, kk === 'rahmen', $('eg').checked).then(function (b) { bild = b; $('evor').innerHTML = '<img alt="" src="' + URL.createObjectURL(b.blob) + '" class="' + (kk === 'banner' ? 'ban' : 'rah') + '">'; }).catch(function (x) { bild = null; info.textContent = '❌ ' + x.message; });
+        };
+        sicht();
+        if (neu) $('ek').onchange = function () { sicht(); vorschau(); };
+        $('et').onchange = sicht; $('ebd').onchange = vorschau; $('eg').onchange = vorschau;
+        $('es').onchange = function () { $('ep').value = PREIS[this.value]; };
+        $('shback').onclick = liste;
+        if ($('eweg')) $('eweg').onclick = function () {
+          if (!confirm('„' + a.name + '“ wirklich löschen? Das geht nur, weil ihn noch niemand besitzt.')) return;
+          var d = kopie(); d.artikel = d.artikel.filter(function (x) { return x.id !== a.id; });
+          if (d.angebot === a.id) delete d.angebot;
+          Object.keys(d.eingeplant || {}).forEach(function (w) { d.eingeplant[w] = d.eingeplant[w].filter(function (x) { return x !== a.id; }); if (!d.eingeplant[w].length) delete d.eingeplant[w]; });
+          this.disabled = true; speichern(d, info, function () { art = doc.artikel; liste(); });
+        };
+        $('eok').onclick = function () {
+          var knopf = this, kk = neu ? $('ek').value : k, name = $('en').value.trim(), st = $('es').value, preis = Math.round(Number($('ep').value || 0)), tt = $('et').value;
+          if (name.length < 2) { info.textContent = 'Bitte einen Namen eintragen.'; return; }
+          if (!(preis >= 0)) { info.textContent = 'Preis bitte als Zahl.'; return; }
+          if ((tt === 'standard' || tt === 'rotation' || tt === 'saison') && preis <= 0) { info.textContent = 'Artikel im Shop brauchen einen Preis.'; return; }
+          var mdIso = function (v) { var m = String(v || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.?$/); if (!m) return ''; var tg = +m[1], mo = +m[2]; if (mo < 1 || mo > 12 || tg < 1 || tg > 31) return ''; return ('0' + mo).slice(-2) + '-' + ('0' + tg).slice(-2); };
+          var von = mdIso($('ev').value), bis = mdIso($('eb').value);
+          if (tt === 'saison' && (!von || !bis)) { info.textContent = 'Saison: Von und Bis als TT.MM. eintragen (z. B. 01.12.).'; return; }
+          var d = kopie(), x;
+          if (neu) {
+            var basis = kk + '_' + slug(name.replace(/^[^\wäöüÄÖÜß]+/, '')), nid = basis, n = 2;
+            if (basis === kk + '_') { info.textContent = 'Der Name braucht Buchstaben oder Zahlen.'; return; }
+            while (d.artikel.some(function (y) { return y.id === nid; })) nid = basis + n++;
+            if ((kk === 'rahmen' || kk === 'banner') && !bild) { info.textContent = 'Bitte ein Bild wählen.'; return; }
+            x = { id: nid, name: name, stufe: st, preis: preis }; d.artikel.push(x);
+          } else x = d.artikel.filter(function (y) { return y.id === a.id; })[0];
+          x.name = name; x.stufe = st; x.preis = preis;
+          delete x.typ; delete x.von; delete x.bis; delete x.wochen;
+          if (tt === 'rotation') { x.typ = 'rotation'; x.wochen = (a && a.wochen) || 1; }
+          if (tt === 'saison') { x.typ = 'saison'; x.von = von; x.bis = bis; }
+          if (tt === 'quest' || tt === 'aus') { x.kaufbar = false; if (tt === 'quest') x.quest = true; else delete x.quest; } else { delete x.kaufbar; delete x.quest; }
+          if (kk === 'rahmen') { if ($('ef').checked) { x.faerbbar = true; x.farbton = Number($('eft').value); } else { delete x.faerbbar; delete x.farbton; } }
+          knopf.disabled = true; info.textContent = bild ? 'Lade Bild hoch …' : 'Speichere …';
+          var schritt = bild ? hochladen(x.id, bild).then(function () { var z = new Date(); x.bild = bild.ext; x.sb = 1; x.v = String(z.getFullYear()).slice(-2) + ('0' + (z.getMonth() + 1)).slice(-2) + ('0' + z.getDate()).slice(-2) + ('0' + z.getHours()).slice(-2) + ('0' + z.getMinutes()).slice(-2); }) : Promise.resolve();
+          schritt.then(function () { return speichern(d, info, function () { art = doc.artikel; S.doc = doc; liste(); var el = $('adm'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="admok">✅ „' + esc(name) + '“ gespeichert – in 1–2 Minuten auf der Seite (sobald der Bot abgleicht).</div>'); }); })
+            .catch(function (er) { info.textContent = '❌ ' + er.message; knopf.disabled = false; });
+        };
+      }
+      liste();
+    }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202|admin_shop/.test(x.message) ? 'Supabase-Update 72 fehlt noch.' : x.message) + '</p>'; });
     if (tab === 'codes') rpc('admin_codes').then(function (c) {
       var h = '<div class="sbox"><h3>＋ NEUER CODE</h3><div class="admform"><input id="acode" placeholder="CODE" maxlength="30"><button class="vlink" id="azufall">🎲</button><input id="azeni" type="number" min="0" placeholder="Zeni" value="1000"><input id="amax" type="number" min="1" placeholder="Wie viele Leute (leer = ∞)"><input id="abis" type="date"><label><input type="checkbox" id="alive"> nur live</label><label><input type="checkbox" id="apush"> nur mit Push 🔔</label><button class="vtw" id="aspeichern">Anlegen</button></div><p class="leise" id="ainfo"></p></div>';
       h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + (x.push ? ' · 🔔 nur Push' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button></span></div>'; }).join('');
