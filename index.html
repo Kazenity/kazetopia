@@ -559,6 +559,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .umfk:disabled { cursor: default; opacity: 1; } .umfk.sieg { border-color: #ffd166; box-shadow: inset 0 0 0 1px #ffd166; }
   .umfk small { font-size: 11.5px; color: var(--grau); font-weight: 700; }
   .umfk img { width: 100%; max-height: 130px; object-fit: cover; border-radius: 10px; }
+  .umfopt .umfk.banner { grid-column: 1 / -1; } .umfk.banner img { max-height: none; aspect-ratio: 2400 / 792; }
+  .umfk.rahmen img { max-height: none; aspect-ratio: 1; object-fit: contain; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.10) 0 52%, transparent 53%); }
+  .umfvon { color: var(--hell) !important; }
   .umffarbe { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); }
   .umfpunkt { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
   .umfbalken { display: block; width: 100%; height: 6px; border-radius: 3px; background: var(--rand); overflow: hidden; } .umfbalken i { display: block; height: 100%; background: var(--rosa); }
@@ -4511,12 +4514,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += (u.optionen || []).map(function (o, i) {
       var an = u.meine === i, n = erg[i] || 0, pct = vorbei && sum ? Math.round(n / sum * 100) : 0, sieg = vorbei && sum > 0 && n === max;
       var bi = sicher(o.b), vis = bi ? '<img alt="" loading="lazy" src="' + esc(bi) + '">' : (/^#[0-9a-fA-F]{6}$/.test(o.f || '') ? '<span class="umffarbe" style="background:' + o.f + '"></span>' : '');
-      return '<button class="umfk' + (an ? ' an' : '') + (sieg ? ' sieg' : '') + '"' + (vorbei ? ' disabled' : ' data-uwahl="' + u.id + ':' + i + '"') + '>' + vis + '<b>' + (sieg ? '👑 ' : '') + esc(o.t) + '</b>' +
+      var nm = vorbei && u.namen && u.namen[i] ? '<small class="umfvon">von <b>' + esc(u.namen[i]) + '</b></small>' : '';
+      return '<button class="umfk' + (o.k === 'banner' ? ' banner' : o.k === 'rahmen' ? ' rahmen' : '') + (an ? ' an' : '') + (sieg ? ' sieg' : '') + '"' + (vorbei ? ' disabled' : ' data-uwahl="' + u.id + ':' + i + '"') + '>' + vis + '<b>' + (sieg ? '👑 ' : '') + esc(o.t) + '</b>' + nm +
         (vorbei ? '<span class="umfbalken"><i style="width:' + pct + '%"></i></span><small>' + pct + ' % · ' + n + (n === 1 ? ' Stimme' : ' Stimmen') + (an ? ' · deine Wahl' : '') + '</small>' : an ? '<small>✓ deine Stimme</small>' : '') + '</button>';
     }).join('') + '</div>';
     var g = u.gesamt || 0;
     h += '<div class="leise umffuss">' + (vorbei ? (sum ? sum + (sum === 1 ? ' Stimme' : ' Stimmen') + ' insgesamt' : 'Keine Stimmen abgegeben') :
-      (u.meine != null ? '✓ Du hast abgestimmt – bis zum Ende kannst du noch wechseln.' : sitzung ? 'Tipp auf deine Antwort.' : 'Melde dich mit Twitch an, um abzustimmen.') + ' Das Ergebnis gibt\'s am Ende · bisher ' + g + (g === 1 ? ' Stimme' : ' Stimmen') + (u.nur_wt ? ' · nur ab 10 Std. Watchtime' : '')) + '</div><p class="leise" id="umfinfo' + u.id + '"></p></div>';
+      (u.meine != null ? '✓ Du hast abgestimmt – bis zum Ende kannst du noch wechseln.' : sitzung ? 'Tipp auf deine Antwort.' : 'Melde dich mit Twitch an, um abzustimmen.') + ' Das Ergebnis gibt\'s am Ende · bisher ' + g + (g === 1 ? ' Stimme' : ' Stimmen') + (u.nur_wt ? ' · nur ab 10 Std. Watchtime' : '') + (u.art === 'design' ? ' · Wer was gemacht hat, siehst du erst am Ende · fürs eigene Design kannst du nicht abstimmen' : '')) + '</div><p class="leise" id="umfinfo' + u.id + '"></p></div>';
     return h;
   }
   function umfragenHtml() {
