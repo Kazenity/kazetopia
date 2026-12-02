@@ -6130,6 +6130,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       });
       extra.forEach(function (k) { h += '<div class="zeile"' + dl(k) + '><div class="r">👤</div><div class="n">' + person(k) + '</div><div class="w profil-link">Profil ›</div></div>'; });
     }
+    // Kaze selbst hat keine Watchtime/Ränge – trotzdem über die Suche auffindbar
+    if (such && 'kazenity'.indexOf(such) >= 0 && h.indexOf('data-l="kazenity"') < 0)
+      h = '<div class="zeile"' + dl('kazenity') + '><div class="r">👑</div><div class="n">' + person('kazenity') + '</div><div class="w profil-link">Profil ›</div></div>' + h;
     if (!h) h = '<div class="leer">' + (such ? 'Niemand mit diesem Namen gefunden.' : 'Noch keine Daten.') + '</div>';
     if (!such && !alleZeigen && l.length > 25) h += '<button class="mehr-btn" id="mehrbtn">Weitere ' + (l.length - 25) + ' anzeigen ▾</button>';
     $('liste').innerHTML = h;
