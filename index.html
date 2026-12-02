@@ -4669,8 +4669,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'plan', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
-    var ADM_N = { shop: '🛍️ Shop', manuell: '🏅 Von Hand', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'plan', 'erinner', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var ADM_N = { shop: '🛍️ Shop', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     var admGr = ADM_GR.filter(function (g) { return g[2].indexOf(tab) >= 0; })[0] || ADM_GR[0];
     var reiterH = '<div class="admgruppen">' + ADM_GR.map(function (g) { return '<button data-adm="' + g[2][0] + '" data-admg="' + g[0] + '"' + (g === admGr ? ' class="aktiv"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       (admGr[2].length > 1 ? '<div class="unterreiter adminreiter">' + admGr[2].map(function (x) { return '<button data-adm="' + x + '"' + (x === tab ? ' class="aktiv"' : '') + '>' + ADM_N[x] + '</button>'; }).join('') + '</div>' : '');
@@ -5080,6 +5080,60 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipok]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipok'), 'ok', b); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipnein]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipnein'), 'nein', b); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipzurueck]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipzurueck'), 'offen', b); }; });
+    }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
+    // 📌 Stream-Erinnerungen fürs Kaze Dock (Supabase update 75)
+    if (tab === 'erinner') rpc('admin_erinnerungen').then(function (L) {
+      L = L || [];
+      var dat = function (d) { return d ? d.split('-').reverse().join('.') : ''; };
+      var wann = function (x) {
+        var t = x.bezug === 'ende' ? x.minuten + ' Min. vor Ende' : x.minuten + ' Min. nach Start';
+        if (x.anzahl > 1) t += ', ' + x.anzahl + '× alle ' + x.abstand + ' Min.';
+        if (x.von || x.bis) t += ' · ' + (x.von ? 'ab ' + dat(x.von) : '') + (x.von && x.bis ? ' ' : '') + (x.bis ? 'bis ' + dat(x.bis) : '');
+        return t;
+      };
+      var h = '<p class="leise">Diese Erinnerungen tauchen während des Streams im <b>Kaze Dock</b> auf („📌 Jetzt erwähnen“) – immer nur eine auf einmal, mit ✓ Erledigt oder ⏰ Später. „Vor Ende“ rechnet mit 4 Stunden Streamlänge. Automatisch dabei, ohne Eintrag: 🎄 Advent-Codewort (3× an Tagen mit Codewort) und 🗳️ laufende Umfragen.</p>';
+      h += '<div class="sbox"><h3>📌 DEINE ERINNERUNGEN</h3>' + (L.length ? L.map(function (x) {
+        return '<div class="kzzeile"' + (x.aktiv ? '' : ' style="opacity:.5"') + '><b>' + esc(x.text) + '</b><span>' + esc(wann(x)) + (x.aktiv ? '' : ' · pausiert') + '</span>' +
+          '<button class="vlink" data-erbearb="' + x.id + '">✏️</button><button class="vlink" data-eraktiv="' + x.id + '">' + (x.aktiv ? '⏸️' : '▶️') + '</button><button class="vlink" data-erweg="' + x.id + '">✕</button></div>';
+      }).join('') : '<p class="leise">Noch keine eigenen Erinnerungen.</p>') + '</div>';
+      h += '<div class="sbox"><h3 id="erkopf">➕ NEUE ERINNERUNG</h3><div class="admform">' +
+        '<input id="ert" maxlength="120" placeholder="Was willst du erwähnen? (z. B. Kazetopia: Adventskalender & Shop)">' +
+        '<label class="leise">Wann <select id="erb" class="edsel"><option value="start">nach Streamstart</option><option value="ende">vor Streamende</option></select></label>' +
+        '<label class="leise">Minuten <input id="erm" type="number" min="0" max="600" value="30" style="width:80px"></label>' +
+        '<label class="leise">Wie oft pro Stream <select id="era" class="edsel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>' +
+        '<label class="leise" id="erabw">Abstand (Min.) <input id="erab" type="number" min="5" max="300" value="60" style="width:80px"></label>' +
+        '<label class="leise">Ab <input id="erv" type="date"></label><label class="leise">Bis <input id="erbis" type="date"></label>' +
+        '<button class="vtw" id="erok">Speichern</button><button class="vlink" id="erneu" style="display:none">Abbrechen</button></div><p class="leise" id="eri">Ab/Bis leer lassen = immer.</p></div>';
+      $('adm').innerHTML = h;
+      var bearb = null;
+      var abst = function () { $('erabw').style.display = $('era').value === '1' ? 'none' : ''; };
+      $('era').onchange = abst; abst();
+      var finde = function (id) { return L.filter(function (x) { return String(x.id) === String(id); })[0]; };
+      var speichern = function (o, knopf) {
+        if (knopf) knopf.disabled = true; $('eri').textContent = 'Speichere …';
+        rpc('admin_erinnerung_speichern', { p: o }).then(function () { adminOeffnen('erinner'); })
+          .catch(function (x) { $('eri').textContent = '❌ ' + x.message; if (knopf) knopf.disabled = false; });
+      };
+      $('erok').onclick = function () {
+        var o = { text: $('ert').value.trim(), bezug: $('erb').value, minuten: Number($('erm').value) || 0, anzahl: Number($('era').value) || 1, abstand: Number($('erab').value) || 60, von: $('erv').value, bis: $('erbis').value, aktiv: bearb ? !!bearb.aktiv : true };
+        if (!o.text) { $('eri').textContent = '❌ Bitte einen Text eingeben.'; return; }
+        if (bearb) o.id = bearb.id;
+        speichern(o, this);
+      };
+      $('erneu').onclick = function () { adminOeffnen('erinner'); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-erbearb]'), function (b) { b.onclick = function () {
+        var x = finde(b.getAttribute('data-erbearb')); if (!x) return; bearb = x;
+        $('erkopf').textContent = '✏️ ERINNERUNG BEARBEITEN'; $('ert').value = x.text; $('erb').value = x.bezug; $('erm').value = x.minuten;
+        $('era').value = String(x.anzahl); $('erab').value = x.abstand; $('erv').value = x.von || ''; $('erbis').value = x.bis || ''; abst();
+        $('erneu').style.display = ''; $('ert').focus();
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-eraktiv]'), function (b) { b.onclick = function () {
+        var x = finde(b.getAttribute('data-eraktiv')); if (!x) return;
+        speichern({ id: x.id, text: x.text, bezug: x.bezug, minuten: x.minuten, anzahl: x.anzahl, abstand: x.abstand, von: x.von || '', bis: x.bis || '', aktiv: !x.aktiv }, b);
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-erweg]'), function (b) { b.onclick = function () {
+        b.disabled = true; rpc('admin_erinnerung_loeschen', { p_id: Number(b.getAttribute('data-erweg')) }).then(function () { adminOeffnen('erinner'); }).catch(fehler);
+      }; });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
     if (tab === 'manuell') rpc('admin_manuell').then(function (L) {
       L = L || [];
