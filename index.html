@@ -992,6 +992,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .karte [data-ne="cotton"], .karte [data-ne="glitzer"], .karte [data-ne="regenbogen"], .karte [data-ne="miami"], .karte [data-ne="polar"], .karte [data-ne="sakura"], .karte [data-ne="frost"], .karte [data-ne="glut"], .neffshop[data-ne] { animation: neffwelle 4s linear infinite; }
   .karte [data-ne="neon"], .neffshop[data-ne="neon"] { animation: neffneon 2.2s ease-in-out infinite; }
   .karte [data-ne="miami"], .karte [data-ne="polar"], .karte [data-ne="cotton"], .neffshop[data-ne="miami"], .neffshop[data-ne="polar"], .neffshop[data-ne="cotton"] { animation: neffwelle14 6s linear infinite; }
+  /* Einstiegs-Effekte (02.12.2026): Schatten (Gewöhnlich), Zweiton + Aufblitzen (Selten) – arbeiten mit der eigenen Namensfarbe */
+  [data-ne="schatten"] { text-shadow: 2px 2px 0 color-mix(in srgb, currentColor 38%, transparent), 4px 4px 0 color-mix(in srgb, currentColor 14%, transparent); }
+  [data-ne="zweiton"], [data-ne="blitz"] { width: fit-content; max-width: 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  [data-ne="zweiton"] { background-image: linear-gradient(180deg, currentColor 0 54%, color-mix(in srgb, currentColor 40%, #ffffff) 54% 100%); }
+  [data-ne="blitz"] { background-image: linear-gradient(100deg, currentColor 0 42%, #ffffff 50%, currentColor 58% 100%); background-size: 260% 100%; background-position: 0% 50%; }
+  .karte [data-ne="blitz"], .neffshop[data-ne="blitz"] { animation: neffblitz 3.5s ease-in-out infinite; }
+  @keyframes neffblitz { 0% { background-position: 0% 50%; } 28% { background-position: 100% 50%; } 100% { background-position: 100% 50%; } }
   @keyframes neffwelle14 { from { background-position: 0% 50%; } to { background-position: -350% 50%; } }
   @keyframes neffwelle { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
   @keyframes neffneon { 0%, 100% { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor; } 50% { text-shadow: 0 0 3px currentColor, 0 0 14px currentColor; } }
