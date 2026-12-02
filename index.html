@@ -975,7 +975,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .santakarte .gross { font-size: 64px; line-height: 1; margin: 6px 0 10px; animation: santahuepf .9s ease-out; }
   .santakarte .zeni { font-size: 28px; font-weight: 800; color: var(--gold, #ffd166); margin: 6px 0; }
   @keyframes santahuepf { 0% { transform: scale(.3) rotate(-20deg); } 60% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
-  /* ✨ Namenseffekte (in Listen ruhig, im Profil und Shop animiert; „Animationen aus“ = immer ruhig) */
+  /* ✨ Namenseffekte (überall animiert, seit 02.12.2026 auch in Ranglisten; „Animationen aus“ = immer ruhig) */
   [data-ne="sakura"], [data-ne="glut"], [data-ne="frost"], [data-ne="glitzer"], [data-ne="regenbogen"], [data-ne="miami"], [data-ne="polar"], [data-ne="cotton"] { width: fit-content; max-width: 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
   [data-ne="sakura"] { background-image: linear-gradient(90deg, #ffb7d0, #ffffff, #ff8fb8, #ffd6e5); }
   [data-ne="glut"] { background-image: linear-gradient(90deg, #ff4d2e, #ff9f43, #ffd166, #ff4d2e); filter: drop-shadow(0 0 4px rgba(255,120,40,.55)); }
@@ -987,18 +987,21 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   /* breiteres Fenster (140 %): fast der ganze Verlauf ist gleichzeitig sichtbar, damit sich beide klar unterscheiden */
   [data-ne="miami"] { background-image: linear-gradient(90deg, #ffc83e, #ff8a4b, #ff556c, #ef5ec0, #685eef, #ffc83e); background-size: 140% 100%; filter: drop-shadow(0 0 3px rgba(255,138,75,.5)); }
   [data-ne="polar"] { background-image: linear-gradient(90deg, #45adec, #4ff8b7, #ff5bb0, #b346dc, #3134bf, #45adec); background-size: 140% 100%; filter: drop-shadow(0 0 3px rgba(79,248,183,.45)); }
-  /* 🍭 Cotton Candy – Farben von evalyn_bloom (Feedback 02.12.2026), Testphase */
+  /* 🍭 Cotton Candy – Farben von evalyn_bloom (Feedback 02.12.2026) */
   [data-ne="cotton"] { background-image: linear-gradient(90deg, #ffbace, #ffeca1, #ffffff, #aaeaff, #ffbace); background-size: 120% 100%; filter: drop-shadow(0 0 3px rgba(255,186,206,.5)); }
-  .karte [data-ne="cotton"], .karte [data-ne="glitzer"], .karte [data-ne="regenbogen"], .karte [data-ne="miami"], .karte [data-ne="polar"], .karte [data-ne="sakura"], .karte [data-ne="frost"], .karte [data-ne="glut"], .neffshop[data-ne] { animation: neffwelle 4s linear infinite; }
-  .karte [data-ne="neon"], .neffshop[data-ne="neon"] { animation: neffneon 2.2s ease-in-out infinite; }
-  .karte [data-ne="miami"], .karte [data-ne="polar"], .karte [data-ne="cotton"], .neffshop[data-ne="miami"], .neffshop[data-ne="polar"], .neffshop[data-ne="cotton"] { animation: neffwelle14 6s linear infinite; }
+  [data-ne="cotton"], [data-ne="glitzer"], [data-ne="regenbogen"], [data-ne="miami"], [data-ne="polar"], [data-ne="sakura"], [data-ne="frost"], [data-ne="glut"], .neffshop[data-ne] { animation: neffwelle 4s linear infinite; }
+  [data-ne="neon"], .neffshop[data-ne="neon"] { animation: neffneon 2.2s ease-in-out infinite; }
+  [data-ne="miami"], [data-ne="polar"], .neffshop[data-ne="miami"], .neffshop[data-ne="polar"] { animation: neffwelle14 6s linear infinite; }
+  [data-ne="cotton"], .neffshop[data-ne="cotton"] { animation: neffwelle12 6s linear infinite; }
   /* Einstiegs-Effekte (02.12.2026): Schatten (Gewöhnlich), Zweiton + Aufblitzen (Selten) – arbeiten mit der eigenen Namensfarbe */
   [data-ne="schatten"] { text-shadow: 2px 2px 0 color-mix(in srgb, currentColor 45%, transparent), 4px 4px 0 color-mix(in srgb, currentColor 20%, transparent), 0 1px 2px rgba(0,0,0,.85) !important; }
   [data-ne="zweiton"], [data-ne="blitz"] { width: fit-content; max-width: 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   [data-ne="zweiton"] { background-image: linear-gradient(180deg, currentColor 0 52%, color-mix(in srgb, currentColor 22%, #ffffff) 52% 100%); }
   [data-ne="blitz"] { background-image: linear-gradient(100deg, currentColor 0 36%, #ffffff 46% 54%, currentColor 64% 100%); background-size: 260% 100%; background-position: 0% 50%; }
-  .karte [data-ne="blitz"], .neffshop[data-ne="blitz"] { animation: neffblitz 3.5s ease-in-out infinite; }
+  [data-ne="blitz"], .neffshop[data-ne="blitz"] { animation: neffblitz 3.5s ease-in-out infinite; }
   @keyframes neffblitz { 0% { background-position: 0% 50%; } 28% { background-position: 100% 50%; } 100% { background-position: 100% 50%; } }
+  /* nahtlose Schleife: Verschiebung = genau eine Verlaufsbreite (120 % Breite → −600 %, 140 % → −350 %, 200 % → 200 %) */
+  @keyframes neffwelle12 { from { background-position: 0% 50%; } to { background-position: -600% 50%; } }
   @keyframes neffwelle14 { from { background-position: 0% 50%; } to { background-position: -350% 50%; } }
   @keyframes neffwelle { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
   @keyframes neffneon { 0%, 100% { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor; } 50% { text-shadow: 0 0 3px currentColor, 0 0 14px currentColor; } }
