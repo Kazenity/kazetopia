@@ -4672,8 +4672,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'plan', 'erinner', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
-    var ADM_N = { shop: '🛍️ Shop', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var ADM_N = { shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     var admGr = ADM_GR.filter(function (g) { return g[2].indexOf(tab) >= 0; })[0] || ADM_GR[0];
     var reiterH = '<div class="admgruppen">' + ADM_GR.map(function (g) { return '<button data-adm="' + g[2][0] + '" data-admg="' + g[0] + '"' + (g === admGr ? ' class="aktiv"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       (admGr[2].length > 1 ? '<div class="unterreiter adminreiter">' + admGr[2].map(function (x) { return '<button data-adm="' + x + '"' + (x === tab ? ' class="aktiv"' : '') + '>' + ADM_N[x] + '</button>'; }).join('') + '</div>' : '');
@@ -5084,6 +5084,103 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipnein]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipnein'), 'nein', b); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipzurueck]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipzurueck'), 'offen', b); }; });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(x.message) + '</p>'; });
+    // 🎯 Quest-Pool (Supabase update 76, Bot v20.55) – ersetzt den Quest-Reiter der Kommandozentrale
+    if (tab === 'quests') rpc('admin_quests').then(function (Q) {
+      Q = Q || {};
+      var doc = Q.doc, ver = Q.ver;
+      if (!doc || !doc.einzel) { $('adm').innerHTML = '<p class="leise">Der Quest-Pool ist noch nicht in Supabase. Er kommt automatisch, sobald der Bot (v20.55) läuft.</p>'; return; }
+      var ART = Q.artikel || [];
+      var FN = { sg: 'Streams dabei', w: 'Watchtime (Std.)', c: 'Chat-Nachrichten', q: 'pünktlich da', kp: 'Kanalpunkte', em: 'Emote-Nachrichten', k: 'Clips' };
+      var GN = { dabei: '📺 Dabei sein', zeit: '⏱️ Zeit', aktiv: '💬 Mitmachen' };
+      var artName = function (id) { var a = ART.filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; };
+      var lohn = function (q) { return q.artikel ? '🎁 ' + esc(artName(q.artikel)) : zahl(q.zeni || 0) + ' Zeni'; };
+      var zielT = function (q) { return q.zielStreams ? 'alle Streams der Woche' : q.proStream ? zahl(q.proStream) + ' pro Stream' : zahl(q.ziel || 0); };
+      var zeile = function (q, liste, i) {
+        return '<div class="kzzeile"' + (q.aus ? ' style="opacity:.5"' : '') + '><b>' + esc(q.text) + '</b><span>' + esc(FN[q.feld] || q.feld) + ' · Ziel ' + zielT(q) + ' · ' + lohn(q) + (q.aus ? ' · pausiert' : '') + '</span>' +
+          '<button class="vlink" data-qb="' + liste + ':' + i + '">✏️</button><button class="vlink" data-qa="' + liste + ':' + i + '">' + (q.aus ? '▶️' : '⏸️') + '</button><button class="vlink" data-qw="' + liste + ':' + i + '">✕</button></div>';
+      };
+      var p = doc.persoenlich || {};
+      var h = '<p class="leise">Hier pflegst du die Wochen-Quests. Änderungen gelten <b>ab der nächsten Quest-Woche (Sonntag 0 Uhr)</b>; schon Ausgezahltes bleibt. ⏸️ nimmt eine Quest aus der Auswahl, ohne sie zu löschen. {ziel} im Text wird durch das Ziel ersetzt.</p>';
+      h += '<div class="sbox"><h3>👤 PERSÖNLICHE ZIELE</h3><p class="leise">' + (p.aus ? '⏸️ <b>Aus</b> – alle bekommen Quests aus der Einzel-Liste unten.' : '✅ <b>An</b> – jeder bekommt eigene Ziele nach seinem Schnitt der letzten Wochen (je eine aus Dabei sein / Zeit / Mitmachen). Die Einzel-Liste ist dann nur die Reserve.') + '</p>' +
+        '<div class="admform"><label class="leise">Belohnung pro Quest <input id="qpz" type="number" min="0" max="100000" step="250" value="' + (p.zeni || 1500) + '" style="width:100px"></label>' +
+        '<label class="leise">Schwierigkeit (× Schnitt) <input id="qpf" type="number" min="1" max="3" step="0.05" value="' + (p.faktor || 1.25) + '" style="width:80px"></label>' +
+        '<button class="vtw" id="qpok">Speichern</button><button class="vlink" id="qpan">' + (p.aus ? '▶️ Einschalten' : '⏸️ Ausschalten') + '</button></div></div>';
+      h += '<div class="sbox"><h3>🎯 EINZEL-QUESTS</h3>' + ['dabei', 'zeit', 'aktiv'].map(function (g) {
+        var L = doc.einzel.map(function (q, i) { return q.gruppe === g ? zeile(q, 'einzel', i) : ''; }).join('');
+        return '<p class="leise" style="margin:10px 0 4px"><b>' + GN[g] + '</b></p>' + (L || '<p class="leise">–</p>');
+      }).join('') + '</div>';
+      h += '<div class="sbox"><h3>🤝 GEMEINSCHAFTS-QUESTS</h3>' + (doc.gemeinsam.map(function (q, i) { return zeile(q, 'gemeinsam', i); }).join('') || '<p class="leise">Keine.</p>') + '</div>';
+      var f = doc.freund || {};
+      h += '<div class="sbox"><h3>👥 FREUNDES-QUEST</h3><p class="leise">Gilt für alle: Wer zusammen mit einem Freund (gegenseitig markiert) die Watchtime schafft, bekommt beide die Belohnung.</p><div class="admform">' +
+        '<input id="qft" maxlength="80" value="' + esc(f.text || '') + '"><label class="leise">Stunden <input id="qfz" type="number" min="1" max="50" value="' + (f.ziel || 3) + '" style="width:70px"></label>' +
+        '<label class="leise">Zeni <input id="qfn" type="number" min="0" max="100000" step="250" value="' + (f.zeni || 1500) + '" style="width:100px"></label><button class="vtw" id="qfok">Speichern</button></div></div>';
+      h += '<div class="sbox"><h3 id="qkopf">➕ NEUE QUEST</h3><div class="admform">' +
+        '<select id="qart" class="edsel"><option value="einzel">Einzel (jeder für sich)</option><option value="gemeinsam">Gemeinsam (ganzer Chat)</option></select>' +
+        '<select id="qgr" class="edsel">' + Object.keys(GN).map(function (g) { return '<option value="' + g + '">' + GN[g] + '</option>'; }).join('') + '</select>' +
+        '<select id="qfe" class="edsel">' + Object.keys(FN).map(function (k) { return '<option value="' + k + '">' + FN[k] + '</option>'; }).join('') + '</select>' +
+        '<input id="qtx" maxlength="80" placeholder="Aufgabe, z. B. Schreib 150 Nachrichten">' +
+        '<label class="leise">Ziel <input id="qzi" type="number" min="1" value="10" style="width:90px"></label>' +
+        '<label class="leise" id="qpsw"><input type="checkbox" id="qps"> pro Stream</label>' +
+        '<label class="leise" id="qasw"><input type="checkbox" id="qas"> = alle Streams der Woche</label>' +
+        '<select id="qlo" class="edsel"><option value="zeni">Belohnung: Zeni</option><option value="artikel">Belohnung: Artikel</option></select>' +
+        '<input id="qze" type="number" min="0" max="100000" step="250" value="1500" style="width:110px">' +
+        '<select id="qar" class="edsel">' + ART.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + (a.quest ? ' (Quest)' : '') + '</option>'; }).join('') + '</select>' +
+        '<button class="vtw" id="qok">Speichern</button><button class="vlink" id="qab" style="display:none">Abbrechen</button></div><p class="leise" id="qi"></p></div>';
+      $('adm').innerHTML = h;
+      var bearb = null;
+      var sicht = function () {
+        var gem = $('qart').value === 'gemeinsam';
+        $('qgr').style.display = gem ? 'none' : ''; $('qpsw').style.display = gem ? '' : 'none'; $('qasw').style.display = gem ? 'none' : '';
+        $('qzi').disabled = !gem && $('qas').checked;
+        $('qze').style.display = $('qlo').value === 'zeni' ? '' : 'none'; $('qar').style.display = $('qlo').value === 'artikel' ? '' : 'none';
+      };
+      ['qart', 'qlo', 'qas'].forEach(function (id) { $(id).onchange = sicht; }); sicht();
+      var speichern = function (knopf, info) {
+        if (knopf) knopf.disabled = true; $('qi').textContent = 'Speichere …';
+        rpc('admin_quests_speichern', { p_doc: doc, p_ver: ver }).then(function () { adminOeffnen('quests'); })
+          .catch(function (x) { $('qi').textContent = '❌ ' + x.message; if (knopf) knopf.disabled = false; alert('❌ ' + x.message); adminOeffnen('quests'); });
+      };
+      var hol = function (s) { var t = s.split(':'); return { liste: t[0], i: Number(t[1]), q: doc[t[0]][Number(t[1])] }; };
+      var slug = function (t) { return t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'quest'; };
+      var idFrei = function (id) { return !doc.einzel.concat(doc.gemeinsam).some(function (q) { return q.id === id; }); };
+      $('qpok').onclick = function () { doc.persoenlich = doc.persoenlich || {}; doc.persoenlich.zeni = Number($('qpz').value) || 0; doc.persoenlich.faktor = Number($('qpf').value) || 1.25; speichern(this); };
+      $('qpan').onclick = function () { doc.persoenlich = doc.persoenlich || {}; if (doc.persoenlich.aus) delete doc.persoenlich.aus; else doc.persoenlich.aus = true; speichern(this); };
+      $('qfok').onclick = function () {
+        doc.freund = doc.freund || { id: 'freund', feld: 'w', einheit: 'Std.' };
+        doc.freund.text = $('qft').value.trim() || doc.freund.text; doc.freund.ziel = Number($('qfz').value) || 3; doc.freund.zeni = Number($('qfn').value) || 0;
+        speichern(this);
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-qa]'), function (b) { b.onclick = function () { var x = hol(b.getAttribute('data-qa')); if (x.q.aus) delete x.q.aus; else x.q.aus = true; speichern(b); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-qw]'), function (b) { b.onclick = function () {
+        var x = hol(b.getAttribute('data-qw'));
+        if (!confirm('„' + x.q.text + '“ löschen? Ist sie diese Woche aktiv, verschwindet sie sofort (Ausgezahltes bleibt). Tipp: ⏸️ pausiert sie nur.')) return;
+        doc[x.liste].splice(x.i, 1); speichern(b);
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-qb]'), function (b) { b.onclick = function () {
+        var x = hol(b.getAttribute('data-qb')); bearb = x; var q = x.q;
+        $('qkopf').textContent = '✏️ QUEST BEARBEITEN'; $('qart').value = x.liste; $('qart').disabled = true;
+        if (q.gruppe) $('qgr').value = q.gruppe; $('qfe').value = q.feld; $('qtx').value = q.text;
+        $('qps').checked = !!q.proStream; $('qas').checked = !!q.zielStreams; $('qzi').value = q.proStream || q.ziel || 1;
+        $('qlo').value = q.artikel ? 'artikel' : 'zeni'; if (q.artikel) $('qar').value = q.artikel; else $('qze').value = q.zeni || 0;
+        $('qab').style.display = ''; sicht(); $('qtx').focus();
+      }; });
+      $('qab').onclick = function () { adminOeffnen('quests'); };
+      $('qok').onclick = function () {
+        var gem = $('qart').value === 'gemeinsam', tx = $('qtx').value.trim(), zi = Number($('qzi').value) || 0, alle = !gem && $('qas').checked;
+        if (!tx) { $('qi').textContent = '❌ Bitte einen Aufgaben-Text eingeben.'; return; }
+        if (!alle && zi <= 0) { $('qi').textContent = '❌ Ziel bitte als Zahl über 0.'; return; }
+        var q = bearb ? bearb.q : {};
+        if (!bearb) { var basis = (gem ? 'g_' : '') + slug(tx), id = basis, n = 2; while (!idFrei(id)) id = basis + n++; q.id = id; }
+        q.text = tx; q.feld = $('qfe').value;
+        delete q.ziel; delete q.proStream; delete q.zielStreams;
+        if (alle) q.zielStreams = true; else if (gem && $('qps').checked) q.proStream = zi; else q.ziel = zi;
+        if (q.feld === 'w') q.einheit = 'Std.'; else delete q.einheit;
+        if ($('qlo').value === 'artikel') { q.artikel = $('qar').value; delete q.zeni; } else { q.zeni = Number($('qze').value) || 0; delete q.artikel; }
+        if (!gem) q.gruppe = $('qgr').value;
+        if (!bearb) doc[gem ? 'gemeinsam' : 'einzel'].push(q);
+        speichern(this);
+      };
+    }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 76 fehlt noch.' : x.message) + '</p>'; });
     // 📌 Stream-Erinnerungen fürs Kaze Dock (Supabase update 75)
     if (tab === 'erinner') rpc('admin_erinnerungen').then(function (L) {
       L = L || [];
