@@ -4826,7 +4826,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
 
   // 🏠 Heute: System & Stream (Bot, nächster Stream, Fristen) + Saisonpass auf einen Blick
-  var PASS_ART = { w: ['Std. Watchtime', 1], s: ['Streams (je 30 Min.)', 0], q: ['Quests', 0], cs: ['Streams mit Chat', 0], cm: ['Chat-Nachrichten', 0], b: ['Besuchstage auf Kazetopia', 0], g: ['Glücks-Drehs', 0], se: ['Tage Besuchsserie', 0] };
+  var ADM_PASS_ART = { w: ['Std. Watchtime', 1], s: ['Streams (je 30 Min.)', 0], q: ['Quests', 0], cs: ['Streams mit Chat', 0], cm: ['Chat-Nachrichten', 0], b: ['Besuchstage auf Kazetopia', 0], g: ['Glücks-Drehs', 0], se: ['Tage Besuchsserie', 0] };
   function admHeuteBoxen(x, a) {
     if (!x) return '<div class="sbox"><p class="leise">❌ Supabase-Update 77 fehlt noch (System & Saisonpass).</p></div>';
     var jetzt = new Date(x.jetzt || Date.now()), zeilen = [];
@@ -4850,7 +4850,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
         p.liste.map(function (z) {
           var n = z.naechste, txt = '–', pr = 100;
-          if (n) { var art = PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
+          if (n) { var art = ADM_PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
           return '<div class="admpassz"><span class="admname" data-pl="' + esc(z.l) + '">' + esc(z.l) + '</span><b>' + z.s + '</b><span><span class="admbalken"><i style="width:' + pr + '%"></i></span>' + esc(txt) + '</span></div>';
         }).join('') + '</div></div>';
     }
