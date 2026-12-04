@@ -1059,6 +1059,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admhaupt { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
     .admkopf h2 { font-size: 21px; } .admknoepfe #admneu { display: none; }
   }
+  .admsys { display: grid; gap: 6px; }
+  .admsysz { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border-left: 3px solid #5bd68a; }
+  .admsysz span { color: var(--grau); font-size: 13px; } .admsysz i { margin-left: auto; font-style: normal; color: var(--grau); }
+  .admsysz.warn { border-left-color: #ffc857; } .admsysz.fehler { border-left-color: #ff5c5c; background: rgba(255,92,92,.08); } .admsysz.still { border-left-color: var(--rand); } .admsysz.live { border-left-color: #ff4d6d; }
+  .admsysz.klick { cursor: pointer; } .admsysz.klick:hover { background: var(--hover); }
+  .admpass { display: grid; gap: 2px; margin-top: 8px; font-size: 13.5px; }
+  .admpassk, .admpassz { display: grid; grid-template-columns: minmax(120px, 1.2fr) 60px 2.5fr; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+  .admpassk { color: var(--grau); font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; }
+  .admpassz:nth-child(odd) { background: rgba(255,255,255,.03); }
+  .admpassz > span:last-child { display: flex; align-items: center; gap: 10px; color: var(--grau); }
+  .admbalken { flex: none; width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; } .admbalken i { display: block; height: 100%; background: var(--rosa); }
+  @media (max-width: 600px) { .admpassk, .admpassz { grid-template-columns: 1fr 40px; } .admpassk span:last-child { display: none; } .admpassz > span:last-child { grid-column: 1 / -1; } }
   .admbadge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #ff5c5c; color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; }
   .admvorl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
   .admvorl button { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: inherit; border-radius: 999px; padding: 5px 10px; font: 700 12px inherit; font-family: inherit; cursor: pointer; }
@@ -4706,7 +4718,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
   // 🛠️ Admin-Bereich für Kaze (am Handy nutzbar; Supabase prüft, dass wirklich kazenity angemeldet ist)
   // 🛠️ Admin als eigene Vollbild-Seite (statt Pop-up): Seitenleiste links, Inhalt in voller Breite
-  var admZahlen = {};
+  var admZahlen = {}, admBeob = null;
   var ADM_D = { start: 'Was heute ansteht und wie die Woche läuft', feedback: 'Ideen und Rückmeldungen der Community beantworten', clips: 'Clips für die Quests freigeben oder ablehnen', voting: 'Spiele-Vorschläge freigeben oder ablehnen', umfragen: 'Umfragen auf Kazetopia erstellen und beenden', nutzer: 'Einzelne Zuschauer nachschlagen', shop: 'Artikel, Bilder, Auslage, Angebote und Inventar', quests: 'Der Quest-Pool für die Wochen-Quests', plan: 'Streamplan für die Website und Discord', erinner: 'Was dich das Dock im Stream erinnert', advent: 'Adventskalender und Codewörter', manuell: 'Erfolge und Abzeichen von Hand vergeben', fazit: 'Dein Fazit zu gespielten Spielen', push: 'Benachrichtigung an alle Geräte schicken', codes: 'Einlöse-Codes für Zeni und Artikel', nutzung: 'Besucher, Käufe und Buchungen', protokoll: 'Was auf der Seite passiert ist', geheim: 'Geheime Erfolge und wer sie hat' };
   function admBadges() {
     Array.prototype.forEach.call(document.querySelectorAll('#admseite [data-adm]'), function (b) {
@@ -4737,12 +4749,60 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var akt = el.querySelector('[data-adm].aktiv'); if (akt && akt.scrollIntoView && window.innerWidth < 900) akt.scrollIntoView({ block: 'nearest', inline: 'center' });
     $('admtitel').textContent = N[tab] || '🛠️ Admin';
     $('admunter').textContent = ADM_D[tab] || '';
-    $('adm').innerHTML = '<p class="leise">Lade …</p>';
+    var haupt = el.querySelector('.admhaupt'), box = $('adm');
+    var gleich = el.className.indexOf('offen') >= 0 && el.getAttribute('data-tab') === tab;
+    el.setAttribute('data-tab', tab);
+    if (admBeob) { admBeob.disconnect(); admBeob = null; }
+    if (gleich && haupt) {
+      // selber Bereich (z. B. nach Speichern): Höhe halten und danach an dieselbe Stelle zurück, statt nach oben zu springen
+      var pos = haupt.scrollTop;
+      box.style.minHeight = box.offsetHeight + 'px';
+      box.style.opacity = '.55';
+      var fertig = function () { box.style.opacity = ''; haupt.scrollTop = pos; setTimeout(function () { box.style.minHeight = ''; }, 400); };
+      admBeob = new MutationObserver(function () { if (!/^\s*<p class="leise">Lade/.test(box.innerHTML)) { admBeob.disconnect(); admBeob = null; requestAnimationFrame(fertig); } });
+      admBeob.observe(box, { childList: true, subtree: true });
+      setTimeout(function () { if (admBeob) { admBeob.disconnect(); admBeob = null; fertig(); } }, 8000);
+    } else {
+      box.style.minHeight = ''; box.style.opacity = '';
+      box.innerHTML = '<p class="leise">Lade …</p>';
+      if (haupt) haupt.scrollTop = 0;
+    }
     el.className = 'admseite offen';
     document.body.classList.add('admoffen');
-    var haupt = el.querySelector('.admhaupt'); if (haupt) haupt.scrollTop = 0;
     try { history.replaceState(null, '', location.pathname + location.search + '#admin=' + tab); } catch (x) { }
     admBadges();
+  }
+
+  // 🏠 Heute: System & Stream (Bot, nächster Stream, Fristen) + Saisonpass auf einen Blick
+  var PASS_ART = { w: ['Std. Watchtime', 1], s: ['Streams (je 30 Min.)', 0], q: ['Quests', 0], cs: ['Streams mit Chat', 0], cm: ['Chat-Nachrichten', 0], b: ['Besuchstage auf Kazetopia', 0], g: ['Glücks-Drehs', 0], se: ['Tage Besuchsserie', 0] };
+  function admHeuteBoxen(x, a) {
+    if (!x) return '<div class="sbox"><p class="leise">❌ Supabase-Update 77 fehlt noch (System & Saisonpass).</p></div>';
+    var jetzt = new Date(x.jetzt || Date.now()), zeilen = [];
+    var vor = function (t) { var m = Math.round((jetzt - new Date(t)) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + ' Tagen'; };
+    var botMin = x.bot_t ? (jetzt - new Date(x.bot_t)) / 60000 : 1e9, warten = +(a && a.bot) || 0;
+    zeilen.push(botMin <= 30 ? ['ok', '🤖 Bot läuft', 'zuletzt gemeldet ' + vor(x.bot_t)]
+      : [warten > 0 ? 'fehler' : 'still', '🤖 Bot ist offline', (x.bot_t ? 'zuletzt gemeldet ' + vor(x.bot_t) : 'noch nie gemeldet') + (warten > 0 ? ' · ' + warten + ' Buchungen warten – Streamer.bot starten' : ' · normal, wenn dein PC aus ist')]);
+    var tag = function (d) { var t = new Date(d + 'T12:00:00'), h = new Date(jetzt); h.setHours(12, 0, 0, 0); var diff = Math.round((t - h) / 86400000); return diff === 0 ? 'heute' : diff === 1 ? 'morgen' : t.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' }); };
+    if (x.live) zeilen.push(['live', '🔴 Du bist gerade live', '']);
+    else if (x.naechster) zeilen.push(['ok', '📅 Nächster Stream ' + tag(x.naechster.datum) + ', ' + (x.naechster.zeit || '') + ' Uhr', [x.naechster.spiel, x.naechster.info].filter(Boolean).join(' · ')]);
+    else zeilen.push(['fehler', '📅 Kein Stream mehr im Streamplan', 'Streamplan für die nächste Woche eintragen', 'plan']);
+    if (x.naechster && x.plan_letzter) { var rest = Math.round((new Date(x.plan_letzter + 'T12:00:00') - jetzt) / 86400000); if (rest <= 1) zeilen.push(['warn', '📅 Streamplan endet ' + tag(x.plan_letzter), 'Nächste Woche schon eintragen', 'plan']); }
+    (x.umfragen || []).forEach(function (u) { var std = (new Date(u.ende) - jetzt) / 3600000; zeilen.push([std < 24 ? 'warn' : 'ok', '⏳ ' + u.frage, 'endet ' + (std < 24 ? 'in ' + Math.max(1, Math.round(std)) + ' Std.' : tag(new Date(u.ende).toLocaleDateString('sv-SE')) + ', ' + new Date(u.ende).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'), 'umfragen']); });
+    var h = '<div class="sbox"><h3>🟢 SYSTEM & STREAM</h3><div class="admsys">' + zeilen.map(function (z) {
+      return '<div class="admsysz ' + z[0] + (z[3] ? ' klick" data-sprung="' + z[3] + '"' : '"') + '><b>' + esc(z[1]) + '</b>' + (z[2] ? '<span>' + esc(z[2]) + '</span>' : '') + (z[3] ? '<i>›</i>' : '') + '</div>';
+    }).join('') + '</div></div>';
+    var p = x.pass;
+    if (p && p.liste && p.liste.length) {
+      var tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
+      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · Verteilung: ' + (p.verteilung || []).map(function (v) { return 'Stufe ' + v.s + ' × ' + v.n; }).join(' · ') + '</p>' +
+        '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
+        p.liste.map(function (z) {
+          var n = z.naechste, txt = '–', pr = 100;
+          if (n) { var art = PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
+          return '<div class="admpassz"><span class="admname" data-pl="' + esc(z.l) + '">' + esc(z.l) + '</span><b>' + z.s + '</b><span><span class="admbalken"><i style="width:' + pr + '%"></i></span>' + esc(txt) + '</span></div>';
+        }).join('') + '</div></div>';
+    }
+    return h;
   }
 
   function adminOeffnen(tab) {
@@ -4760,7 +4820,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     function wann(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
     if (tab === 'start') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
-      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
+      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; })]).then(function (r) {
         var a = r[0] || {}, u = r[1] || {}, m = r[2] || [];
         var spl = (daten && daten.spiele || []).filter(function (x) { return x.r; }), ohneFz = spl.filter(function (x) { return !fazitD[x.n]; }).length;
         var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
@@ -4777,6 +4837,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (a.bot > 0) auf.push(['', '⏳', a.bot + ' Buchungen warten auf den Bot', 'Werden beim nächsten Bot-Start gebucht']);
         var pfeil = function (n, v) { n = +n || 0; v = +v || 0; if (n === v) return '<i class="admgl">→</i>'; return n > v ? '<i class="admup">↑ ' + (v ? Math.round((n - v) / v * 100) + ' %' : 'neu') + '</i>' : '<i class="admdn">↓ ' + Math.round((v - n) / v * 100) + ' %</i>'; };
         var h = '<div class="sbox"><h3>📋 WAS IST ZU TUN?</h3>' + (auf.length ? '<div class="admauf">' + auf.map(function (x) { return '<button class="admkarte' + (x[0] ? '' : ' still') + '" data-sprung="' + x[0] + '"><span class="admico">' + x[1] + '</span><span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span>' + (x[0] ? '<span class="admpf">›</span>' : '') + '</button>'; }).join('') + '</div>' : '<div class="admok">✅ Alles erledigt – nichts offen.</div>') + '</div>';
+        h += admHeuteBoxen(r[5], a);
         if (r[0]) h += '<div class="sbox"><h3>📈 DIESE WOCHE</h3><div class="admkpi">' +
           '<div><b>' + zahl(a.aktiv7) + '</b><span>aktive Besucher</span>' + pfeil(a.aktiv7, a.aktiv7_vw) + '</div>' +
           '<div><b>' + zahl(a.neu7) + '</b><span>neue Mitglieder</span>' + pfeil(a.neu7, a.neu7_vw) + '</div>' +
@@ -4788,6 +4849,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         h += '<div class="sbox"><h3>🎬 FÜR DEN STREAM</h3><p class="leise">Weihnachtsmann sofort einmal fliegen lassen – nur bei dir, ohne echte Zeni.</p><div class="admfbk2"><button class="vtw" id="santat1">🎅 Normal</button><button class="vtw" id="santat2">✨ Goldener Schlitten</button></div></div>';
         $('adm').innerHTML = h;
         [['santat1', 'normal'], ['santat2', 'gold']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setTimeout(function () { santaZeigen(x[1]); }, 300); }; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-sprung]'), function (b) { b.onclick = function () { var z = b.getAttribute('data-sprung'); if (!z) return; if (z === '#meld' || z === '#vip') { var e = $(z === '#meld' ? 'admmeld' : 'admvip'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } else adminOeffnen(z); }; });
       });
     }
