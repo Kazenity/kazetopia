@@ -5294,7 +5294,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var best = Object.keys(verk7).sort(function (a, b) { return verk7[b] - verk7[a]; })[0];
         var nie = art.filter(function (a) { return kaufbar(a) && (+a.preis || 0) > 0 && !verk[a.id]; });
         var imShop = art.filter(function (a) { return kaufbar(a); }).length;
-        var h = '<p class="leise">Hier pflegst du den kompletten Shop – auch vom Handy. Läuft der Bot, ist jede Änderung nach spätestens 1–2 Minuten auf der Seite. Die Kommandozentrale brauchst du für den Shop nicht mehr.</p>';
+        var h = '<p class="leise">Hier pflegst du den kompletten Shop – auch vom Handy. Läuft der Bot, ist jede Änderung nach spätestens 1–2 Minuten auf der Seite. Die Kommandozentrale brauchst du für den Shop nicht mehr – auch eigene Designs schaltest du ganz unten frei.</p>';
         h += '<div class="sbox"><div class="admkpi"><div><b>' + zahl(S.kaeufe7 || 0) + '</b><span>Käufe (7 Tage)</span></div><div><b>' + zahl(S.umsatz7 || 0) + '</b><span>Zeni ausgegeben</span></div><div><b>' + imShop + '</b><span>Artikel im Shop</span></div></div>' +
           '<p class="leise" style="margin-top:8px">🏆 Bestseller der Woche: <b>' + (best ? esc(kosNameD(best)) + '</b> (' + verk7[best] + '×)' : '–</b>') + ' · 💤 Noch nie gekauft: <button class="vlink" id="shnie">' + nie.length + ' Artikel</button></p><div id="shnieliste"></div></div>';
         h += '<div class="sbox"><div class="admform"><input id="shq" placeholder="🔍 Artikel suchen" value="' + esc(stand.q) + '"><button class="vtw" id="shneu">＋ Neuer Artikel</button></div>' +
@@ -5302,7 +5302,46 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         h += '<div class="sbox"><h3>🔄 AUSLAGE (ROTATION)</h3><div id="shausl"></div></div>';
         h += '<div class="sbox"><h3>🔥 ANGEBOT DER WOCHE</h3><div id="shang"></div></div>';
         h += '<div class="sbox"><h3>🎒 INVENTAR EINER PERSON</h3><div class="admform"><input id="shinvl" placeholder="Twitch-Name"><button class="vtw" id="shinvok">Anzeigen</button></div><div id="shinv"></div></div>';
+        // 🎨 Eigene Designs freischalten (ersetzt die Kommandozentrale, 04.12.2026)
+        var invAlle = (daten && daten.shop && daten.shop.inventar) || {}, gutH = [];
+        Object.keys(invAlle).forEach(function (l) { (invAlle[l] || []).forEach(function (id) { if (id === 'rahmen_eigen' || id === 'banner_eigen') gutH.push([l, id]); }); });
+        h += '<div class="sbox"><h3>🎨 EIGENE DESIGNS FREISCHALTEN</h3><p class="leise">Wer einen Design-Gutschein gekauft hat, schickt sein Bild per Discord-Ticket. Prüf es (keine fremden Figuren/Logos), dann hier freischalten: Das Design wird nur für diese Person angelegt und der Gutschein eingelöst. Ablehnen = oben bei „Inventar einer Person“ den Gutschein mit Zeni zurückbuchen.</p>' +
+          '<p class="leise"><b>Offene Gutscheine:</b> ' + (gutH.length ? gutH.map(function (x) { return '<button class="vlink" data-dgl="' + esc(x[0]) + '" data-dga="' + x[1] + '">' + esc((prof(x[0]) && prof(x[0]).n) || x[0]) + ' (' + (x[1] === 'rahmen_eigen' ? 'Rahmen' : 'Banner') + ')</button>'; }).join(' · ') : 'keine') + '</p>' +
+          '<div class="admform"><input id="dgl" placeholder="Twitch-Name"><select id="dga" class="edsel"><option value="rahmen">🎨 Rahmen (PNG, Ring mit transparenter Mitte)</option><option value="banner">🎨 Banner (wird auf 1200 × 396 zugeschnitten)</option></select>' +
+          '<input id="dgn" maxlength="40" placeholder="Name, z. B. 🎨 Sabers Drachenring"><input id="dgf" type="file" accept="image/png,image/jpeg,image/webp">' +
+          '<label class="leise"><input type="checkbox" id="dgg"> Grünen Hintergrund entfernen</label><button class="vtw" id="dgok">Freischalten</button></div><p class="leise" id="dgi"></p></div>';
         $('adm').innerHTML = h;
+        (function () {
+          var nameVorschlag = function () { var l = $('dgl').value.trim(), n = $('dgn').value.trim(), an = (prof(l.toLowerCase()) && prof(l.toLowerCase()).n) || l; if (l && (!n || /^🎨 .+s (Rahmen|Banner)$/.test(n))) $('dgn').value = '🎨 ' + an + 's ' + ($('dga').value === 'rahmen' ? 'Rahmen' : 'Banner'); };
+          $('dgl').onchange = nameVorschlag; $('dga').onchange = nameVorschlag;
+          Array.prototype.forEach.call(document.querySelectorAll('[data-dgl]'), function (b) { b.onclick = function () { $('dgl').value = b.getAttribute('data-dgl'); $('dga').value = b.getAttribute('data-dga') === 'rahmen_eigen' ? 'rahmen' : 'banner'; $('dgn').value = ''; nameVorschlag(); $('dgf').focus(); }; });
+          $('dgok').onclick = function () {
+            var knopf = this, info = $('dgi'), l = $('dgl').value.trim().replace('@', '').toLowerCase(), rahmen = $('dga').value === 'rahmen', nm = $('dgn').value.trim(), datei = $('dgf').files[0];
+            if (!/^[a-z0-9_]{2,25}$/.test(l)) { info.textContent = '❌ Bitte einen gültigen Twitch-Namen eingeben.'; return; }
+            if (!nm) { info.textContent = '❌ Bitte einen Namen eintragen.'; return; }
+            if (!datei) { info.textContent = '❌ Bitte zuerst das Bild wählen.'; return; }
+            var gut = rahmen ? 'rahmen_eigen' : 'banner_eigen', hatGut = (invAlle[l] || []).indexOf(gut) >= 0;
+            if (!hatGut && !confirm(l + ' hat keinen ' + (rahmen ? 'Rahmen' : 'Banner') + '-Gutschein. Trotzdem als Geschenk freischalten?')) return;
+            var nid = (rahmen ? 'rahmen_eigen_' : 'banner_eigen_') + l, jetzt = new Date(), v = String(jetzt.getFullYear()).slice(2) + ('0' + (jetzt.getMonth() + 1)).slice(-2) + ('0' + jetzt.getDate()).slice(-2) + ('0' + jetzt.getHours()).slice(-2) + ('0' + jetzt.getMinutes()).slice(-2);
+            knopf.disabled = true; info.textContent = 'Bild wird vorbereitet …';
+            bildMachen(datei, rahmen, $('dgg').checked).then(function (b) {
+              info.textContent = 'Lade hoch …';
+              return hochladen(nid, b).then(function () {
+                var d = kopie(), a = (d.artikel || []).filter(function (x) { return x.id === nid; })[0];
+                if (!a) { a = { id: nid }; d.artikel.push(a); }
+                a.name = nm; a.stufe = 'x'; a.preis = 0; a.kaufbar = false; a.eigen = l; a.sb = true; a.bild = b.ext; a.v = v;
+                return speichern(d, info);
+              });
+            }).then(function () {
+              var hat = (invAlle[l] || []).indexOf(nid) >= 0;
+              return (hat ? Promise.resolve() : rpc('admin_inventar_aendern', { p_login: l, p_artikel: nid, p_aktion: 'schenken', p_zeni: 0, p_chat: false }))
+                .then(function () { return hatGut ? rpc('admin_inventar_aendern', { p_login: l, p_artikel: gut, p_aktion: 'zurueck', p_zeni: 0, p_chat: false }) : null; });
+            }).then(function () {
+              info.textContent = '✓ „' + nm + '“ für ' + l + ' freigeschaltet' + (hatGut ? ', Gutschein eingelöst' : '') + '. Sichtbar, sobald der Bot abgeglichen hat (1–2 Min.).';
+              knopf.disabled = false; $('dgf').value = '';
+            }).catch(function (x) { info.textContent = '❌ ' + x.message; knopf.disabled = false; });
+          };
+        })();
         zeichneListe(); zeichneAuslage(); zeichneAngebot();
         $('shq').oninput = function () { stand.q = this.value; zeichneListe(); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-shf]'), function (b) { b.onclick = function () { stand.f = b.getAttribute('data-shf'); Array.prototype.forEach.call(document.querySelectorAll('[data-shf]'), function (x) { x.classList.toggle('aktiv', x === b); }); zeichneListe(); }; });
