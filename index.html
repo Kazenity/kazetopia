@@ -5700,11 +5700,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202|admin_shop/.test(x.message) ? 'Supabase-Update 72 fehlt noch.' : x.message) + '</p>'; });
     if (tab === 'codes') rpc('admin_codes').then(function (c) {
       var h = '<div class="sbox"><h3>＋ NEUER CODE</h3><div class="admform"><input id="acode" placeholder="CODE" maxlength="30"><button class="vlink" id="azufall">🎲</button><input id="azeni" type="number" min="0" placeholder="Zeni" value="1000"><input id="amax" type="number" min="1" placeholder="Wie viele Leute (leer = ∞)"><input id="abis" type="date"><label><input type="checkbox" id="alive"> nur live</label><label><input type="checkbox" id="apush"> nur mit Push 🔔</label><button class="vtw" id="aspeichern">Anlegen</button></div><p class="leise" id="ainfo"></p></div>';
-      h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + (x.push ? ' · 🔔 nur Push' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button></span></div>'; }).join('');
+      h += (c || []).map(function (x) { var w = x.code === '__WILLKOMMEN'; return '<div class="kzzeile"><b>' + (w ? '🎁 Willkommen' : esc(x.code)) + '</b><span>' + (x.zeni ? zahl(x.zeni) + ' Zeni' : '') + (x.artikel ? ' + ' + esc(kosName(x.artikel)) : '') + ' · ' + x.anzahl + (x.max ? '/' + x.max : '') + '×' + (x.bis ? ' · bis ' + esc(String(x.bis).substring(0, 10).split('-').reverse().join('.')) : '') + (x.live ? ' · live' : '') + (x.push ? ' · 🔔 nur Push' : '') + '</span><span class="kzknoepfe"><button class="' + (x.aktiv ? 'vtw' : 'vlink') + '" data-ca="' + esc(x.code) + '">' + (x.aktiv ? '🟢 an' : '⏸️ aus') + '</button>' + (w ? '' : '<button class="vlink" data-cweg="' + esc(x.code) + '" title="Code löschen">🗑️</button>') + '</span></div>'; }).join('') + '<p class="leise" style="margin-top:10px">Codes mit Datum löschen sich nach Ablauf von selbst (um Mitternacht).</p>';
       $('adm').innerHTML = h;
       $('azufall').onclick = function () { var z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = 'KAZE-'; var a = new Uint8Array(6); crypto.getRandomValues(a); a.forEach(function (n) { r += z[n % z.length]; }); $('acode').value = r; };
       $('aspeichern').onclick = function () {
-        var k = $('acode').value.trim().toUpperCase().replace(/\s+/g, ''), z = Number($('azeni').value || 0), mx = $('amax').value ? Number($('amax').value) : null, bis = $('abis').value ? new Date($('abis').value + 'T23:59:00').toISOString() : null;
+        var k = $('acode').value.trim().toUpperCase().replace(/\s+/g, ''), z = Number($('azeni').value || 0), mx = $('amax').value ? Number($('amax').value) : null, bis = $('abis').value ? new Date($('abis').value + 'T23:59:59').toISOString() : null;
         if (!/^[A-Z0-9][A-Z0-9_-]{2,29}$/.test(k)) { $('ainfo').textContent = 'Code: 3–30 Zeichen, nur A–Z, 0–9, - und _'; return; }
         if (!(z > 0)) { $('ainfo').textContent = 'Bitte Zeni eintragen.'; return; }
         this.disabled = true;
@@ -5713,6 +5713,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           adminOeffnen('codes');
         }).catch(function (x) { $('ainfo').textContent = '❌ ' + x.message; $('aspeichern').disabled = false; });
       };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cweg]'), function (b) { b.onclick = function () {
+        var k = b.getAttribute('data-cweg');
+        if (!confirm('Code „' + k + '“ endgültig löschen? Wer ihn schon eingelöst hat, behält seine Zeni.')) return;
+        b.disabled = true; rpc('admin_code_loeschen', { p_code: k }).then(function () { adminOeffnen('codes'); }).catch(fehler);
+      }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-ca]'), function (b) { b.onclick = function () {
         var x = (c || []).filter(function (y) { return y.code === b.getAttribute('data-ca'); })[0]; if (!x) return;
         b.disabled = true;
