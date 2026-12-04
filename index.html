@@ -1047,7 +1047,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admfuss button:hover, .admknoepfe button:hover { border-color: var(--rosa); }
   .admhaupt { overflow-y: auto; min-height: 0; min-width: 0; padding: 24px 32px 48px; text-align: left; }
   .admkopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; max-width: 1180px; margin: 0 auto 16px; }
-  .admkopf h2 { margin: 0; font-size: 26px; text-align: left; } .admkopf p { margin: 4px 0 0; color: var(--grau); font-size: 13.5px; }
+  .admkopf, .admkopf > div { text-align: left; } .admkopf h2 { margin: 0; font-size: 26px; text-align: left; } .admkopf p { margin: 4px 0 0; padding: 0; color: var(--grau); font-size: 13.5px; text-align: left; }
   .admknoepfe { display: flex; gap: 8px; flex: none; }
   .karte.admflach { max-width: 1180px !important; max-height: none !important; overflow: visible !important; margin: 0 auto; background: none; border: 0; box-shadow: none; padding: 0 !important; border-radius: 0; }
   .admflach .sbox + .sbox { margin-top: 14px; }
@@ -1063,6 +1063,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admhaupt { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
     .admkopf h2 { font-size: 21px; } .admknoepfe #admneu { display: none; }
   }
+  .admflach #ert { flex: 1 1 100%; font-size: 15px; padding: 11px 12px; margin-bottom: 4px; }
+  .admflach .admform label input, .admflach .admform label select { flex: 0 0 auto; }
+  .admflach .admform { gap: 10px 14px; }
+  @media (min-width: 1100px) {
+    .admflach .admplan .apz { display: grid; grid-template-columns: 110px 300px minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px; align-items: center; padding: 8px 10px; margin-bottom: 6px; }
+    .admflach .admplan .apz .admfeld { margin-top: 0; font-size: 15px; }
+    .admflach .admplan .apkopf { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .admflach .admplan .apkopf .vlink { padding: 2px 8px; font-size: 12px; }
+  }
+  .admneu .mldbox { max-height: 280px; overflow-y: auto; }
   .admsys { display: grid; gap: 6px; }
   .admsysz { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border-left: 3px solid #5bd68a; }
   .admsysz span { color: var(--grau); font-size: 13px; } .admsysz i { margin-left: auto; font-style: normal; color: var(--grau); }
@@ -4837,7 +4847,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     function wann(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
     if (tab === 'start') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
-      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; })]).then(function (r) {
+      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; }), (function () { var seit = ''; try { seit = localStorage.getItem('kz_admin_gesehen') || ''; } catch (x) { } return rpc('admin_meldungen', { p_seit: seit || null }).catch(function () { return []; }); })()]).then(function (r) {
         var a = r[0] || {}, u = r[1] || {}, m = r[2] || [];
         var spl = (daten && daten.spiele || []).filter(function (x) { return x.r; }), ohneFz = spl.filter(function (x) { return !fazitD[x.n]; }).length;
         var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
@@ -4854,6 +4864,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (a.bot > 0) auf.push(['', '⏳', a.bot + ' Buchungen warten auf den Bot', 'Werden beim nächsten Bot-Start gebucht']);
         var pfeil = function (n, v) { n = +n || 0; v = +v || 0; if (n === v) return '<i class="admgl">→</i>'; return n > v ? '<i class="admup">↑ ' + (v ? Math.round((n - v) / v * 100) + ' %' : 'neu') + '</i>' : '<i class="admdn">↓ ' + Math.round((v - n) / v * 100) + ' %</i>'; };
         var h = '<div class="sbox"><h3>📋 WAS IST ZU TUN?</h3>' + (auf.length ? '<div class="admauf">' + auf.map(function (x) { return '<button class="admkarte' + (x[0] ? '' : ' still') + '" data-sprung="' + x[0] + '"><span class="admico">' + x[1] + '</span><span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span>' + (x[0] ? '<span class="admpf">›</span>' : '') + '</button>'; }).join('') + '</div>' : '<div class="admok">✅ Alles erledigt – nichts offen.</div>') + '</div>';
+        var neu = r[6] || [];
+        if (neu.length) {
+          var neuste = neu.reduce(function (q, x) { return x.t > q ? x.t : q; }, '');
+          h += '<div class="sbox admneu" id="admneu"><h3>🔔 NEU SEIT DEINEM LETZTEN BESUCH · ' + neu.length + '</h3><div class="mldbox">' + neu.slice().reverse().map(mldZeile).join('') + '</div>' +
+            '<div class="admfbk2"><button class="vtw" id="admgesehen" data-neuste="' + esc(neuste) + '">✓ Alles gesehen</button></div></div>';
+        }
         h += admHeuteBoxen(r[5], a);
         if (r[0]) h += '<div class="sbox"><h3>📈 DIESE WOCHE</h3><div class="admkpi">' +
           '<div><b>' + zahl(a.aktiv7) + '</b><span>aktive Besucher</span>' + pfeil(a.aktiv7, a.aktiv7_vw) + '</div>' +
@@ -4866,6 +4882,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         h += '<div class="sbox"><h3>🎬 FÜR DEN STREAM</h3><p class="leise">Weihnachtsmann sofort einmal fliegen lassen – nur bei dir, ohne echte Zeni.</p><div class="admfbk2"><button class="vtw" id="santat1">🎅 Normal</button><button class="vtw" id="santat2">✨ Goldener Schlitten</button></div></div>';
         $('adm').innerHTML = h;
         [['santat1', 'normal'], ['santat2', 'gold']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setTimeout(function () { santaZeigen(x[1]); }, 300); }; });
+        if ($('admgesehen')) $('admgesehen').onclick = function () { try { localStorage.setItem('kz_admin_gesehen', this.getAttribute('data-neuste')); } catch (x) { } var e = $('admneu'); if (e) e.remove(); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-sprung]'), function (b) { b.onclick = function () { var z = b.getAttribute('data-sprung'); if (!z) return; if (z === '#meld' || z === '#vip') { var e = $(z === '#meld' ? 'admmeld' : 'admvip'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } else adminOeffnen(z); }; });
       });
@@ -5392,7 +5409,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var bn = nach('banner')[0], heute = heuteIso();
       var evOpt = Object.keys(EVENTS).map(function (c) { return '<option value="' + c + '">' + EVENTS[c][0] + ' ' + esc(EVENTS[c][1]) + '</option>'; }).join('');
       var spOpt = Object.keys((daten && daten.stempel) || {}).concat((daten && daten.spiele || []).map(function (x) { return x.n; })).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
-      var h = '<p class="leise">Alles, was du hier einträgst, ist sofort bzw. beim nächsten Bot-Upload auf der Seite. Die Kommandozentrale brauchst du dafür nicht mehr.</p>';
+      var h = '<p class="leise">Alles, was du hier einträgst, ist sofort bzw. beim nächsten Bot-Upload auf der Seite.</p>';
       h += '<div class="sbox"><h3>📣 EVENT-BANNER</h3>' + (bn ? '<div class="kzzeile"><b>' + esc(bn.w.titel) + '</b><span>' + (bn.w.bis ? 'bis ' + esc(bn.w.bis.split('-').reverse().join('.')) : 'ohne Ende') + '</span>' + weg(bn, true) + '</div>' : '<p class="leise">' + (daten && daten._bb && daten._bb.titel ? 'Aktuell aus der alten Datei: „' + esc(daten._bb.titel) + '“' + (daten._bb.bis ? ' (bis ' + esc(daten._bb.bis.split('-').reverse().join('.')) + ')' : '') + '. Ein neuer Banner hier ersetzt ihn.' : 'Gerade kein Banner.') + '</p>') +
         '<div class="admform"><input id="mbt" maxlength="80" placeholder="Titel (z. B. 🎄 Adventskalender läuft!)"><textarea id="mbx" maxlength="300" rows="2" placeholder="Text (max. 300 Zeichen)"></textarea><label class="leise">Sichtbar bis <input id="mbb" type="date" min="' + heute + '"></label><button class="vtw" id="mbok">Banner setzen</button></div><p class="leise" id="mbi"></p></div>';
       h += '<div class="sbox"><h3>💜 GRUSS AUFS PROFIL</h3>' + nach('gruss').map(function (x) { return '<div class="kzzeile"><b>' + nm(x.l) + '</b><span>„' + esc(x.w.x) + '“</span>' + weg(x, true) + '</div>'; }).join('') +
@@ -5443,7 +5460,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var best = Object.keys(verk7).sort(function (a, b) { return verk7[b] - verk7[a]; })[0];
         var nie = art.filter(function (a) { return kaufbar(a) && (+a.preis || 0) > 0 && !verk[a.id]; });
         var imShop = art.filter(function (a) { return kaufbar(a); }).length;
-        var h = '<p class="leise">Hier pflegst du den kompletten Shop – auch vom Handy. Läuft der Bot, ist jede Änderung nach spätestens 1–2 Minuten auf der Seite. Die Kommandozentrale brauchst du für den Shop nicht mehr – auch eigene Designs schaltest du ganz unten frei.</p>';
+        var h = '<p class="leise">Hier pflegst du den kompletten Shop – auch vom Handy. Läuft der Bot, ist jede Änderung nach spätestens 1–2 Minuten auf der Seite. Eigene Designs schaltest du ganz unten frei.</p>';
         h += '<div class="sbox"><div class="admkpi"><div><b>' + zahl(S.kaeufe7 || 0) + '</b><span>Käufe (7 Tage)</span></div><div><b>' + zahl(S.umsatz7 || 0) + '</b><span>Zeni ausgegeben</span></div><div><b>' + imShop + '</b><span>Artikel im Shop</span></div></div>' +
           '<p class="leise" style="margin-top:8px">🏆 Bestseller der Woche: <b>' + (best ? esc(kosNameD(best)) + '</b> (' + verk7[best] + '×)' : '–</b>') + ' · 💤 Noch nie gekauft: <button class="vlink" id="shnie">' + nie.length + ' Artikel</button></p><div id="shnieliste"></div></div>';
         h += '<div class="sbox"><div class="admform"><input id="shq" placeholder="🔍 Artikel suchen" value="' + esc(stand.q) + '"><button class="vtw" id="shneu">＋ Neuer Artikel</button></div>' +
@@ -5872,20 +5889,22 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   // 🎁 Willkommensgeschenk: einmal pro Konto, Supabase entscheidet (nur wer schon Zeni aus dem Stream hat)
   // 🔔 Kaze: Pop-up bei neuem Feedback, neuen Spiel-Vorschlägen und großen Glücks-Gewinnen (seit dem letzten „Gesehen“)
+  function mldZeile(x) {
+    var nm = x.l ? '<b' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</b>' : 'Jemand';
+    if (x.k === 'feedback') return '<div class="mldz">💡 ' + nm + ': „' + esc(x.x) + (String(x.x).length >= 90 ? ' …' : '') + '“</div>';
+    if (x.k === 'vorschlag') return '<div class="mldz">🎮 ' + nm + ' schlägt <b>' + esc(x.x) + '</b> fürs Voting vor</div>';
+    return '<div class="mldz">🍀 ' + nm + ' hat ' + (x.x === 'jackpot' ? '🎉 den Jackpot (10.000 Zeni)' : glueckText(x.x, 0)) + ' gewonnen' + (x.x === 'vip' ? ' <span class="leise">· VIP in Twitch vergeben</span>' : '') + '</div>';
+  }
   function adminMeldungen() {
     if (!sitzung || sitzung.name !== 'kazenity') return;
     var seit = ''; try { seit = localStorage.getItem('kz_admin_gesehen') || ''; } catch (x) { }
     sFrisch().then(function () { return sbFetch('/rest/v1/rpc/admin_meldungen', { method: 'POST', body: { p_seit: seit || null } }); }).then(function (m) {
       m = m || []; if (!m.length) return;
       if ($('kartebg').className.indexOf('offen') >= 0) return;   // nichts überdecken – beim nächsten Laden kommt es wieder
+      if (document.body.classList.contains('admoffen')) return;   // Admin offen: steht dort unter „Heute“
       var neuste = m.reduce(function (a, x) { return x.t > a ? x.t : a; }, '');
       var fb = m.filter(function (x) { return x.k === 'feedback'; }), vs = m.filter(function (x) { return x.k === 'vorschlag'; }), gl = m.filter(function (x) { return x.k === 'glueck'; });
-      function z(x) {
-        var nm = x.l ? '<b' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</b>' : 'Jemand';
-        if (x.k === 'feedback') return '<div class="mldz">💡 ' + nm + ': „' + esc(x.x) + (String(x.x).length >= 90 ? ' …' : '') + '“</div>';
-        if (x.k === 'vorschlag') return '<div class="mldz">🎮 ' + nm + ' schlägt <b>' + esc(x.x) + '</b> fürs Voting vor</div>';
-        return '<div class="mldz">🍀 ' + nm + ' hat ' + (x.x === 'jackpot' ? '🎉 den Jackpot (10.000 Zeni)' : glueckText(x.x, 0)) + ' gewonnen' + (x.x === 'vip' ? ' <span class="leise">· VIP in Twitch vergeben</span>' : '') + '</div>';
-      }
+      var z = mldZeile;
       karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="kopf"><div><b>🔔 Neu seit deinem letzten Besuch</b><div class="kk">' + m.length + (m.length === 1 ? ' Meldung' : ' Meldungen') + '</div></div></div>' +
         '<div class="sbox mldbox">' + m.slice().reverse().map(z).join('') + '</div>' +
         '<div class="admfbk2" style="justify-content:center">' + (fb.length ? '<button class="vtw" data-mld="feedback">💡 Zum Feedback</button>' : '') + (vs.length ? '<button class="vtw" data-mld="voting">🗳️ Zum Voting</button>' : '') + (gl.length ? '<button class="vlink" data-mld="start">📊 Übersicht</button>' : '') + '<button class="vlink" data-mld="">✓ Gesehen</button></div>');
