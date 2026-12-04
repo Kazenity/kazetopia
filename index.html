@@ -1076,7 +1076,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admflach .admplan .apkopf .vlink { padding: 2px 8px; font-size: 12px; }
   }
   .admneu .mldbox { max-height: 280px; overflow-y: auto; }
-  .admsys { display: grid; gap: 6px; }
+  .admsys { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); } .admsysz { min-width: 0; }
   .admsysz { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border-left: 3px solid #5bd68a; }
   .admsysz span { color: var(--grau); font-size: 13px; } .admsysz i { margin-left: auto; font-style: normal; color: var(--grau); }
   .admsysz.warn { border-left-color: #ffc857; } .admsysz.fehler { border-left-color: #ff5c5c; background: rgba(255,92,92,.08); } .admsysz.still { border-left-color: var(--rand); } .admsysz.live { border-left-color: #ff4d6d; }
@@ -1088,6 +1088,29 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admpassz > span:last-child { display: flex; align-items: center; gap: 10px; color: var(--grau); }
   .admbalken { flex: none; width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; } .admbalken i { display: block; height: 100%; background: var(--rosa); }
   @media (max-width: 600px) { .admpassk, .admpassz { grid-template-columns: 1fr 40px; } .admpassk span:last-child { display: none; } .admpassz > span:last-child { grid-column: 1 / -1; } }
+  .admvert { margin: 6px 0 4px; } .admvert b { color: var(--rosa); }
+  .admsysz b { min-width: 0; }
+  /* 📱 Admin am Handy: kompakter, kleinere Schrift, weniger Ränder */
+  @media (max-width: 600px) {
+    .admseite .admhaupt { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
+    .admseite .admkopf { margin-bottom: 10px; align-items: center; } .admseite .admkopf h2 { font-size: 19px; } .admseite .admkopf p { display: none; }
+    .admseite .admknoepfe button { padding: 6px 10px; font-size: 12px; }
+    .admseiten nav { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+    .admseiten nav button { padding: 6px 11px; font-size: 13px; }
+    .admseite .admflach .sbox { padding: 11px 11px; border-radius: 14px; } .admseite .admflach .sbox + .sbox { margin-top: 10px; }
+    .admseite .admflach .sbox h3 { font-size: 11px; margin: 0 0 8px; }
+    .admseite .admkarte { padding: 9px 10px; gap: 10px; border-radius: 10px; } .admseite .admkarte b { font-size: 13.5px; } .admseite .admkarte small { font-size: 11.5px; } .admseite .admico { font-size: 18px; }
+    .admseite .admauf { display: grid; gap: 6px; }
+    .admseite .admsys { gap: 5px; }
+    .admseite .admsysz { padding: 7px 9px; gap: 2px 8px; border-radius: 8px; }
+    .admseite .admsysz b { font-size: 13px; flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admseite .admsysz span { font-size: 11.5px; } .admseite .admsysz i { position: absolute; right: 10px; }
+    .admseite .admsysz.klick { position: relative; padding-right: 24px; }
+    .admseite .admflach .leise { font-size: 12px; }
+    .admseite .admvert span { font-size: 11.5px; padding: 3px 8px; }
+    .admseite .admpass { font-size: 12.5px; } .admseite .admpassz { padding: 5px 6px; gap: 4px 8px; } .admseite .admbalken { width: 60px; }
+    .admseite .admkpi b { font-size: 18px; }
+  }
   .admbadge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #ff5c5c; color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; }
   .admvorl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
   .admvorl button { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: inherit; border-radius: 999px; padding: 5px 10px; font: 700 12px inherit; font-family: inherit; cursor: pointer; }
@@ -4823,7 +4846,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var p = x.pass;
     if (p && p.liste && p.liste.length) {
       var tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · Verteilung: ' + (p.verteilung || []).map(function (v) { return 'Stufe ' + v.s + ' × ' + v.n; }).join(' · ') + '</p>' +
+      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · so viele Leute stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
         '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
         p.liste.map(function (z) {
           var n = z.naechste, txt = '–', pr = 100;
