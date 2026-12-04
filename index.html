@@ -1064,7 +1064,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admkopf h2 { font-size: 21px; } .admknoepfe #admneu { display: none; }
   }
   .admflach #ert { flex: 1 1 100%; font-size: 15px; padding: 11px 12px; margin-bottom: 4px; }
-  .admflach .admform label input, .admflach .admform label select { flex: 0 0 auto; }
+  .admflach .admform label { flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; font-weight: 700; }
+  .admflach .admform label input, .admflach .admform label select { flex: 0 0 auto; min-width: 130px; }
+  .admflach .admform label input[type=number] { min-width: 0; width: 90px !important; }
+  .admflach .admform > .vtw, .admflach .admform > .vlink { align-self: flex-end; }
   .admflach .admform { gap: 10px 14px; }
   @media (min-width: 1100px) {
     .admflach .admplan .apz { display: grid; grid-template-columns: 110px 300px minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px; align-items: center; padding: 8px 10px; margin-bottom: 6px; }
