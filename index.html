@@ -1133,7 +1133,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .fzyt { display: inline-block; margin-top: 10px; }
   .fzzeile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; color: inherit; font-family: inherit; cursor: pointer; }
   .fzzeile b { flex: 1; font-size: 14px; } .fzzeile:hover { background: rgba(255,255,255,.09); }
-  .fzfeld { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .fzfeld input { flex: 1; }
+  .fzfeld { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; } .fzfeld input { flex: 1; min-width: 0; }
+  .fzfeld .leise { flex: 0 0 56px; text-align: right; font-size: 12px; }
+  #fzform .sbox > p.leise { margin: 14px 0 6px; font-weight: 700; color: var(--hell); } #fzform .sbox > p.leise:first-of-type { margin-top: 4px; }
+  /* Sicherheitsnetz: jedes Eingabefeld im Admin ohne eigene Gestaltung bekommt den dunklen, gut lesbaren Stil */
+  :where(#adm input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])), :where(#adm textarea), :where(#adm select) { font-family: inherit; font-size: 15px; color: var(--hell); background: var(--bg); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; box-sizing: border-box; }
+  :where(#adm input, #adm textarea, #adm select):focus { outline: none; border-color: var(--rosa); box-shadow: 0 0 0 2px var(--glow); }
+  :where(#adm input::placeholder, #adm textarea::placeholder) { color: var(--grau); opacity: .7; }
   @media (max-width: 560px) { .fzpc { grid-template-columns: 1fr; } }
   /* 🖼️ Kauf-Hintergründe (Profilkarte) – bewegt im Profil, in der Shop-Vorschau, beim Anprobieren und im Editor */
   .bg-sakura { background: radial-gradient(ellipse 7px 4px at 30% 40%, rgba(255,200,222,.95), transparent 75%) 0 0/83px 97px, radial-gradient(ellipse 5px 3px at 70% 20%, rgba(255,230,240,.85), transparent 75%) 21px 37px/127px 113px, radial-gradient(ellipse 4px 6px at 50% 50%, rgba(255,170,200,.8), transparent 75%) 47px 11px/61px 71px, radial-gradient(ellipse at 85% 15%, rgba(255,230,240,.35), transparent 55%), linear-gradient(135deg, rgba(255,120,170,.55), rgba(120,40,90,.55) 60%, rgba(30,10,30,.2)); }
