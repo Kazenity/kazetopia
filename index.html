@@ -1036,6 +1036,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admsek { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--rosa); margin: 14px 8px 4px; }
   .admseiten nav button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 7px 10px; color: var(--hell); font: 600 14px inherit; font-family: inherit; cursor: pointer; }
   .admseiten nav button:hover { background: var(--hover); }
+  .admseiten nav button.admklapp { margin: 14px 0 4px; padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--rosa); }
+  .admklapp span { display: inline-block; transition: transform .15s; } .admklapp.auf span { transform: rotate(90deg); }
+  .admselten { display: none; } .admselten.auf { display: block; }
   .admseiten nav button.aktiv { background: var(--rosa); color: var(--dunkel); font-weight: 800; }
   .admseiten nav button.aktiv .admbadge { background: var(--dunkel); color: #fff; }
   .admfuss { border-top: 1px solid var(--rand); padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -1052,7 +1055,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @media (max-width: 899px) {
     .admseite { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .admseiten { border-right: 0; border-bottom: 1px solid var(--rand); }
-    .admlogo, .admfuss, .admsek { display: none; }
+    .admlogo, .admfuss, .admsek { display: none !important; }
+    .admselten { display: contents !important; }
     .admseiten nav { display: flex; gap: 6px; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; scrollbar-width: none; }
     .admseiten nav::-webkit-scrollbar { display: none; }
     .admseiten nav button { width: auto; flex: none; white-space: nowrap; background: rgba(255,255,255,.06); }
@@ -4738,14 +4742,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!el.getAttribute('data-gebaut')) {
       el.setAttribute('data-gebaut', '1');
       el.innerHTML = '<aside class="admseiten"><div class="admlogo"><b>🛠️ Kaze-Admin</b><span>Kazetopia · nur für dich</span></div><nav>' +
-        GR.map(function (g) { return (g[2].length > 1 ? '<div class="admsek">' + g[1] + '</div>' : '') + g[2].map(function (x) { return '<button data-adm="' + x + '">' + N[x] + '</button>'; }).join(''); }).join('') +
+        GR.map(function (g) {
+          var knoepfe = g[2].map(function (x) { return '<button data-adm="' + x + '">' + N[x] + '</button>'; }).join('');
+          if (g[0] === 'selten') return '<button class="admsek admklapp" id="admklapp">' + g[1] + ' <span>▸</span></button><div class="admselten" id="admselten">' + knoepfe + '</div>';
+          return (g[2].length > 1 ? '<div class="admsek">' + g[1] + '</div>' : '') + knoepfe;
+        }).join('') +
         '</nav><div class="admfuss"><a href="https://dashboard.twitch.tv/u/kazenity/stream-manager" target="_blank" rel="noopener">↗ Twitch Stream-Manager</a><a href="https://dashboard.twitch.tv/u/kazenity/content/clips" target="_blank" rel="noopener">↗ Twitch Clips</a></div></aside>' +
         '<main class="admhaupt"><header class="admkopf"><div><h2 id="admtitel"></h2><p id="admunter"></p></div><div class="admknoepfe"><button id="admneu" title="Neu laden">↻ Neu laden</button><button id="admzu">← Zur Website</button></div></header><div class="karte admflach"><div id="adm"></div></div></main>';
       Array.prototype.forEach.call(el.querySelectorAll('[data-adm]'), function (b) { b.onclick = function () { adminOeffnen(b.getAttribute('data-adm')); }; });
       $('admzu').onclick = admZu;
+      $('admklapp').onclick = function () { $('admselten').classList.toggle('auf'); $('admklapp').classList.toggle('auf'); };
     }
     $('admneu').onclick = function () { adminOeffnen(tab); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-adm]'), function (b) { b.classList.toggle('aktiv', b.getAttribute('data-adm') === tab); });
+    if (el.querySelector('#admselten [data-adm="' + tab + '"]')) { $('admselten').classList.add('auf'); $('admklapp').classList.add('auf'); }
     var akt = el.querySelector('[data-adm].aktiv'); if (akt && akt.scrollIntoView && window.innerWidth < 900) akt.scrollIntoView({ block: 'nearest', inline: 'center' });
     $('admtitel').textContent = N[tab] || '🛠️ Admin';
     $('admunter').textContent = ADM_D[tab] || '';
@@ -4807,7 +4817,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner', 'advent', 'manuell', 'fazit', 'push', 'codes']], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll', 'geheim']]];
+    var advZeit = new Date().getMonth() >= 10;   // Advent nur im Nov./Dez. oben, sonst unter „Selten genutzt“
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim'].concat(advZeit ? [] : ['advent'])]];
     var ADM_N = { shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     admRahmen(tab, ADM_GR, ADM_N);
     var rpc = function (n, b) { return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); };
