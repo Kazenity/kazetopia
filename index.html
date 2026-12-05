@@ -1072,6 +1072,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admkopf h2 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .admkopf p { display: none; }
     .admmenu { display: flex; align-items: center; gap: 6px; flex: none; background: rgba(255,255,255,.08); border: 1px solid var(--rand); color: var(--hell); border-radius: 10px; height: 38px; padding: 0 12px; font: 800 14px inherit; font-family: inherit; cursor: pointer; position: relative; }
     .admmenu .admbadge { position: absolute; top: -6px; right: -6px; }
+    /* iPhone (Safari blendet die Statusleiste über die Seite, env() meldet dort 0): Kopfleiste und Menü immer unter Uhrzeit/Dynamic Island */
+    @supports (-webkit-touch-callout: none) {
+      .admkopf { padding-top: max(calc(8px + env(safe-area-inset-top)), 62px); }
+      .admseiten { padding-top: max(env(safe-area-inset-top), 56px); }
+    }
     .admknoepfe #admneu { display: none; } .admknoepfe button { height: 38px; }
   }
   .admflach #ert { flex: 1 1 100%; font-size: 15px; padding: 11px 12px; margin-bottom: 4px; }
@@ -4798,10 +4803,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           if (g[0] === 'selten') return '<button class="admsek admklapp" id="admklapp">' + g[1] + ' <span>▸</span></button><div class="admselten" id="admselten">' + knoepfe + '</div>';
           return (g[2].length > 1 ? '<div class="admsek">' + g[1] + '</div>' : '') + knoepfe;
         }).join('') +
-        '</nav><div class="admfuss"><a href="https://dashboard.twitch.tv/u/kazenity/stream-manager" target="_blank" rel="noopener">↗ Twitch Stream-Manager</a><a href="https://dashboard.twitch.tv/u/kazenity/content/clips" target="_blank" rel="noopener">↗ Twitch Clips</a></div></aside>' +
+        '</nav><div class="admfuss"><a href="https://dashboard.twitch.tv/u/kazenity/stream-manager" target="_blank" rel="noopener">↗ Twitch Stream-Manager</a><a href="https://dashboard.twitch.tv/u/kazenity/content/clips" target="_blank" rel="noopener">↗ Twitch Clips</a><button id="admzu2">← Zur Website</button></div></aside>' +
         '<main class="admhaupt"><header class="admkopf"><button class="admmenu" id="admmenu" aria-label="Alle Bereiche">☰</button><div><h2 id="admtitel"></h2><p id="admunter"></p></div><div class="admknoepfe"><button id="admneu" title="Neu laden">↻ Neu laden</button><button id="admzu">← Zur Website</button></div></header><div class="karte admflach"><div id="adm"></div></div></main>';
       Array.prototype.forEach.call(el.querySelectorAll('[data-adm]'), function (b) { b.onclick = function () { adminOeffnen(b.getAttribute('data-adm')); }; });
-      $('admzu').onclick = admZu;
+      $('admzu').onclick = admZu; $('admzu2').onclick = admZu;
       $('admmenu').onclick = function () { el.classList.add('menuauf'); };
       $('admmenuzu').onclick = function () { el.classList.remove('menuauf'); };
       $('admklapp').onclick = function () { $('admselten').classList.toggle('auf'); $('admklapp').classList.toggle('auf'); };
