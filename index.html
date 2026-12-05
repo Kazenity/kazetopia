@@ -1052,16 +1052,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .karte.admflach { max-width: 1180px !important; max-height: none !important; overflow: visible !important; margin: 0 auto; background: none; border: 0; box-shadow: none; padding: 0 !important; border-radius: 0; }
   .admflach .sbox + .sbox { margin-top: 14px; }
   @media (min-width: 900px) { .admflach #adm .admauf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .admflach #adm .admform { flex-wrap: wrap; } }
+  .admmenu, .admmenuzu { display: none; }
+  /* 📱 Handy: oben eine feste Leiste (☰ Bereich · ← Website), alle Bereiche im aufklappbaren Vollbild-Menü */
   @media (max-width: 899px) {
-    .admseite { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .admseiten { border-right: 0; border-bottom: 1px solid var(--rand); }
-    .admlogo, .admfuss, .admsek { display: none !important; }
-    .admselten { display: contents !important; }
-    .admseiten nav { display: flex; gap: 6px; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; scrollbar-width: none; }
-    .admseiten nav::-webkit-scrollbar { display: none; }
-    .admseiten nav button { width: auto; flex: none; white-space: nowrap; background: rgba(255,255,255,.06); }
-    .admhaupt { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
-    .admkopf h2 { font-size: 21px; } .admknoepfe #admneu { display: none; }
+    .admseite { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .admseiten { display: none; position: fixed; inset: 0; z-index: 5; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    .admseite.menuauf .admseiten { display: flex; }
+    .admlogo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .admmenuzu { display: block; background: rgba(255,255,255,.08); border: 1px solid var(--rand); color: var(--hell); border-radius: 10px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; }
+    .admselten { display: block !important; } .admklapp { display: none !important; }
+    .admseiten nav button { font-size: 16px; padding: 11px 12px; }
+    .admhaupt { padding: 0 12px calc(28px + env(safe-area-inset-bottom)); }
+    .admkopf { position: sticky; top: 0; z-index: 3; margin: 0 -12px 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--bg); border-bottom: 1px solid var(--rand); align-items: center; }
+    .admkopf > div:first-of-type { flex: 1; min-width: 0; }
+    .admkopf h2 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .admkopf p { display: none; }
+    .admmenu { display: flex; align-items: center; gap: 6px; flex: none; background: rgba(255,255,255,.08); border: 1px solid var(--rand); color: var(--hell); border-radius: 10px; height: 38px; padding: 0 12px; font: 800 14px inherit; font-family: inherit; cursor: pointer; position: relative; }
+    .admmenu .admbadge { position: absolute; top: -6px; right: -6px; }
+    .admknoepfe #admneu { display: none; } .admknoepfe button { height: 38px; }
   }
   .admflach #ert { flex: 1 1 100%; font-size: 15px; padding: 11px 12px; margin-bottom: 4px; }
   .admflach .admform label { flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; font-weight: 700; }
@@ -1092,11 +1099,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admsysz b { min-width: 0; }
   /* 📱 Admin am Handy: kompakter, kleinere Schrift, weniger Ränder */
   @media (max-width: 600px) {
-    .admseite .admhaupt { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
-    .admseite .admkopf { margin-bottom: 10px; align-items: center; } .admseite .admkopf h2 { font-size: 19px; } .admseite .admkopf p { display: none; }
     .admseite .admknoepfe button { padding: 6px 10px; font-size: 12px; }
-    .admseiten nav { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
-    .admseiten nav button { padding: 6px 11px; font-size: 13px; }
     .admseite .admflach .sbox { padding: 11px 11px; border-radius: 14px; } .admseite .admflach .sbox + .sbox { margin-top: 10px; }
     .admseite .admflach .sbox h3 { font-size: 11px; margin: 0 0 8px; }
     .admseite .admkarte { padding: 9px 10px; gap: 10px; border-radius: 10px; } .admseite .admkarte b { font-size: 13.5px; } .admseite .admkarte small { font-size: 11.5px; } .admseite .admico { font-size: 18px; }
@@ -4767,6 +4770,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   var admZahlen = {}, admBeob = null;
   var ADM_D = { start: 'Was heute ansteht und wie die Woche läuft', feedback: 'Ideen und Rückmeldungen der Community beantworten', clips: 'Clips für die Quests freigeben oder ablehnen', voting: 'Spiele-Vorschläge freigeben oder ablehnen', umfragen: 'Umfragen auf Kazetopia erstellen und beenden', nutzer: 'Einzelne Zuschauer nachschlagen', shop: 'Artikel, Bilder, Auslage, Angebote und Inventar', quests: 'Der Quest-Pool für die Wochen-Quests', plan: 'Streamplan für die Website und Discord', erinner: 'Was dich das Dock im Stream erinnert', advent: 'Adventskalender und Codewörter', manuell: 'Erfolge und Abzeichen von Hand vergeben', fazit: 'Dein Fazit zu gespielten Spielen', push: 'Benachrichtigung an alle Geräte schicken', codes: 'Einlöse-Codes für Zeni und Artikel', nutzung: 'Besucher, Käufe und Buchungen', protokoll: 'Was auf der Seite passiert ist', geheim: 'Geheime Erfolge und wer sie hat' };
   function admBadges() {
+    var m = $('admmenu');
+    if (m) { var sum = 0; for (var k in admZahlen) sum += admZahlen[k] || 0; var b0 = m.querySelector('.admbadge'); if (b0) b0.remove(); if (sum > 0) m.insertAdjacentHTML('beforeend', '<span class="admbadge">' + sum + '</span>'); }
     Array.prototype.forEach.call(document.querySelectorAll('#admseite [data-adm]'), function (b) {
       var n = admZahlen[b.getAttribute('data-adm')] || 0, alt = b.querySelector('.admbadge');
       if (alt) alt.remove();
@@ -4783,16 +4788,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var el = $('admseite');
     if (!el.getAttribute('data-gebaut')) {
       el.setAttribute('data-gebaut', '1');
-      el.innerHTML = '<aside class="admseiten"><div class="admlogo"><b>🛠️ Kaze-Admin</b><span>Kazetopia · nur für dich</span></div><nav>' +
+      el.innerHTML = '<aside class="admseiten"><div class="admlogo"><div><b>🛠️ Kaze-Admin</b><span>Kazetopia · nur für dich</span></div><button class="admmenuzu" id="admmenuzu" aria-label="Menü schließen">✕</button></div><nav>' +
         GR.map(function (g) {
           var knoepfe = g[2].map(function (x) { return '<button data-adm="' + x + '">' + N[x] + '</button>'; }).join('');
           if (g[0] === 'selten') return '<button class="admsek admklapp" id="admklapp">' + g[1] + ' <span>▸</span></button><div class="admselten" id="admselten">' + knoepfe + '</div>';
           return (g[2].length > 1 ? '<div class="admsek">' + g[1] + '</div>' : '') + knoepfe;
         }).join('') +
         '</nav><div class="admfuss"><a href="https://dashboard.twitch.tv/u/kazenity/stream-manager" target="_blank" rel="noopener">↗ Twitch Stream-Manager</a><a href="https://dashboard.twitch.tv/u/kazenity/content/clips" target="_blank" rel="noopener">↗ Twitch Clips</a></div></aside>' +
-        '<main class="admhaupt"><header class="admkopf"><div><h2 id="admtitel"></h2><p id="admunter"></p></div><div class="admknoepfe"><button id="admneu" title="Neu laden">↻ Neu laden</button><button id="admzu">← Zur Website</button></div></header><div class="karte admflach"><div id="adm"></div></div></main>';
+        '<main class="admhaupt"><header class="admkopf"><button class="admmenu" id="admmenu" aria-label="Alle Bereiche">☰</button><div><h2 id="admtitel"></h2><p id="admunter"></p></div><div class="admknoepfe"><button id="admneu" title="Neu laden">↻ Neu laden</button><button id="admzu">← Zur Website</button></div></header><div class="karte admflach"><div id="adm"></div></div></main>';
       Array.prototype.forEach.call(el.querySelectorAll('[data-adm]'), function (b) { b.onclick = function () { adminOeffnen(b.getAttribute('data-adm')); }; });
       $('admzu').onclick = admZu;
+      $('admmenu').onclick = function () { el.classList.add('menuauf'); };
+      $('admmenuzu').onclick = function () { el.classList.remove('menuauf'); };
       $('admklapp').onclick = function () { $('admselten').classList.toggle('auf'); $('admklapp').classList.toggle('auf'); };
     }
     $('admneu').onclick = function () { adminOeffnen(tab); };
@@ -4819,7 +4826,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       box.innerHTML = '<p class="leise">Lade …</p>';
       if (haupt) haupt.scrollTop = 0;
     }
-    el.className = 'admseite offen';
+    el.className = 'admseite offen';   // schließt auch das Handy-Menü
     document.body.classList.add('admoffen');
     try { history.replaceState(null, '', location.pathname + location.search + '#admin=' + tab); } catch (x) { }
     admBadges();
