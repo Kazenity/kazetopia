@@ -1073,10 +1073,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admmenu { display: flex; align-items: center; gap: 6px; flex: none; background: rgba(255,255,255,.08); border: 1px solid var(--rand); color: var(--hell); border-radius: 10px; height: 38px; padding: 0 12px; font: 800 14px inherit; font-family: inherit; cursor: pointer; position: relative; }
     .admmenu .admbadge { position: absolute; top: -6px; right: -6px; }
     /* iPhone (Safari blendet die Statusleiste über die Seite, env() meldet dort 0): Kopfleiste und Menü immer unter Uhrzeit/Dynamic Island */
-    @supports (-webkit-touch-callout: none) {
-      .admkopf { padding-top: max(calc(8px + env(safe-area-inset-top)), 62px); }
-      .admseiten { padding-top: max(env(safe-area-inset-top), 56px); }
-    }
+    .admseite .admkopf { position: relative; top: auto; padding-top: max(calc(14px + env(safe-area-inset-top)), 70px); }
+    .admseite .admseiten { padding-top: max(calc(10px + env(safe-area-inset-top)), 64px); }
     .admknoepfe #admneu { display: none; } .admknoepfe button { height: 38px; }
   }
   .admflach #ert { flex: 1 1 100%; font-size: 15px; padding: 11px 12px; margin-bottom: 4px; }
@@ -4838,6 +4836,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }
     el.className = 'admseite offen';   // schließt auch das Handy-Menü
     document.body.classList.add('admoffen');
+    if (!gleich && window.innerWidth < 900) { window.scrollTo(0, 0); setTimeout(function () { window.scrollTo(0, 0); }, 60); }
     try { history.replaceState(null, '', location.pathname + location.search + '#admin=' + tab); } catch (x) { }
     admBadges();
   }
