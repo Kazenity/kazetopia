@@ -1097,22 +1097,22 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @media (max-width: 600px) { .admpassk, .admpassz { grid-template-columns: 1fr 40px; } .admpassk span:last-child { display: none; } .admpassz > span:last-child { grid-column: 1 / -1; } }
   .admvert { margin: 6px 0 4px; } .admvert b { color: var(--rosa); }
   .admsysz b { min-width: 0; }
-  /* 📱 Admin am Handy: kompakter, kleinere Schrift, weniger Ränder */
+  /* 📱 Admin am Handy: gut lesbare Schrift (mind. 13 px), nur die Abstände etwas enger */
   @media (max-width: 600px) {
-    .admseite .admknoepfe button { padding: 6px 10px; font-size: 12px; }
-    .admseite .admflach .sbox { padding: 11px 11px; border-radius: 14px; } .admseite .admflach .sbox + .sbox { margin-top: 10px; }
-    .admseite .admflach .sbox h3 { font-size: 11px; margin: 0 0 8px; }
-    .admseite .admkarte { padding: 9px 10px; gap: 10px; border-radius: 10px; } .admseite .admkarte b { font-size: 13.5px; } .admseite .admkarte small { font-size: 11.5px; } .admseite .admico { font-size: 18px; }
-    .admseite .admauf { display: grid; gap: 6px; }
-    .admseite .admsys { gap: 5px; }
-    .admseite .admsysz { padding: 7px 9px; gap: 2px 8px; border-radius: 8px; }
-    .admseite .admsysz b { font-size: 13px; flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .admseite .admsysz span { font-size: 11.5px; } .admseite .admsysz i { position: absolute; right: 10px; }
-    .admseite .admsysz.klick { position: relative; padding-right: 24px; }
-    .admseite .admflach .leise { font-size: 12px; }
-    .admseite .admvert span { font-size: 11.5px; padding: 3px 8px; }
-    .admseite .admpass { font-size: 12.5px; } .admseite .admpassz { padding: 5px 6px; gap: 4px 8px; } .admseite .admbalken { width: 60px; }
-    .admseite .admkpi b { font-size: 18px; }
+    .admseite .admknoepfe button { padding: 0 12px; font-size: 14px; }
+    .admseite .admflach .sbox { padding: 14px 13px; border-radius: 14px; } .admseite .admflach .sbox + .sbox { margin-top: 12px; }
+    .admseite .admflach .sbox h3 { font-size: 13px; margin: 0 0 10px; }
+    .admseite .admkarte { padding: 12px; gap: 12px; border-radius: 12px; } .admseite .admkarte b { font-size: 16px; } .admseite .admkarte small { font-size: 14px; } .admseite .admico { font-size: 22px; }
+    .admseite .admauf { display: grid; gap: 8px; }
+    .admseite .admsys { gap: 8px; }
+    .admseite .admsysz { padding: 11px 12px; gap: 3px 8px; border-radius: 10px; }
+    .admseite .admsysz b { font-size: 16px; flex: 1 1 100%; line-height: 1.3; }
+    .admseite .admsysz span { font-size: 14px; } .admseite .admsysz i { position: absolute; right: 12px; font-size: 18px; }
+    .admseite .admsysz.klick { position: relative; padding-right: 30px; }
+    .admseite .admflach .leise { font-size: 14px; }
+    .admseite .admvert span { font-size: 14px; padding: 5px 10px; }
+    .admseite .admpass { font-size: 15px; } .admseite .admpassz { padding: 8px 6px; gap: 6px 8px; } .admseite .admbalken { width: 70px; }
+    .admseite .admkpi b { font-size: 20px; }
   }
   .admbadge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #ff5c5c; color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; }
   .admvorl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
