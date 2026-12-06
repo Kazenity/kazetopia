@@ -3802,7 +3802,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (sl.length) K.push({ art: 'c', bg: 'cover', cover: wrCover(sl[0], S), e: '🎮', k: 'EURE SPIELE', big: sl[0], sub: 'das Spiel, bei dem ihr am häufigsten dabei wart', zeilen: sl.slice(0, 3).map(function (g, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + g; }), klein: true });
     var clips = ((S.clips && S.clips.top) || []).concat((S.clips && S.clips.monat) || []).filter(function (x) { return x && String(x.datum || '').slice(-4) === String(J); });
     clips.sort(function (a, b) { return (b.aufrufe || 0) - (a.aufrufe || 0); });
-    if (clips[0]) K.push({ art: 'c', bg: 'clip', cover: sicher(clips[0].bild), e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
+    if (D.clip && D.clip.url) { var cb = wrClipBild(D.clip.bild); K.push({ art: 'c', bg: 'clip', cover: cb, e: '🎬', k: 'CLIP DES JAHRES', big: D.clip.titel || 'Clip', sub: (D.clip.von ? 'von ' + D.clip.von + ' · ' : '') + '🎬 von Kaze ausgewählt', zeilen: [], bild: cb, url: D.clip.url, klein: true }); }
+    else if (clips[0]) K.push({ art: 'c', bg: 'clip', cover: sicher(clips[0].bild), e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
     var kzz = [C.kaeufe ? '🛍️ ' + zahl(C.kaeufe) + ' Käufe im Shop' : '', C.ausgegeben ? '💸 ' + zahl(C.ausgegeben) + ' Zeni ausgegeben' : '', C.geschenke ? '🎁 ' + C.geschenke + ' Geschenke' : '', C.freunde ? '🤝 ' + C.freunde + ' Freundschaften' : '', C.glueck ? '🍀 ' + zahl(C.glueck) + '× Glücks-Knopf' : '', C.geheim ? '🔍 ' + C.geheim + ' Geheimnisse entdeckt' : '', C.advent ? '🎄 ' + C.advent + ' Adventstürchen' : '', C.santa ? '🎅 ' + C.santa + '× Weihnachtsmann erwischt' : '', C.vorschlaege ? '🎮 ' + C.vorschlaege + ' Spielvorschläge' : ''].filter(Boolean);
     if (kzz.length) K.push({ art: 'c', bg: 'sterne', e: '🌐', k: 'KAZETOPIA IN ZAHLEN', big: zahl(C.mitglieder || 0), einheit: 'Mitglieder', sub: 'und was ihr alles angestellt habt:', zeilen: kzz, klein: true });
     var mom = (S.momente || []).filter(function (m) { return String(m.d || '').slice(0, 4) === String(J); });
@@ -3850,6 +3851,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var t = ((S.streamplan || (daten && daten.streamplan) || {}).termine || []).filter(function (x) { return gleich(x.spiel) && sicher(x.cover); })[0];
     return t ? sicher(t.cover) : '';
   }
+  // Clip-Bilder: eigene Kopien (bilder/) oder Twitch-Vorschaubilder
+  function wrClipBild(u) { u = String(u || ''); if (sicher(u)) return sicher(u); return /^https:\/\/(static-cdn\.jtvnw\.net|clips-media-assets2\.twitch\.tv)\//.test(u) ? u : ''; }
   function wrZufall(i) { var x = Math.sin(i * 9301 + 49297) * 233280; return x - Math.floor(x); }
   var WR_EMO = { chat: ['💬', '💭', '😂', '❤️', 'GG'], muenzen: ['🪙', '💰', '🪙'], sakura: ['🌸', '🌸', '💮'], herzen: ['💜', '💗', '🌸'], konfetti: [], feuerwerk: [], sterne: ['✦', '✧', '⋆'],
     'typ-feuer': ['🔥', '🔥', '✨'], 'typ-mond': ['✦', '✧', '⋆', '✦'], 'typ-geld': ['💰', '🪙', '💎'], 'typ-sammler': ['🖼️', '💍', '🎒'], 'typ-netz': ['🤝', '💬', '👋'], 'typ-glueck': ['🍀', '⭐', '🎰'], 'typ-entdecker': ['🔍', '🗝️', '🧭'], 'typ-popcorn': ['🍿', '🥤', '🍿'], 'typ-wind': ['🍃', '🌱', '🍃'], 'typ-treu': ['💜', '✦', '🌟'] };
@@ -5318,6 +5321,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var ab = new Date(D.ab), bis = new Date(D.bis);
         var h = '<div class="sbox"><h3>🎁 KAZETOPIA WRAPPED ' + D.jahr + '</h3><p class="leise">Kommt automatisch jedes Jahr am <b>letzten Sonntag vor Heiligabend um 12 Uhr</b> – mit Push an alle mit „📢 Neu auf Kazetopia“. Gezählt wird alles bis zum Samstag davor, 23:59 – dann werden die Daten automatisch eingefroren. Sichtbar bis ' + bis.toLocaleDateString('de-DE') + '.</p>' +
           '<div class="admkpi"><div><b>' + ab.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + '</b><span>Start, 12 Uhr</span></div><div><b>' + new Date(D.stichtag + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + '</b><span>Daten bis 23:59</span></div><div><b>' + (D.snap ? '✓' : '–') + '</b><span>' + (D.snap ? 'Daten eingefroren' : 'noch nicht eingefroren') + '</span></div></div></div>';
+        var cl = [], gesehen = {};
+        (((daten.clips || {}).top) || []).concat(((daten.clips || {}).monat) || []).forEach(function (x) { if (x && x.url && !gesehen[x.url] && String(x.datum || '').slice(-4) === String(D.jahr)) { gesehen[x.url] = 1; cl.push({ url: x.url, titel: x.titel, von: x.von, bild: x.bild, info: (x.aufrufe || 0) + ' Aufrufe · ' + (x.datum || '') }); } });
+        h += '<div class="sbox"><h3>🎬 CLIP DES JAHRES</h3><p class="leise">Leer = automatisch der meistgesehene Clip des Jahres. Wähl selbst einen aus der Liste – oder einen freigegebenen Clip der letzten Wochen (wird geladen …).</p>' +
+          (D.clip ? '<p class="leise">Aktuell gewählt: <b>' + esc(D.clip.titel) + '</b>' + (D.clip.von ? ' von ' + esc(D.clip.von) : '') + ' · <button class="vlink" id="wrcweg">Zurück auf automatisch</button></p>' : '<p class="leise">Aktuell: <b>automatisch</b></p>') +
+          '<div class="admform"><select id="wrcsel" class="edsel"><option value="">– Clip wählen –</option>' + cl.map(function (x, i) { return '<option value="t' + i + '">' + esc((x.titel || 'Clip').slice(0, 60)) + ' · ' + esc(x.von || '') + ' · ' + esc(x.info) + '</option>'; }).join('') + '</select><button class="vtw" id="wrcok">Speichern</button></div><p class="leise" id="wrci"></p></div>';
         h += '<div class="sbox"><h3>👀 VORSCHAU</h3><p class="leise">So sieht das Wrapped aus' + (D.snap ? '' : ' – mit dem aktuellen Stand (die echten Zahlen werden am ' + new Date(D.stichtag + 'T12:00:00').toLocaleDateString('de-DE') + ' eingefroren)') + '. Für dich selbst sind die Werte als Streamer ungewöhnlich – schau dir am besten auch ein paar Zuschauer an.</p>' +
           '<div class="admform"><input id="wrvl" placeholder="Twitch-Name (leer = du)"><button class="vtw" id="wrvok">Vorschau öffnen</button></div>' +
           '<p class="leise" style="margin-top:8px">Schnell: ' + ['gojynku', 'joe3000', 'saberzx', 'hakeshy', 'evalyn_bloom'].map(function (x) { return '<button class="vlink" data-wrv="' + x + '">' + x + '</button>'; }).join(' · ') + ' · <button class="vlink" data-wrv="-">nur Community</button></p></div>';
@@ -5325,6 +5333,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var los = function (l) { if (l === '-') { var s0 = sitzung; sitzung = null; try { wrappedOeffnen('', true); } finally { sitzung = s0; } return; } wrappedOeffnen((l || '').trim().replace('@', '').toLowerCase() || sitzung.name, true); };
         $('wrvok').onclick = function () { los($('wrvl').value); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-wrv]'), function (b) { b.onclick = function () { los(b.getAttribute('data-wrv')); }; });
+        var pr = [];
+        rpc('admin_clips').then(function (A) {
+          pr = ((A && A.fertig) || []).filter(function (x) { return x.s === 'ok' && x.u; });
+          var sel = $('wrcsel'); if (!sel || !pr.length) return;
+          var og = document.createElement('optgroup'); og.label = 'Freigegebene Clips (letzte Wochen)';
+          pr.forEach(function (x, i) { var o = document.createElement('option'); o.value = 'p' + i; o.textContent = (x.ti || 'Clip').slice(0, 60) + ' · ' + (x.n || x.l); og.appendChild(o); });
+          sel.appendChild(og);
+        }).catch(function () { });
+        $('wrcok').onclick = function () {
+          var v = $('wrcsel').value, info = $('wrci'), x = null;
+          if (!v) { info.textContent = 'Bitte zuerst einen Clip wählen.'; return; }
+          if (v.charAt(0) === 't') { var a = cl[+v.slice(1)]; x = { url: a.url, titel: a.titel, von: a.von, bild: a.bild }; }
+          else { var b = pr[+v.slice(1)]; x = { url: b.u, titel: b.ti, von: b.n || b.l, bild: b.b }; }
+          this.disabled = true; info.textContent = 'Speichere …';
+          rpc('admin_wrapped_clip', { p_clip: x }).then(function () { adminOeffnen('wrapped'); }).catch(function (e) { info.textContent = '❌ ' + e.message; });
+        };
+        if ($('wrcweg')) $('wrcweg').onclick = function () { rpc('admin_wrapped_clip', { p_clip: null }).then(function () { adminOeffnen('wrapped'); }).catch(fehler); };
       }).catch(fehler);
     }
     if (tab === 'start') {
