@@ -284,7 +284,19 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vfehler { background: rgba(255,90,110,.15); color: #ff9aa8; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 10px; }
   .vzeile { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rand); }
   .vzeile:last-child { border-bottom: 0; }
-  .vzeile.erster { background: linear-gradient(90deg, rgba(255,158,191,.12), transparent); border-radius: 12px; margin: 4px -8px; padding: 10px 8px; }
+  .vzeile.erster { background: linear-gradient(90deg, rgba(255,201,92,.16), rgba(255,158,191,.06) 60%, transparent); border: 1.5px solid rgba(255,201,92,.55); box-shadow: 0 0 18px rgba(255,201,92,.18); border-radius: 14px; margin: 6px -8px; padding: 12px 8px; }
+  .vzeile.erster .vcov { box-shadow: 0 0 0 2px rgba(255,201,92,.7); }
+  .vzeile.erster .vb i { background: linear-gradient(90deg, #ffc95c, #ff9ebf); }
+  .vvorne { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: #ffd27a; background: rgba(255,201,92,.14); border: 1px solid rgba(255,201,92,.45); border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+  .vsieg { position: relative; overflow: hidden; display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; margin: 10px 0 14px; padding: 14px; border-radius: 16px; border: 1.5px solid rgba(255,201,92,.6); background: linear-gradient(135deg, rgba(255,201,92,.18), rgba(255,98,131,.14) 55%, rgba(120,60,160,.16)); box-shadow: 0 0 26px rgba(255,201,92,.18); }
+  .vsieg .vscov { width: 74px; height: 98px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .vsieg .vscov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vsieg small { display: block; font-size: 12px; font-weight: 700; color: #ffd27a; letter-spacing: .3px; padding-right: 26px; }
+  .vsieg b { display: block; font-size: 20px; line-height: 1.2; margin: 3px 0 4px; }
+  .vsieg span { font-size: 12.5px; opacity: .85; }
+  .vsieg::after { content: '🎉'; position: absolute; right: 10px; top: 6px; font-size: 22px; opacity: .55; }
+  .valt { margin-top: 10px; font-size: 12.5px; opacity: .85; }
+  .valt b { font-weight: 700; }
   .vcov { position: relative; width: 54px; height: 72px; border-radius: 8px; overflow: hidden; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .vcov img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .vcov i { position: absolute; left: 3px; top: 3px; font-style: normal; font-size: 10.5px; font-weight: 800; background: rgba(0,0,0,.7); color: #fff; border-radius: 5px; padding: 1px 5px; }
@@ -1446,7 +1458,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var a = Promise.all([
         sbFetch('/rest/v1/ergebnis?select=*').then(function (r) { vote.ergebnis = r || []; }),
         sbFetch('/rest/v1/ergebnis_fun?select=*').then(function (r) { vote.ergebnisFun = r || []; }).catch(function () { vote.ergebnisFun = []; }),
-        sbFetch('/rest/v1/belegt?select=*').then(function (r) { vote.belegt = r || []; }).catch(function () { vote.belegt = []; })
+        sbFetch('/rest/v1/belegt?select=*').then(function (r) { vote.belegt = r || []; }).catch(function () { vote.belegt = []; }),
+        sbFetch('/rest/v1/rpc/voting_gewinner', { method: 'POST', body: {} }).then(function (r) { vote.gewinner = Array.isArray(r) ? r : []; }).catch(function () { vote.gewinner = []; })
       ]);
       var b = s ? Promise.all([
         sbFetch('/rest/v1/stimmen?select=vorschlag,art').then(function (r) { vote.meine = {}; (r || []).forEach(function (x) { vote.meine[x.art || 'story'] = x.vorschlag; }); }),
@@ -1518,6 +1531,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var fun = vote.art === 'fun';
     h += '<div class="unterreiter klein vartreiter">' + VOTE_ARTEN.map(function (a) { var n = (a[0] === 'fun' ? vote.ergebnisFun : vote.ergebnis) || []; return '<button data-vart="' + a[0] + '"' + (vote.art === a[0] ? ' class="aktiv"' : '') + '>' + a[1] + ' <small>' + n.length + '</small></button>'; }).join('') + '</div>';
     if (vote.fehler) h += '<div class="vfehler">' + esc(vote.fehler) + '</div>';
+    // 🏆 Bekanntgegebener Gewinner (Admin → Spiele-Voting → „🏆 Gewinner“)
+    var gw = (vote.gewinner || []).filter(function (g) { return (g.art || 'story') === (fun ? 'fun' : 'story'); });
+    var akt = gw.filter(function (g) { return g.banner; })[0];
+    if (akt) {
+      var gc = sicher(akt.cover) || sicher((daten && daten.spielcover || {})[akt.spiel_id]);
+      h += '<div class="vsieg"><div class="vscov">' + (gc ? '<img alt="" src="' + esc(gc) + '">' : '🎮') + '</div><div><small>🎉 IHR HABT GEVOTED! ALS NÄCHSTES SPIELEN WIR:</small><b>' + esc(akt.spiel) + '</b><span>' + (akt.ab ? esc(akt.ab) + ' · ' : '') + (akt.stimmen ? akt.stimmen + (akt.stimmen === 1 ? ' Stimme' : ' Stimmen') + ' · ' : '') + 'Danke fürs Abstimmen – eure Stimme ist wieder frei fürs nächste Spiel!</span></div></div>';
+    }
     var e = (fun ? vote.ergebnisFun : vote.ergebnis) || [], max = 1; e.forEach(function (x) { if (x.stimmen > max) max = x.stimmen; });
     if (sitzung) {   // Suche oben (Idee von gojynku)
       h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Fun-, Indie- oder Partyspiel suchen …' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
@@ -1527,10 +1547,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!e.length) h += '<div class="leer">' + (fun ? 'Noch keine Zwischendurch-Spiele freigegeben – schlag als Erstes eins vor!' : 'Noch keine Vorschläge freigegeben – schlag als Erstes ein Spiel vor!') + '</div>';
     e.forEach(function (x, i) {
       var meins = vote.meine[fun ? 'fun' : 'story'] === x.id;
-      h += '<div class="vzeile' + (meins ? ' meins' : '') + (i === 0 && x.stimmen > 0 ? ' erster' : '') + '"><div class="vcov">' + ((sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id])) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.cover) || sicher(daten.spielcover[x.spiel_id])) + '">' : '🎮') + '<i>' + (i === 0 && x.stimmen > 0 ? '👑' : '#' + (i + 1)) + '</i></div><div class="vn"><b>' + esc(x.spiel) + '</b><div class="vb"><i style="width:' + Math.max(3, x.stimmen / max * 100) + '%"></i></div><span>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + (x.von_name ? ' · vorgeschlagen von ' + esc(prof(x.von_name).n || x.von_name) : '') + '</span></div>' +
+      h += '<div class="vzeile' + (meins ? ' meins' : '') + (i === 0 && x.stimmen > 0 ? ' erster' : '') + '"><div class="vcov">' + ((sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id])) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.cover) || sicher(daten.spielcover[x.spiel_id])) + '">' : '🎮') + '<i>' + (i === 0 && x.stimmen > 0 ? '👑' : '#' + (i + 1)) + '</i></div><div class="vn"><b>' + esc(x.spiel) + (i === 0 && x.stimmen > 0 ? '<span class="vvorne">👑 Liegt vorne</span>' : '') + '</b><div class="vb"><i style="width:' + Math.max(3, x.stimmen / max * 100) + '%"></i></div><span>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + (x.von_name ? ' · vorgeschlagen von ' + esc(prof(x.von_name).n || x.von_name) : '') + '</span></div>' +
         '<button class="vbtn' + (meins ? ' an' : '') + '" data-vote="' + x.id + '">' + (meins ? '✓ Deine Stimme' : 'Abstimmen') + '</button></div>';
     });
     h += '</div>';
+    var alt = gw.filter(function (g) { return g !== akt; }).slice(0, 6);
+    if (alt.length) h += '<div class="valt">🏆 <b>Bisherige Gewinner:</b> ' + alt.map(function (g) { return esc(g.spiel); }).join(' · ') + '</div>';
     h += '<div class="vhinweis">Jeder hat <b>eine Stimme pro Kategorie</b> (Story-Games und Zwischendurch) und kann sie jederzeit ändern. Vorschläge erscheinen, sobald Kaze sie freigibt.</div>';
     return h;
   }
@@ -5306,12 +5328,33 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       try {
       v = Array.isArray(v) ? v : [];
       var offen = v.filter(function (x) { return !x.frei; }).length;
-      $('adm').innerHTML = v.length ? '<p class="leise" style="margin:0 0 6px">' + (offen ? '⏳ <b>' + offen + '</b> ' + (offen === 1 ? 'Vorschlag wartet' : 'Vorschläge warten') + ' auf Freigabe · ' : '') + v.length + ' insgesamt</p>' + v.map(function (x) { var st = Number(x.stimmen) || 0; var fu = x.art === 'fun'; return '<div class="kzzeile vozeile"><div class="kztext"><b>' + esc(x.spiel || '?') + '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span></b><span class="leise">von ' + esc(x.von || '–') + (x.frei ? ' · ✅ ' + st + (st === 1 ? ' Stimme' : ' Stimmen') : ' · ⏳ wartet auf Freigabe') + '</span></div><span class="kzknoepfe">' + (x.frei ? '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Zurück</button>' : '<button class="vtw" data-vakt="frei" data-vnr="' + x.id + '">Freigeben</button>') + '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '" title="Kategorie ändern">' + (fu ? '→ 🎮' : '→ 🎉') + '</button><button class="vlink" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button></span></div>'; }).join('') : '<p class="leise">Keine Vorschläge.</p>';
+      $('adm').innerHTML = v.length ? '<p class="leise" style="margin:0 0 6px">' + (offen ? '⏳ <b>' + offen + '</b> ' + (offen === 1 ? 'Vorschlag wartet' : 'Vorschläge warten') + ' auf Freigabe · ' : '') + v.length + ' insgesamt</p>' + v.map(function (x) { var st = Number(x.stimmen) || 0; var fu = x.art === 'fun';
+        if (x.gewonnen) return '<div class="kzzeile vozeile"><div class="kztext"><b>🏆 ' + esc(x.spiel || '?') + '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span></b><span class="leise">Gewinner seit ' + new Date(x.gewonnen).toLocaleDateString('de-DE') + (x.ab ? ' · ' + esc(x.ab) : '') + ' · ' + (x.gst || 0) + ' Stimmen · ' + (x.banner ? '📣 Banner sichtbar' : 'Banner aus') + '</span></div><span class="kzknoepfe"><button class="vlink" data-vgb="' + x.id + '" data-van="' + (x.banner ? '0' : '1') + '">' + (x.banner ? 'Banner ausblenden' : 'Banner zeigen') + '</button><button class="vlink" data-vgz="' + x.id + '">Rückgängig</button></span></div>';
+        return '<div class="kzzeile vozeile"><div class="kztext"><b>' + esc(x.spiel || '?') + '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span></b><span class="leise">von ' + esc(x.von || '–') + (x.frei ? ' · ✅ ' + st + (st === 1 ? ' Stimme' : ' Stimmen') : ' · ⏳ wartet auf Freigabe') + '</span></div><span class="kzknoepfe">' + (x.frei ? '<button class="vtw" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Zurück</button>' : '<button class="vtw" data-vakt="frei" data-vnr="' + x.id + '">Freigeben</button>') + '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '" title="Kategorie ändern">' + (fu ? '→ 🎮' : '→ 🎉') + '</button><button class="vlink" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button></span></div>'; }).join('') : '<p class="leise">Keine Vorschläge.</p>';
       } catch (fx) { fehler(fx); return; }
       Array.prototype.forEach.call(document.querySelectorAll('[data-vakt]'), function (b) { b.onclick = function () {
         var a = b.getAttribute('data-vakt');
         if (a === 'loeschen' && !b.classList.contains('sicher')) { b.classList.add('sicher'); b.textContent = 'Wirklich löschen?'; return; }
         b.disabled = true; rpc('admin_vorschlag', { p_id: Number(b.getAttribute('data-vnr')), p_aktion: a }).then(function () { adminOeffnen('voting'); }).catch(fehler);
+      }; });
+      // 🏆 Gewinner bekanntgeben: Banner im Voting, Spiel raus aus der Abstimmung, Stimmen wieder frei, optional Push
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vgw]'), function (b) { b.onclick = function () {
+        var name = b.getAttribute('data-vgn');
+        var ab = prompt('„' + name + '“ als Gewinner bekanntgeben.\n\nAb wann? (optional, z. B. „ab So 13.12.“ – leer lassen geht auch)', '');
+        if (ab === null) return;
+        var push = confirm('Push-Nachricht an alle mit „📢 Neu auf Kazetopia“ schicken?\n„🎉 Das Voting ist entschieden! Als nächstes spielen wir: ' + name + '“\n\nOK = mit Push · Abbrechen = ohne Push');
+        b.disabled = true;
+        rpc('admin_voting_gewinner', { p_id: Number(b.getAttribute('data-vgw')), p_ab: ab, p_push: push }).then(function (r) {
+          vote.ergebnis = null; adminOeffnen('voting');
+          if (push && r && !r.push) alert('Bekanntgegeben ✓ – der Push ging nicht raus, weil heute schon ein „Neu auf Kazetopia“-Push verschickt wurde.');
+        }).catch(function (x) { b.disabled = false; fehler(x); });
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vgb]'), function (b) { b.onclick = function () {
+        b.disabled = true; rpc('admin_voting_banner', { p_id: Number(b.getAttribute('data-vgb')), p_an: b.getAttribute('data-van') === '1' }).then(function () { vote.ergebnis = null; adminOeffnen('voting'); }).catch(fehler);
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vgz]'), function (b) { b.onclick = function () {
+        if (!b.classList.contains('sicher')) { b.classList.add('sicher'); b.textContent = 'Wirklich zurücknehmen?'; return; }
+        b.disabled = true; rpc('admin_voting_zurueck', { p_id: Number(b.getAttribute('data-vgz')) }).then(function () { vote.ergebnis = null; adminOeffnen('voting'); }).catch(fehler);
       }; });
     }).catch(fehler);
     if (tab === 'protokoll') rpc('admin_protokoll', { p_tage: protoTage }).then(function (p) {
