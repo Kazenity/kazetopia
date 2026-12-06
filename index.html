@@ -5103,12 +5103,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
                 if (letzte !== q) return;
                 r = r || [];
                 if (!r.length) { box.innerHTML = '<div class="leise">Nichts gefunden – du kannst den Text trotzdem so lassen (dann ohne Bild).</div>'; return; }
-                box.innerHTML = r.map(function (g, i) { return '<button type="button" data-gi="' + i + '"><img alt="" src="' + esc(sicher(g.cover)) + '"><span>' + esc(g.name) + '</span></button>'; }).join('');
+                box.innerHTML = r.map(function (g, i) { return '<button type="button" data-gi="' + i + '"><img alt="" src="' + esc(sicher(g.cover)) + '"><span>' + esc(String(g.name || '').trim()) + '</span></button>'; }).join('');
                 Array.prototype.forEach.call(box.querySelectorAll('[data-gi]'), function (b) {
                   b.onmousedown = function (ev) { ev.preventDefault(); };
                   b.onclick = function () {
                     var g = r[+b.getAttribute('data-gi')];
-                    inp.value = g.name; inp.setAttribute('data-gewaehlt', g.name); inp.setAttribute('data-cover', g.cover || ''); inp.setAttribute('data-tid', g.id || '');
+                    var nm = String(g.name || '').trim();   // Twitch liefert manche Namen mit Leerzeichen am Anfang (z. B. „ SEKIRO…“)
+                    inp.value = nm; inp.setAttribute('data-gewaehlt', nm); inp.setAttribute('data-cover', g.cover || ''); inp.setAttribute('data-tid', g.id || '');
+                    inp.closest('.apz').classList.add('voll');
                     img.src = sicher(g.cover); img.hidden = !sicher(g.cover); box.hidden = true;
                   };
                 });
