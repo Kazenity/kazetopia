@@ -2521,14 +2521,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!irgendwas) return [];
     a.slice().sort(function (p, q) { return q.jetzt - p.jetzt; }).forEach(function (x, i) { x.pn = i + 1; });
     a.slice().sort(function (p, q) { return q.vor - p.vor; }).forEach(function (x, i) { x.pv = i + 1; });
-    return a.filter(function (x) { return x.vor >= 1 && x.wo > 0 && x.pv > x.pn; })
+    // nur Follower mit mind. 3 Std. in dieser Woche (Bot v20.58) – keine Kurz-Besucher
+    return a.filter(function (x) { var s = sp[x.l]; return x.vor >= 1 && x.wo >= 3 && s && s.f && x.pv > x.pn; })
       .sort(function (p, q) { return (q.pv - q.pn) - (p.pv - p.pn) || q.wo - p.wo; });
   }
   function aufsteigerKarte(kl) {
     var al = aufsteigerListe(), lw = letzteWocheZeile(); if (!al.length && !lw) return '';
-    if (!al.length) return '<div class="sbox aufkarte' + (kl ? ' ' + kl : '') + '"><h3>📈 AUFSTEIGER DER WOCHE</h3><div class="leise">Die neue Woche hat gerade begonnen – nach dem ersten Stream steht hier, wer am meisten aufholt.</div>' + lw + '</div>';
+    if (!al.length) return '<div class="sbox aufkarte' + (kl ? ' ' + kl : '') + '"><h3>📈 AUFSTEIGER DER WOCHE</h3><div class="leise">Hier steht, wer diese Woche in der Watchtime-Rangliste am meisten aufholt – mitmachen kann jeder Follower ab 3 Std. in der Woche.</div>' + lw + '</div>';
     var l = ich || (sitzung && sitzung.name) || '', ich3 = false;
-    var h = '<div class="sbox aufkarte' + (kl ? ' ' + kl : '') + '"><h3>📈 AUFSTEIGER DER WOCHE<span class="leise">Watchtime-Rangliste seit Sonntag</span></h3><div class="aufreihe">';
+    var h = '<div class="sbox aufkarte' + (kl ? ' ' + kl : '') + '"><h3>📈 AUFSTEIGER DER WOCHE<span class="leise">Watchtime-Rangliste seit Sonntag · Follower ab 3 Std.</span></h3><div class="aufreihe">';
     al.slice(0, 3).forEach(function (x, i) {
       if (x.l === l) ich3 = true;
       h += '<div class="aufp"' + dl(x.l) + '>' + bild(x.l) + '<div><b class="nm"' + fs(x.l) + '>' + ['🥇 ', '🥈 ', '🥉 '][i] + esc(prof(x.l).n || x.l) + '</b><span class="hoch">▲ ' + (x.pv - x.pn) + (x.pv - x.pn === 1 ? ' Platz' : ' Plätze') + '</span><span class="leise">jetzt #' + x.pn + ' · +' + zahl(x.wo) + ' Std.</span></div></div>';
@@ -4057,6 +4058,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (a.kolumne) h += '<div class="ztg-teil"><h4>✍️ Kazes Kolumne</h4><div class="ztg-kol">' + esc(a.kolumne) + '</div></div>';
     if (a.glueckspilz && a.glueckspilz.l) h += '<div class="ztg-teil"><h4>🍀 Glückspilz der Woche</h4><div class="ztg-z">🎲 ' + zName(a.glueckspilz.l) + ' hat bei Zeni or Zero alles riskiert – <b>+' + zahl(a.glueckspilz.d) + ' Zeni</b> <span class="leise">(+' + a.glueckspilz.p + ' %)</span></div></div>';
     if (a.auf && a.auf.length) h += '<div class="ztg-teil"><h4>📈 Aufsteiger der Woche</h4><div class="ztg-z">' + a.auf.map(function (x, k) { return ['🥇', '🥈', '🥉'][k] + ' ' + zName(x.l) + ' <span class="leise">+' + zahl(x.p) + ' Plätze</span>'; }).join('<br>') + '</div></div>';
+    if (a.neu && a.neu.length) h += '<div class="ztg-teil"><h4>🌱 Neu dabei</h4><div class="ztg-z">' + a.neu.map(function (x) { return '🌱 ' + zName(x.l) + ' <span class="leise">' + String(x.h).replace('.', ',') + ' Std. in der ersten Woche</span>'; }).join('<br>') + '<br><span class="leise">Herzlich willkommen in der Community! 🌸</span></div></div>';
     if (a.topW && a.topW.length) h += '<div class="ztg-teil"><h4>⏱️ Am längsten dabei</h4><div class="ztg-z">' + a.topW.map(function (x, k) { return (k + 1) + '. ' + zName(x.l) + ' <span class="leise">' + String(x.v).replace('.', ',') + ' Std.</span>'; }).join('<br>') + '</div></div>';
     if (a.topC && a.topC.length) h += '<div class="ztg-teil"><h4>💬 Die fleißigsten Chatter</h4><div class="ztg-z">' + a.topC.map(function (x, k) { return (k + 1) + '. ' + zName(x.l) + ' <span class="leise">' + zahl(x.v) + '</span>'; }).join('<br>') + '</div></div>';
     if (a.vote && a.vote.sieger && a.vote.sieger.length) h += '<div class="ztg-teil"><h4>🗳️ Community-Clip der Woche</h4>' + a.vote.sieger.map(function (c) { return '<a class="ztg-clip" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (sicher(c.bild) ? '<img alt="" loading="lazy" src="' + esc(sicher(c.bild)) + '">' : '') + '<span>' + esc(c.titel || 'Clip') + '<br><small class="leise">von ' + esc(c.von || '') + ' · ' + c.stimmen + (c.stimmen === 1 ? ' Stimme' : ' Stimmen') + ' · +2.500 Zeni</small></span></a>'; }).join('<div style="height:8px"></div>') + '<div class="leise" style="margin-top:6px;font-size:12px">' + a.vote.stimmen + ' Stimmen insgesamt</div></div>';
