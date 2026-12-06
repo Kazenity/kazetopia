@@ -3712,7 +3712,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var vor = sFrisch ? sFrisch().catch(function () { }) : Promise.resolve();
     return vor.then(function () { return sbFetch('/rest/v1/rpc/wrapped_daten', { method: 'POST', body: {} }); }).then(function (D) {
       if (!D || (!D.offen && !D.admin)) throw new Error('Das Wrapped ' + ((D && D.jahr) || '') + ' gibt es ab ' + wrDatum(D && D.ab, true) + ', 12 Uhr.');
-      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, spiele: daten.spiele || [], streamplan: daten.streamplan || {}, inventar: (daten.shop && daten.shop.inventar) || {}, emotes: daten.emotes || [], verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
+      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, spiele: daten.spiele || [], streamplan: daten.streamplan || {}, inventar: (daten.shop && daten.shop.inventar) || {}, emotes: daten.emotes || [], bingo: daten.bingo || [], verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
       var mein = login && sitzung ? sbFetch('/rest/v1/rpc/wrapped_mein', { method: 'POST', body: login === (sitzung && sitzung.name) ? {} : { p_login: login } }).catch(function (x) { return { fehler: x.message }; }) : Promise.resolve(null);
       return Promise.all([snap, mein]).then(function (r) { return { D: D, S: r[0], M: r[1] }; });
     });
@@ -3763,25 +3763,30 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         for (var q = 1; q <= idx; q++) { if (st.indexOf(tage[q]) < 0) continue; var a1 = U.w[q], a0 = wrWert(U.w, q - 1); if (a1 == null || a0 == null) continue; var d = a1 - a0; if (d > 0.2 && (!best || d > best.d)) best = { d: d, t: tage[q] }; }
         if (best) {
           var mo = (S.momente || []).filter(function (m) { return m.d === best.t; })[0];
-          K.push({ art: 'p', bg: 'tv', e: '📺', k: 'DEIN LÄNGSTER STREAMTAG', big: wrStd(best.d), einheit: 'Stunden dabei', sub: new Date(best.t + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), zeilen: [mo ? '✨ ' + mo.n + ' – und du warst dabei!' : 'An keinem Tag warst du länger dabei.'] });
+          K.push({ art: 'p', bg: 'tv', e: '📺', k: 'DEIN LÄNGSTER STREAMTAG', big: wrStd(best.d), einheit: 'Stunden dabei', sub: new Date(best.t + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), zeilen: [mo ? '✨ ' + mo.n + ' – und du warst dabei!' : 'An keinem Tag warst du länger dabei.', '(gezählt ' + seitTxt + ')'] });
         }
       }
       if (s.st && typeof s.st === 'object') {
         var sg = Object.keys(s.st).sort(function (a, b) { return s.st[b] - s.st[a]; });
-        if (sg.length) K.push({ art: 'p', bg: 'cover', cover: wrCover(sg[0], S), e: '🎮', k: 'DEIN LIEBLINGSSPIEL', big: sg[0], sub: 'bei ' + s.st[sg[0]] + (s.st[sg[0]] === 1 ? ' Stream' : ' Streams') + ' dabei', zeilen: sg.slice(1, 3).map(function (g, i) { return (i + 2) + '. ' + g + ' · ' + s.st[g] + ' Streams'; }), klein: true });
+        if (sg.length) K.push({ art: 'p', bg: 'cover', cover: wrCover(sg[0], S), e: '🎮', k: 'DEIN LIEBLINGSSPIEL', big: sg[0], sub: 'bei ' + s.st[sg[0]] + (s.st[sg[0]] === 1 ? ' Stream' : ' Streams') + ' dabei (seit 8. November)', zeilen: sg.slice(1, 3).map(function (g, i) { return (i + 2) + '. ' + g + ' · ' + s.st[g] + ' Streams'; }), klein: true });
       }
-      var c = U ? (wrWert(U.c, idx) || s.c || 0) : (s.c || 0);
+      // Gesamtzahl wie in der Chat-Rangliste der Seite (StreamElements-Startwerte + Bot-Zählung); der Verlauf zählt anders und dient nur für „seit November“
+      var c = s.c || (U ? (wrWert(U.c, idx) || 0) : 0);
       if (c >= 10) {
         var mitC = alle.filter(function (k) { return (sp[k].c || 0) > 0; }), rangC = mitC.filter(function (k) { return (sp[k].c || 0) > c; }).length + 1;
-        K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [s.sg ? 'In ' + s.sg + ' Streams hast du mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes 😄' : ''] });
+        K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten insgesamt', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [plus[login] && plus[login].c > 0 ? '+' + zahl(Math.round(plus[login].c)) + ' Nachrichten ' + seitTxt : '', s.sg ? 'In ' + zahl(s.sg) + ' Streams hast du schon mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes (seit November) 😄' : ''] });
       }
       var zj = U ? wrWert(U.z, idx) : null;
-      var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt!' : '', s.kp ? '🎁 ' + zahl(s.kp) + ' Kanalpunkte eingelöst' : ''];
+      var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt (seit November)' : ''];
+      var kpJ = D.kp && D.kp[login];
+      if (kpJ) zz.push('🎁 ' + zahl(kpJ[0]) + ' Kanalpunkte in ' + J + ' eingelöst', '⭐ Lieblings-Belohnung: ' + kpJ[1] + ' (' + zahl(kpJ[2]) + '×)');
+      else if (s.kp) zz.push('🎁 ' + zahl(s.kp) + ' Kanalpunkte eingelöst (seit November)');
       K.push({ art: 'p', bg: 'muenzen', e: '💰', k: 'DEINE ZENI', big: zahl(s.z || zj || 0), einheit: 'Zeni-Rekord', sub: zj != null ? 'Aktuell: ' + zahl(zj) + ' Zeni' : '', zeilen: zz });
-      if (s.b) {
-        var bingoMax = alle.reduce(function (m, k) { return Math.max(m, sp[k].b || 0); }, 0);
-        K.push({ art: 'p', bg: 'konfetti', e: '🎯', k: 'DEIN BINGO', big: zahl(s.b), einheit: s.b === 1 ? 'Bingo-Sieg' : 'Bingo-Siege', sub: s.b >= bingoMax ? '👑 Die meisten Bingo-Siege der ganzen Community' : 'im Stream-Bingo', zeilen: [s.x ? '⚔️ Saber-Bezwinger – du hast einen Bingo-Monat gegen Saber gewonnen!' : ''] });
-      }
+      // 🎯 Bingo: nur die Monate dieses Jahres (Dezember wird erst nach dem Wrapped entschieden)
+      var bl = ((S.bingo || (daten && daten.bingo) || [])).filter(function (x) { return String(x.monat || '').slice(-4) === String(J); });
+      var bz = {}; bl.forEach(function (x) { var n = String(x.name || '').toLowerCase(); bz[n] = (bz[n] || 0) + 1; });
+      var meinB = bz[login] || 0, maxB = Object.keys(bz).reduce(function (m, k) { return Math.max(m, bz[k]); }, 0);
+      if (meinB) K.push({ art: 'p', bg: 'konfetti', e: '🎯', k: 'DEIN BINGO ' + J, big: zahl(meinB), einheit: meinB === 1 ? 'Bingo-Monat gewonnen' : 'Bingo-Monate gewonnen', sub: 'von ' + bl.length + ' Monaten in ' + J + (meinB >= maxB ? ' · 👑 die meisten' : ''), zeilen: [s.b && s.b > meinB ? '🏆 Insgesamt schon ' + s.b + ' Bingo-Siege' : '', s.x ? '⚔️ Saber-Bezwinger – du hast einen Bingo-Monat gegen Saber gewonnen!' : ''] });
       var kz = [];
       if (M.serie) kz.push('🔥 Längste Besuchs-Serie: ' + M.serie + ' Tage');
       if (M.geheim) kz.push('🔍 ' + M.geheim + ' Geheimnisse entdeckt');
@@ -3821,7 +3826,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (D.clip && D.clip.url) { var cb = wrClipBild(D.clip.bild); K.push({ art: 'c', bg: 'clip', cover: cb, e: '🎬', k: 'CLIP DES JAHRES', big: D.clip.titel || 'Clip', sub: (D.clip.von ? 'von ' + D.clip.von + ' · ' : '') + '🎬 von Kaze ausgewählt', zeilen: [], bild: cb, url: D.clip.url, klein: true }); }
     else if (clips[0]) K.push({ art: 'c', bg: 'clip', cover: sicher(clips[0].bild), e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
     var emo = (S.emotes || []).filter(function (x) { return x && x.n && x.w > 0; }).slice(0, 5);
-    if (emo.length) K.push({ art: 'c', bg: 'chat', e: '😄', k: 'EURE LIEBLINGS-EMOTES', big: emo[0].n, sub: 'eure meistgenutzten Kanal-Emotes', emoBild: sicher(emo[0].b), liste: emo.map(function (x) { return { img: sicher(x.b), n: x.n, v: zahl(x.w) + '×' }; }), klein: true });
+    if (emo.length) K.push({ art: 'c', bg: 'chat', e: '😄', k: 'EURE LIEBLINGS-EMOTES', big: emo[0].n, sub: 'eure meistgenutzten Kanal-Emotes aller Zeiten', emoBild: sicher(emo[0].b), liste: emo.map(function (x) { return { img: sicher(x.b), n: x.n, v: zahl(x.w) + '×' }; }), klein: true });
     var kzz = [C.kaeufe ? '🛍️ ' + zahl(C.kaeufe) + ' Käufe im Shop' : '', C.ausgegeben ? '💸 ' + zahl(C.ausgegeben) + ' Zeni ausgegeben' : '', C.geschenke ? '🎁 ' + C.geschenke + ' Geschenke' : '', C.freunde ? '🤝 ' + C.freunde + ' Freundschaften' : '', C.glueck ? '🍀 ' + zahl(C.glueck) + '× Glücks-Knopf' : '', C.geheim ? '🔍 ' + C.geheim + ' Geheimnisse entdeckt' : '', C.advent ? '🎄 ' + C.advent + ' Adventstürchen' : '', C.santa ? '🎅 ' + C.santa + '× Weihnachtsmann erwischt' : '', C.vorschlaege ? '🎮 ' + C.vorschlaege + ' Spielvorschläge' : ''].filter(Boolean);
     if (kzz.length) K.push({ art: 'c', bg: 'sterne', e: '🌐', k: 'KAZETOPIA IN ZAHLEN', big: zahl(C.mitglieder || 0), einheit: 'Mitglieder', sub: 'und was ihr alles angestellt habt:', zeilen: kzz, klein: true });
     var mom = (S.momente || []).filter(function (m) { return String(m.d || '').slice(0, 4) === String(J); });
