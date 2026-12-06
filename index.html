@@ -3666,7 +3666,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // Zuwachs seit Kazetopia (aus dem Verlauf) je Person
     var plus = {}; Object.keys(V.u || {}).forEach(function (l) { if (l === 'kazenity') return; var u = V.u[l], a = wrWert(u.w, idx), b = null; for (var k = 0; k <= idx && b == null; k++) b = u.w[k]; if (a != null && b != null) plus[l] = { w: a - b, c: (wrWert(u.c, idx) || 0) - ((u.c || []).filter(function (x) { return x != null; })[0] || 0) }; });
 
-    if (login) {
+    if (login === 'kazenity') {
+      // 👑 Kaze selbst: kein Zuschauer-Wrapped (eigene Watchtime/Zeni ergeben keinen Sinn), sondern sein Jahr als Streamer
+      var pl0 = Object.keys(plus), treu = pl0.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; });
+      var sW = pl0.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0);
+      var nS = (V.streams || []).filter(function (x) { return x >= (tage[0] || '') && x <= stich; }).length;
+      K.push({ art: 'p', e: '👑', k: 'KAZETOPIA WRAPPED ' + J, big: 'Dein Jahr als Streamer', sub: 'Das hat deine Community ' + seitTxt + ' mit dir erlebt', zeilen: [nS ? '📺 ' + nS + ' Streams' : '', '⏱️ ' + wrStd(sW) + ' Std. haben dir alle zusammen zugeschaut', (D.community && D.community.mitglieder) ? '🪪 ' + D.community.mitglieder + ' Mitglieder auf Kazetopia' : ''], av: login });
+      if (treu.length) K.push({ art: 'p', e: '💜', k: 'DEINE TREUESTEN BEGLEITER', big: name(treu[0]), sub: 'die meiste Zeit bei dir ' + seitTxt, zeilen: treu.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + wrStd(plus[l].w) + ' Std.'; }), klein: true });
+      var chatter = pl0.filter(function (l) { return plus[l].c > 0; }).sort(function (a, b) { return plus[b].c - plus[a].c; });
+      if (chatter.length) K.push({ art: 'p', e: '💬', k: 'DEIN LAUTESTER CHAT', big: name(chatter[0]), sub: 'die meisten Nachrichten ' + seitTxt, zeilen: chatter.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + zahl(Math.round(plus[l].c)); }), klein: true });
+    } else if (login) {
       var s = sp[login] || {}, U = (V.u || {})[login];
       var w = U ? (wrWert(U.w, idx) || s.w || 0) : (s.w || 0);
       var rangW = alle.filter(function (k) { return (sp[k].w || 0) > w; }).length + 1;
