@@ -1088,6 +1088,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .admflach .admplan .apz .admfeld { margin-top: 0; font-size: 15px; }
     .admflach .admplan .apkopf { flex-direction: column; align-items: flex-start; gap: 2px; }
     .admflach .admplan .apkopf .vlink { padding: 2px 8px; font-size: 12px; }
+    .admflach .admplan .apz.aptag { grid-template-columns: 110px 130px minmax(0, 1fr) minmax(0, 1.3fr); }
   }
   .admneu .mldbox { max-height: 280px; overflow-y: auto; }
   .admsys { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); } .admsysz { min-width: 0; }
@@ -1103,6 +1104,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admbalken { flex: none; width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; } .admbalken i { display: block; height: 100%; background: var(--rosa); }
   @media (max-width: 600px) { .admpassk, .admpassz { grid-template-columns: 1fr 40px; } .admpassk span:last-child { display: none; } .admpassz > span:last-child { grid-column: 1 / -1; } }
   .umfwer { margin-top: 10px; display: grid; gap: 8px; } .umfwerz { background: rgba(255,255,255,.04); border-radius: 10px; padding: 9px 12px; font-size: 14px; line-height: 1.5; } .umfwerz b { display: block; margin-bottom: 2px; }
+  .aptag:not(.voll) { opacity: .7; } .aptag:not(.voll):focus-within { opacity: 1; } .aptag.voll { border-color: var(--rosa); }
   .admvert { margin: 6px 0 4px; } .admvert b { color: var(--rosa); }
   .admsysz b { min-width: 0; }
   /* 📱 Admin am Handy: gut lesbare Schrift (mind. 13 px), nur die Abstände etwas enger */
@@ -5047,37 +5049,58 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       };
     }).catch(fehler);
     if (tab === 'plan') {
+      // 📅 Streamplan: Woche oben auswählen (laufende + 3 kommende), darunter Mo–So als feste Zeilen – leere Tage werden nicht gespeichert
       var pq = planQuelle() || { woche: '', community: '', termine: [] };
-      // Termine vor dem Montag der laufenden Woche fallen beim Speichern automatisch weg – neue Woche einfach dazu eintragen
-      var apMo = new Date(); apMo.setHours(0, 0, 0, 0); apMo.setDate(apMo.getDate() - (apMo.getDay() + 6) % 7);
-      var apAb = apMo.getFullYear() + '-' + ('0' + (apMo.getMonth() + 1)).slice(-2) + '-' + ('0' + apMo.getDate()).slice(-2);
-      var reihen = (pq.termine || []).filter(function (t) { return String(t.datum || '') >= apAb; }).slice().sort(function (a, b) { return (a.datum + a.zeit).localeCompare(b.datum + b.zeit); });
-      var spieleVor = {}; reihen.forEach(function (t) { spieleVor[t.spiel] = 1; }); (daten.spiele || []).slice(0, 30).forEach(function (x) { if (x.n) spieleVor[x.n] = 1; });
-      var zeile = function (t) { t = t || {}; var wt = t.datum ? WTAG[new Date(t.datum + 'T12:00:00').getDay()] : ''; return '<div class="apz"><div class="apkopf"><span>📅 ' + (wt ? wt + ', ' : '') + 'Termin</span><button class="vlink" data-apweg="1" aria-label="Termin löschen">✕ Löschen</button></div><div class="apr"><input class="admfeld" type="date" data-ap="datum" value="' + esc(t.datum || '') + '"><input class="admfeld" type="time" data-ap="zeit" value="' + esc(t.zeit || '19:00') + '"></div><input class="admfeld" data-ap="spiel" maxlength="60" list="apspiele" placeholder="Spiel, z. B. GTA VI" value="' + esc(t.spiel || '') + '"><input class="admfeld" data-ap="info" maxlength="40" placeholder="Info (optional), z. B. STORY TIME" value="' + esc(t.info || '') + '"></div>'; };
-      $('adm').innerHTML = '<div class="sbox admplan"><h3>📅 STREAMPLAN</h3><p class="leise">Gilt sofort auf der Website. Die neue Woche kannst du jederzeit dazu eintragen – auch schon samstags: Die Startseite zeigt die laufende Woche (Mo–So) und wechselt Montag um 0 Uhr auf die neue. Alte Wochen verschwinden beim Speichern von selbst.</p>' +
-        '<input class="admfeld" id="apwoche" maxlength="40" placeholder="Woche, z. B. 23. – 29. November" value="' + esc(pq.woche || '') + '">' +
-        '<div id="apliste" style="margin-top:8px">' + (reihen.length ? reihen.map(zeile).join('') : zeile()) + '</div>' +
+      var MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+      var plus = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
+      var wText = function (mo) { var so = plus(mo, 6); return mo.getMonth() === so.getMonth() ? mo.getDate() + '. – ' + so.getDate() + '. ' + MON[so.getMonth()] : mo.getDate() + '. ' + MON[mo.getMonth()] + ' – ' + so.getDate() + '. ' + MON[so.getMonth()]; };
+      var apMo = new Date(); apMo.setHours(12, 0, 0, 0); apMo.setDate(apMo.getDate() - (apMo.getDay() + 6) % 7);
+      var apAb = iso(apMo);
+      var alle = (pq.termine || []).filter(function (t) { return String(t.datum || '') >= apAb; });
+      var wochen = [0, 1, 2, 3].map(function (i) { return plus(apMo, i * 7); });
+      // Vorauswahl: die erste Woche, für die noch nichts eingetragen ist (sonst die letzte geplante)
+      var wahl = 0;
+      for (var wi = 0; wi < wochen.length; wi++) { var v0 = iso(wochen[wi]), b0 = iso(plus(wochen[wi], 6)); if (!alle.some(function (t) { return t.datum >= v0 && t.datum <= b0; })) { wahl = wi; break; } wahl = wi; }
+      var spieleVor = {}; alle.forEach(function (t) { spieleVor[t.spiel] = 1; }); (daten.spiele || []).slice(0, 30).forEach(function (x) { if (x.n) spieleVor[x.n] = 1; });
+      var KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      var tage = function (mo) {
+        return [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+          var d = plus(mo, i), ds = iso(d), t = alle.filter(function (x) { return x.datum === ds; })[0] || {};
+          return '<div class="apz aptag' + (t.spiel ? ' voll' : '') + '" data-tag="' + ds + '"><div class="apkopf"><span>' + KURZ[d.getDay()] + ', ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.</span>' + (t.spiel ? '<button class="vlink" data-apleer="1" aria-label="Tag leeren">✕ Leeren</button>' : '') + '</div>' +
+            '<div class="apr"><input class="admfeld" type="time" data-ap="zeit" value="' + esc(t.zeit || '') + '"></div>' +
+            '<input class="admfeld" data-ap="spiel" maxlength="60" list="apspiele" placeholder="kein Stream" value="' + esc(t.spiel || '') + '">' +
+            '<input class="admfeld" data-ap="info" maxlength="40" placeholder="Info (optional), z. B. STORY TIME" value="' + esc(t.info || '') + '"></div>';
+        }).join('');
+      };
+      $('adm').innerHTML = '<div class="sbox admplan"><h3>📅 STREAMPLAN</h3><p class="leise">Woche auswählen, bei jedem Streamtag Spiel eintragen (Uhrzeit leer = 19:00). Tage ohne Spiel sind „kein Stream“. Gilt sofort auf der Website und in Discord – die Startseite wechselt Montag um 0 Uhr auf die neue Woche.</p>' +
+        '<select class="admfeld" id="apwahl">' + wochen.map(function (mo, i) { var v0 = iso(mo), b0 = iso(plus(mo, 6)), n = alle.filter(function (t) { return t.datum >= v0 && t.datum <= b0; }).length; return '<option value="' + i + '"' + (i === wahl ? ' selected' : '') + '>' + wText(mo) + (i === 0 ? ' (diese Woche)' : i === 1 ? ' (nächste Woche)' : '') + (n ? ' · ' + n + ' geplant' : ' · noch leer') + '</option>'; }).join('') + '</select>' +
+        '<div id="apliste" style="margin-top:10px"></div>' +
         '<datalist id="apspiele">' + Object.keys(spieleVor).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
-        '<div class="admfbk2"><button class="vlink" id="apneu">＋ Termin</button></div>' +
         '<input class="admfeld" id="apcomm" maxlength="40" placeholder="Community Games danach ab (optional), z. B. 22:00" value="' + esc(pq.community || '') + '">' +
-        '<div class="admfbk2"><button class="vtw" id="apspeichern">💾 Speichern</button><span class="leise" id="apinfo"></span></div></div>';
-      var weg = function () { Array.prototype.forEach.call(document.querySelectorAll('[data-apweg]'), function (b) { b.onclick = function () { var z = b.closest('.apz'); if (z) z.remove(); }; }); };
-      weg();
-      $('apneu').onclick = function () { $('apliste').insertAdjacentHTML('beforeend', zeile()); weg(); };
+        '<div class="admfbk2"><button class="vtw" id="apspeichern">💾 Woche speichern</button><span class="leise" id="apinfo"></span></div></div>';
+      var zeigen = function () {
+        $('apliste').innerHTML = tage(wochen[+$('apwahl').value]);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-apleer]'), function (b) { b.onclick = function () { var z = b.closest('.apz'); Array.prototype.forEach.call(z.querySelectorAll('input'), function (x) { x.value = ''; }); z.classList.remove('voll'); b.remove(); }; });
+      };
+      zeigen();
+      $('apwahl').onchange = function () { $('apinfo').textContent = ''; zeigen(); };
       $('apspeichern').onclick = function () {
-        var b = this, termine = [], fehlt = false;
+        var b = this, mo = wochen[+$('apwahl').value], v0 = iso(mo), b0 = iso(plus(mo, 6)), neueT = [];
         Array.prototype.forEach.call(document.querySelectorAll('#apliste .apz'), function (z) {
           var v = function (k) { var e = z.querySelector('[data-ap="' + k + '"]'); return e ? e.value.trim() : ''; };
-          var t = { datum: v('datum'), zeit: v('zeit'), spiel: v('spiel'), info: v('info') };
-          if (!t.datum && !t.spiel) return;
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(t.datum) || !/^\d{2}:\d{2}$/.test(t.zeit) || !t.spiel) { fehlt = true; return; }
-          termine.push(t);
+          if (!v('spiel')) return;
+          neueT.push({ datum: z.getAttribute('data-tag'), zeit: /^\d{2}:\d{2}$/.test(v('zeit')) ? v('zeit') : '19:00', spiel: v('spiel'), info: v('info') });
         });
-        if (fehlt) { $('apinfo').textContent = 'Bitte bei jedem Termin Datum, Uhrzeit und Spiel ausfüllen.'; return; }
+        // andere Wochen bleiben, die gewählte Woche wird komplett durch die Eingabe ersetzt
+        var termine = alle.filter(function (t) { return t.datum < v0 || t.datum > b0; }).concat(neueT);
         termine.sort(function (a, c) { return (a.datum + a.zeit).localeCompare(c.datum + c.zeit); });
+        // Überschrift: die Woche, die gerade läuft, solange sie noch Termine hat – sonst die gewählte
+        var lauf = termine.some(function (t) { return t.datum >= apAb && t.datum <= iso(plus(apMo, 6)) && t.datum >= iso(new Date()); });
+        var titel = lauf ? wText(apMo) : wText(mo);
         b.disabled = true; $('apinfo').textContent = 'Speichere …';
-        rpc('admin_streamplan_speichern', { p_daten: { woche: $('apwoche').value.trim(), community: $('apcomm').value.trim(), termine: termine } })
-          .then(function () { return planLaden(); }).then(function () { $('apinfo').textContent = '✓ Gespeichert'; b.disabled = false; })
+        rpc('admin_streamplan_speichern', { p_daten: { woche: titel, community: $('apcomm').value.trim(), termine: termine } })
+          .then(function () { return planLaden(); }).then(function () { $('apinfo').textContent = '✓ ' + wText(mo) + ' gespeichert (' + neueT.length + (neueT.length === 1 ? ' Stream)' : ' Streams)'); b.disabled = false; alle = termine; })
           .catch(function (x) { b.disabled = false; $('apinfo').textContent = '❌ ' + (/404|PGRST202/.test(x.message) ? 'Supabase-Update 36 fehlt noch.' : x.message); });
       };
     }
