@@ -375,6 +375,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .wrlz { display: grid; grid-template-columns: 30px 38px 1fr auto; align-items: center; gap: 10px; background: rgba(0,0,0,.24); border-radius: 14px; padding: 7px 12px; text-align: left; opacity: 0; animation: wrAuf .5s cubic-bezier(.2,.8,.2,1) forwards; }
   .wrlz:nth-child(1) { animation-delay: .55s; background: rgba(255,209,102,.22); box-shadow: inset 0 0 0 1.5px rgba(255,209,102,.6); } .wrlz:nth-child(2) { animation-delay: .7s; } .wrlz:nth-child(3) { animation-delay: .85s; } .wrlz:nth-child(4) { animation-delay: 1s; } .wrlz:nth-child(5) { animation-delay: 1.15s; }
   .wrlz .av, .wrlz img { width: 38px !important; height: 38px !important; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); }
+  .wrlz img.wrlemo { border-radius: 6px !important; border: none !important; object-fit: contain; }
+  .wremo { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,.4)); }
   .wrlr { font-size: 18px; font-weight: 800; text-align: center; }
   .wrlz b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   .wrlv { font-size: 13.5px; font-weight: 700; opacity: .9; white-space: nowrap; }
@@ -3710,7 +3712,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var vor = sFrisch ? sFrisch().catch(function () { }) : Promise.resolve();
     return vor.then(function () { return sbFetch('/rest/v1/rpc/wrapped_daten', { method: 'POST', body: {} }); }).then(function (D) {
       if (!D || (!D.offen && !D.admin)) throw new Error('Das Wrapped ' + ((D && D.jahr) || '') + ' gibt es ab ' + wrDatum(D && D.ab, true) + ', 12 Uhr.');
-      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, spiele: daten.spiele || [], streamplan: daten.streamplan || {}, inventar: (daten.shop && daten.shop.inventar) || {}, verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
+      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, spiele: daten.spiele || [], streamplan: daten.streamplan || {}, inventar: (daten.shop && daten.shop.inventar) || {}, emotes: daten.emotes || [], verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
       var mein = login && sitzung ? sbFetch('/rest/v1/rpc/wrapped_mein', { method: 'POST', body: login === (sitzung && sitzung.name) ? {} : { p_login: login } }).catch(function (x) { return { fehler: x.message }; }) : Promise.resolve(null);
       return Promise.all([snap, mein]).then(function (r) { return { D: D, S: r[0], M: r[1] }; });
     });
@@ -3766,8 +3768,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [s.sg ? 'In ' + s.sg + ' Streams hast du mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes 😄' : ''] });
       }
       var zj = U ? wrWert(U.z, idx) : null;
-      var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt!' : ''];
+      var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt!' : '', s.kp ? '🎁 ' + zahl(s.kp) + ' Kanalpunkte eingelöst' : ''];
       K.push({ art: 'p', bg: 'muenzen', e: '💰', k: 'DEINE ZENI', big: zahl(s.z || zj || 0), einheit: 'Zeni-Rekord', sub: zj != null ? 'Aktuell: ' + zahl(zj) + ' Zeni' : '', zeilen: zz });
+      if (s.b) {
+        var bingoMax = alle.reduce(function (m, k) { return Math.max(m, sp[k].b || 0); }, 0);
+        K.push({ art: 'p', bg: 'konfetti', e: '🎯', k: 'DEIN BINGO', big: zahl(s.b), einheit: s.b === 1 ? 'Bingo-Sieg' : 'Bingo-Siege', sub: s.b >= bingoMax ? '👑 Die meisten Bingo-Siege der ganzen Community' : 'im Stream-Bingo', zeilen: [s.x ? '⚔️ Saber-Bezwinger – du hast einen Bingo-Monat gegen Saber gewonnen!' : ''] });
+      }
       var kz = [];
       if (M.serie) kz.push('🔥 Längste Besuchs-Serie: ' + M.serie + ' Tage');
       if (M.geheim) kz.push('🔍 ' + M.geheim + ' Geheimnisse entdeckt');
@@ -3804,6 +3810,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     clips.sort(function (a, b) { return (b.aufrufe || 0) - (a.aufrufe || 0); });
     if (D.clip && D.clip.url) { var cb = wrClipBild(D.clip.bild); K.push({ art: 'c', bg: 'clip', cover: cb, e: '🎬', k: 'CLIP DES JAHRES', big: D.clip.titel || 'Clip', sub: (D.clip.von ? 'von ' + D.clip.von + ' · ' : '') + '🎬 von Kaze ausgewählt', zeilen: [], bild: cb, url: D.clip.url, klein: true }); }
     else if (clips[0]) K.push({ art: 'c', bg: 'clip', cover: sicher(clips[0].bild), e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
+    var emo = (S.emotes || []).filter(function (x) { return x && x.n && x.w > 0; }).slice(0, 5);
+    if (emo.length) K.push({ art: 'c', bg: 'chat', e: '😄', k: 'EURE LIEBLINGS-EMOTES', big: emo[0].n, sub: 'eure meistgenutzten Kanal-Emotes', emoBild: sicher(emo[0].b), liste: emo.map(function (x) { return { img: sicher(x.b), n: x.n, v: zahl(x.w) + '×' }; }), klein: true });
     var kzz = [C.kaeufe ? '🛍️ ' + zahl(C.kaeufe) + ' Käufe im Shop' : '', C.ausgegeben ? '💸 ' + zahl(C.ausgegeben) + ' Zeni ausgegeben' : '', C.geschenke ? '🎁 ' + C.geschenke + ' Geschenke' : '', C.freunde ? '🤝 ' + C.freunde + ' Freundschaften' : '', C.glueck ? '🍀 ' + zahl(C.glueck) + '× Glücks-Knopf' : '', C.geheim ? '🔍 ' + C.geheim + ' Geheimnisse entdeckt' : '', C.advent ? '🎄 ' + C.advent + ' Adventstürchen' : '', C.santa ? '🎅 ' + C.santa + '× Weihnachtsmann erwischt' : '', C.vorschlaege ? '🎮 ' + C.vorschlaege + ' Spielvorschläge' : ''].filter(Boolean);
     if (kzz.length) K.push({ art: 'c', bg: 'sterne', e: '🌐', k: 'KAZETOPIA IN ZAHLEN', big: zahl(C.mitglieder || 0), einheit: 'Mitglieder', sub: 'und was ihr alles angestellt habt:', zeilen: kzz, klein: true });
     var mom = (S.momente || []).filter(function (m) { return String(m.d || '').slice(0, 4) === String(J); });
@@ -3884,9 +3892,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function wrKarteHtml(k) {
     var h = '<div class="wrk' + (k.typ ? ' typ' : '') + '" style="--a:' + k.farbe[0] + ';--b:' + k.farbe[1] + '">' + wrFx(k) + '<div class="wrin"><div class="wrkk">' + esc(k.k) + '</div>';
-    if (k.av) h += '<div class="wrav">' + bild(k.av, true) + '</div>'; else if (k.bild) h += '<a class="wrbild" href="' + esc(k.url || '#') + '" target="_blank" rel="noopener"><img alt="" src="' + esc(k.bild) + '"></a>'; else if (k.bg === 'freunde' && k.leute) h += '<div class="wrorbitbox"><div class="fxorbit">' + k.leute.map(function (l, j) { var a = 360 / k.leute.length * j; return '<span class="fxav" style="transform:rotate(' + a + 'deg) translateY(-92px) rotate(-' + a + 'deg)"><span class="fxavi">' + bild(l, true) + '</span></span>'; }).join('') + '</div><div class="wrorbitmitte">🤝</div></div>'; else h += '<div class="wre">' + k.e + '</div>';
+    if (k.av) h += '<div class="wrav">' + bild(k.av, true) + '</div>'; else if (k.bild) h += '<a class="wrbild" href="' + esc(k.url || '#') + '" target="_blank" rel="noopener"><img alt="" src="' + esc(k.bild) + '"></a>'; else if (k.emoBild) h += '<div class="wre"><img class="wremo" alt="" src="' + esc(k.emoBild) + '"></div>'; else if (k.bg === 'freunde' && k.leute) h += '<div class="wrorbitbox"><div class="fxorbit">' + k.leute.map(function (l, j) { var a = 360 / k.leute.length * j; return '<span class="fxav" style="transform:rotate(' + a + 'deg) translateY(-92px) rotate(-' + a + 'deg)"><span class="fxavi">' + bild(l, true) + '</span></span>'; }).join('') + '</div><div class="wrorbitmitte">🤝</div></div>'; else h += '<div class="wre">' + k.e + '</div>';
     h += '<div class="wrbig' + (k.klein || String(k.big).length > 14 ? ' klein' : '') + '">' + esc(k.big) + '</div>' + (k.einheit ? '<div class="wreinh">' + esc(k.einheit) + '</div>' : '') + (k.sub ? '<div class="wrsub">' + esc(k.sub) + '</div>' : '');
-    if (k.liste && k.liste.length) h += '<div class="wrliste">' + k.liste.map(function (x, i) { return '<div class="wrlz' + (i === 0 ? ' erst' : '') + '"><span class="wrlr">' + ['🥇', '🥈', '🥉', '4', '5'][i] + '</span>' + bild(x.l, true) + '<b' + fs(x.l) + '>' + esc(x.n) + '</b><span class="wrlv">' + esc(x.v) + '</span></div>'; }).join('') + '</div>';
+    if (k.liste && k.liste.length) h += '<div class="wrliste">' + k.liste.map(function (x, i) { return '<div class="wrlz' + (i === 0 ? ' erst' : '') + '"><span class="wrlr">' + ['🥇', '🥈', '🥉', '4', '5'][i] + '</span>' + (x.img ? '<img class="wrlemo" alt="" src="' + esc(x.img) + '">' : bild(x.l, true)) + '<b' + (x.l ? fs(x.l) : '') + '>' + esc(x.n) + '</b><span class="wrlv">' + esc(x.v) + '</span></div>'; }).join('') + '</div>';
     if (k.zeilen.length) h += '<div class="wrz">' + k.zeilen.map(function (z) { return '<div>' + esc(z) + '</div>'; }).join('') + '</div>';
     if (k.login) h += '<button class="vtw tw" id="wrlogin">Mit Twitch anmelden</button>';
     return h + '</div><div class="wrfuss">🌸 Kazetopia Wrapped ' + k.jahr + '</div></div>';
@@ -3918,8 +3926,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function wrTeilen(k, knopf) {
     var alt = knopf.textContent; knopf.disabled = true; knopf.textContent = 'Bild wird erstellt …';
     var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
-    var bildP = k.av ? bildLaden(sicher(prof(k.av).b)) : k.bild ? bildLaden(k.bild) : Promise.resolve(null);
-    var listeP = Promise.all((k.liste || []).map(function (x) { return bildLaden(sicher(prof(x.l).b)).catch(function () { return null; }); }));
+    var bildP = k.av ? bildLaden(sicher(prof(k.av).b)) : k.bild ? bildLaden(k.bild) : k.emoBild ? bildLaden(k.emoBild) : Promise.resolve(null);
+    var listeP = Promise.all((k.liste || []).map(function (x) { return bildLaden(x.img || sicher(prof(x.l).b)).catch(function () { return null; }); }));
     Promise.all([bildP, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), (k.bg === 'cover' || k.bg === 'clip') && k.cover ? bildLaden(k.cover) : Promise.resolve(null), listeP]).then(function (r) {
       var im = r[0];
       var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, k.farbe[1]); g.addColorStop(1, k.farbe[0]); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -3933,6 +3941,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       t(k.k, 300, '800 40px Poppins, sans-serif', 'rgba(255,255,255,.8)');
       var y = 380;
       if (im && k.av) { var d = 300; c.save(); c.beginPath(); c.arc(W / 2, y + d / 2, d / 2, 0, Math.PI * 2); c.clip(); c.drawImage(im, W / 2 - d / 2, y, d, d); c.restore(); c.lineWidth = 8; c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(W / 2, y + d / 2, d / 2 + 4, 0, Math.PI * 2); c.stroke(); y += d + 120; }
+      else if (im && k.emoBild) { c.drawImage(im, W / 2 - 130, y, 260, 260); y += 400; }
       else if (im && k.bild) { var bw = 840, bh = 472; c.save(); c.beginPath(); if (c.roundRect) c.roundRect(W / 2 - bw / 2, y, bw, bh, 30); else c.rect(W / 2 - bw / 2, y, bw, bh); c.clip(); c.drawImage(im, W / 2 - bw / 2, y, bw, bh); c.restore(); y += bh + 120; }
       else { c.font = '200px sans-serif'; c.fillText(k.e, W / 2, y + 190); y += 400; }
       var big = String(k.big), gross = k.klein || big.length > 14, fs = gross ? 88 : 170;
@@ -3951,7 +3960,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           c.fillStyle = i === 0 ? 'rgba(255,209,102,.25)' : 'rgba(0,0,0,.24)'; c.beginPath(); if (c.roundRect) c.roundRect(bx, yy, bw3, bh3, 30); else c.rect(bx, yy, bw3, bh3); c.fill();
           c.textAlign = 'left'; c.font = '800 40px Poppins, sans-serif'; c.fillStyle = '#fff'; c.fillText(['🥇', '🥈', '🥉', '4', '5'][i], bx + 26, yy + 66);
           var av = r[3] && r[3][i], ax = bx + 100, ad = 72;
-          c.save(); c.beginPath(); c.arc(ax + ad / 2, yy + bh3 / 2, ad / 2, 0, Math.PI * 2); c.clip(); if (av) c.drawImage(av, ax, yy + (bh3 - ad) / 2, ad, ad); else { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(ax, yy, ad, bh3); } c.restore();
+          if (x.img) { if (av) c.drawImage(av, ax, yy + (bh3 - ad) / 2, ad, ad); } else { c.save(); c.beginPath(); c.arc(ax + ad / 2, yy + bh3 / 2, ad / 2, 0, Math.PI * 2); c.clip(); if (av) c.drawImage(av, ax, yy + (bh3 - ad) / 2, ad, ad); else { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(ax, yy, ad, bh3); } c.restore(); }
           c.font = '700 40px Poppins, sans-serif'; var nm = x.n; while (nm.length > 3 && c.measureText(nm).width > bw3 - 420) nm = nm.slice(0, -1); c.fillText(nm, ax + ad + 24, yy + 66);
           c.textAlign = 'right'; c.font = '700 36px Poppins, sans-serif'; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(x.v, bx + bw3 - 28, yy + 66); c.textAlign = 'center';
         });
