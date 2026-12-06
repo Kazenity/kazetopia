@@ -309,6 +309,62 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .wre { font-size: 72px; line-height: 1; margin-bottom: 14px; }
   .wrav { margin-bottom: 16px; } .wrav .av, .wrav img { width: 110px !important; height: 110px !important; border-radius: 50%; border: 4px solid rgba(255,255,255,.85); }
   .wrbild img { width: 100%; max-width: 340px; border-radius: 16px; display: block; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .wrk { isolation: isolate; animation: wrRein .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes wrRein { from { opacity: 0; transform: translateX(28px) scale(.97); } to { opacity: 1; transform: none; } }
+  .wrin { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .wrin > * { opacity: 0; animation: wrAuf .55s cubic-bezier(.2,.8,.2,1) forwards; }
+  .wrin > *:nth-child(1) { animation-delay: .05s; } .wrin > *:nth-child(2) { animation-delay: .18s; } .wrin > *:nth-child(3) { animation-delay: .32s; }
+  .wrin > *:nth-child(4) { animation-delay: .5s; } .wrin > *:nth-child(5) { animation-delay: .65s; } .wrin > *:nth-child(6) { animation-delay: .85s; } .wrin > *:nth-child(7) { animation-delay: 1s; }
+  @keyframes wrAuf { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .wre { animation-name: wrPop !important; }
+  @keyframes wrPop { 0% { opacity: 0; transform: scale(.3) rotate(-12deg); } 70% { opacity: 1; transform: scale(1.15) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+  .wrfx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .wrfuss { z-index: 2; }
+  .fxemo { position: absolute; top: -10%; font-style: normal; opacity: .32; animation: fxFall linear infinite; }
+  .fx-chat .fxemo, .fx-herzen .fxemo, .fx-typ-feuer .fxemo, .fx-typ-netz .fxemo, .fx-typ-wind .fxemo { top: auto; bottom: -10%; animation-name: fxSteig; }
+  .fx-sterne .fxemo, .fx-typ-mond .fxemo { top: auto; animation: fxFunkel 3s ease-in-out infinite; }
+  .fx-sterne .fxemo:nth-child(odd), .fx-typ-mond .fxemo:nth-child(odd) { top: 15%; } .fx-sterne .fxemo:nth-child(even), .fx-typ-mond .fxemo:nth-child(even) { top: 70%; }
+  @keyframes fxFall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(125vh) rotate(260deg); } }
+  @keyframes fxSteig { 0% { transform: translateY(0) scale(.8); opacity: 0; } 15% { opacity: .38; } 100% { transform: translateY(-115vh) translateX(20px) scale(1.1); opacity: 0; } }
+  @keyframes fxFunkel { 0%, 100% { opacity: .1; transform: scale(.7); } 50% { opacity: .6; transform: scale(1.2); } }
+  .fx-typ-mond::before { content: '🌙'; position: absolute; right: 8%; top: 9%; font-size: 70px; opacity: .55; filter: drop-shadow(0 0 20px rgba(255,240,180,.6)); animation: fxSchweb 6s ease-in-out infinite; }
+  .fxuhr { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); box-shadow: 0 0 60px rgba(255,255,255,.12), inset 0 0 60px rgba(255,255,255,.08); background: repeating-conic-gradient(rgba(255,255,255,.22) 0 1deg, transparent 1deg 30deg); -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); }
+  .fxzeiger { position: absolute; left: 50%; top: 50%; width: 4px; height: 190px; margin-left: -2px; background: linear-gradient(to top, rgba(255,255,255,.55), transparent); transform-origin: 50% 0; animation: fxDreh 8s linear infinite; }
+  .fxzeiger.kurz { height: 120px; animation-duration: 40s; }
+  .fx-uhr::after { content: ''; position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,255,255,.18), transparent 25%); animation: fxDreh 8s linear infinite reverse; -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%); mask: radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%); }
+  @keyframes fxDreh { to { transform: rotate(360deg); } }
+  .fxscan { position: absolute; inset: -20px 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 2px, transparent 2px 5px); animation: fxScan 6s linear infinite; }
+  .fxflimmer { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,255,255,.14), transparent 65%); animation: fxFlim 3.2s steps(1) infinite; }
+  @keyframes fxScan { to { transform: translateY(20px); } }
+  @keyframes fxFlim { 0%, 100% { opacity: .7; } 8% { opacity: .35; } 9% { opacity: .9; } 50% { opacity: .6; } 51% { opacity: 1; } 52% { opacity: .55; } }
+  .fxcover { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(16px) saturate(1.3); transform: scale(1.1); animation: fxZoom 18s ease-in-out infinite alternate; }
+  .fxdunkel { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,4,16,.45), rgba(10,4,16,.75)); }
+  @keyframes fxZoom { to { transform: scale(1.3) translate(-20px, 10px); } }
+  .fxring { position: absolute; left: 50%; top: 34%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); animation: fxPuls 3.6s ease-out infinite; }
+  .fxring.r2 { animation-delay: 1.2s; } .fxring.r3 { animation-delay: 2.4s; }
+  @keyframes fxPuls { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+  .fxfunk { position: absolute; font-style: normal; color: #fff; opacity: 0; font-size: 18px; animation: fxFunkel 3s ease-in-out infinite; }
+  .fxitem { position: absolute; bottom: -30%; width: 110px; opacity: .45; animation: fxSteig 14s linear infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,.4)); }
+  .fxitem.ban { width: 170px; border-radius: 10px; }
+  .wrorbitbox { position: relative; width: 240px; height: 230px; margin: -6px 0 4px; }
+  .wrorbitmitte { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 54px; }
+  .fxorbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: fxDreh 30s linear infinite; }
+  .fxorbit .fxav { position: absolute; left: -28px; top: -28px; }
+  .fxav .av, .fxav img { width: 50px !important; height: 50px !important; border-radius: 50%; border: 3px solid rgba(255,255,255,.8); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .fxorbit .fxavi { display: block; animation: fxGegen 30s linear infinite; }
+  @keyframes fxGegen { to { rotate: -360deg; } }
+  .fxpod { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: 10px; opacity: .55; }
+  .fxstufe { width: 26%; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06)); border-radius: 14px 14px 0 0; display: flex; flex-direction: column; align-items: center; padding-top: 8px; animation: fxPodest .9s cubic-bezier(.2,.8,.2,1) backwards; }
+  .fxstufe.s1 { height: 150px; animation-delay: .5s; } .fxstufe.s2 { height: 110px; animation-delay: .3s; } .fxstufe.s3 { height: 80px; animation-delay: .7s; }
+  .fxstufe .fxav { margin-top: -40px; } .fxstufe b { font-size: 28px; margin-top: 6px; }
+  @keyframes fxPodest { from { transform: translateY(100%); } }
+  .fx-podium ~ .wrin, .wrk:has(.fx-podium) .wrin { margin-bottom: 120px; }
+  .fxkonf { position: absolute; top: -5%; width: 8px; height: 14px; border-radius: 2px; opacity: .8; animation: fxKonf linear infinite; }
+  @keyframes fxKonf { 0% { transform: translateY(0) rotate(0) rotateX(0); } 100% { transform: translateY(125vh) rotate(540deg) rotateX(720deg); } }
+  .fxboom { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--f); box-shadow: 0 -60px 0 var(--f), 0 60px 0 var(--f), 60px 0 0 var(--f), -60px 0 0 var(--f), 42px 42px 0 var(--f), -42px 42px 0 var(--f), 42px -42px 0 var(--f), -42px -42px 0 var(--f); opacity: 0; animation: fxBoom 3.3s ease-out infinite; }
+  @keyframes fxBoom { 0% { transform: scale(.1); opacity: 0; } 10% { opacity: 1; } 60% { transform: scale(1.4); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+  @keyframes fxSchweb { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { .wrk, .wrin > *, .wrfx * { animation: none !important; opacity: 1 !important; } .wrfx .fxemo, .wrfx .fxkonf, .wrfx .fxboom, .wrfx .fxitem { display: none; } }
   .wrbig { font-size: 64px; font-weight: 800; line-height: 1.05; word-break: break-word; }
   .wrbig.klein { font-size: 32px; line-height: 1.2; }
   .wreinh { font-size: 19px; font-weight: 700; margin-top: 4px; opacity: .95; }
@@ -3646,7 +3702,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var vor = sFrisch ? sFrisch().catch(function () { }) : Promise.resolve();
     return vor.then(function () { return sbFetch('/rest/v1/rpc/wrapped_daten', { method: 'POST', body: {} }); }).then(function (D) {
       if (!D || (!D.offen && !D.admin)) throw new Error('Das Wrapped ' + ((D && D.jahr) || '') + ' gibt es ab ' + wrDatum(D && D.ab, true) + ', 12 Uhr.');
-      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
+      var snap = D.snap ? Promise.resolve(D.snap) : verlaufLaden().then(function (v) { return { spieler: daten.spieler || {}, clips: daten.clips || {}, momente: daten.momente || [], pass: daten.pass || {}, spiele: daten.spiele || [], streamplan: daten.streamplan || {}, inventar: (daten.shop && daten.shop.inventar) || {}, verlauf: v || { tage: [], streams: [], u: {} }, live: true }; });
       var mein = login && sitzung ? sbFetch('/rest/v1/rpc/wrapped_mein', { method: 'POST', body: login === (sitzung && sitzung.name) ? {} : { p_login: login } }).catch(function (x) { return { fehler: x.message }; }) : Promise.resolve(null);
       return Promise.all([snap, mein]).then(function (r) { return { D: D, S: r[0], M: r[1] }; });
     });
@@ -3671,38 +3727,38 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var pl0 = Object.keys(plus), treu = pl0.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; });
       var sW = pl0.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0);
       var nS = (V.streams || []).filter(function (x) { return x >= (tage[0] || '') && x <= stich; }).length;
-      K.push({ art: 'p', e: '👑', k: 'KAZETOPIA WRAPPED ' + J, big: 'Dein Jahr als Streamer', sub: 'Das hat deine Community ' + seitTxt + ' mit dir erlebt', zeilen: [nS ? '📺 ' + nS + ' Streams' : '', '⏱️ ' + wrStd(sW) + ' Std. haben dir alle zusammen zugeschaut', (D.community && D.community.mitglieder) ? '🪪 ' + D.community.mitglieder + ' Mitglieder auf Kazetopia' : ''], av: login });
-      if (treu.length) K.push({ art: 'p', e: '💜', k: 'DEINE TREUESTEN BEGLEITER', big: name(treu[0]), sub: 'die meiste Zeit bei dir ' + seitTxt, zeilen: treu.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + wrStd(plus[l].w) + ' Std.'; }), klein: true });
+      K.push({ art: 'p', bg: 'intro', e: '👑', k: 'KAZETOPIA WRAPPED ' + J, big: 'Dein Jahr als Streamer', sub: 'Das hat deine Community ' + seitTxt + ' mit dir erlebt', zeilen: [nS ? '📺 ' + nS + ' Streams' : '', '⏱️ ' + wrStd(sW) + ' Std. haben dir alle zusammen zugeschaut', (D.community && D.community.mitglieder) ? '🪪 ' + D.community.mitglieder + ' Mitglieder auf Kazetopia' : ''], av: login });
+      if (treu.length) K.push({ art: 'p', bg: 'podium', leute: treu.slice(0, 3), e: '💜', k: 'DEINE TREUESTEN BEGLEITER', big: name(treu[0]), sub: 'die meiste Zeit bei dir ' + seitTxt, zeilen: treu.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + wrStd(plus[l].w) + ' Std.'; }), klein: true });
       var chatter = pl0.filter(function (l) { return plus[l].c > 0; }).sort(function (a, b) { return plus[b].c - plus[a].c; });
-      if (chatter.length) K.push({ art: 'p', e: '💬', k: 'DEIN LAUTESTER CHAT', big: name(chatter[0]), sub: 'die meisten Nachrichten ' + seitTxt, zeilen: chatter.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + zahl(Math.round(plus[l].c)); }), klein: true });
+      if (chatter.length) K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN LAUTESTER CHAT', big: name(chatter[0]), sub: 'die meisten Nachrichten ' + seitTxt, zeilen: chatter.slice(0, 5).map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + zahl(Math.round(plus[l].c)); }), klein: true });
     } else if (login) {
       var s = sp[login] || {}, U = (V.u || {})[login];
       var w = U ? (wrWert(U.w, idx) || s.w || 0) : (s.w || 0);
       var rangW = alle.filter(function (k) { return (sp[k].w || 0) > w; }).length + 1;
       var proz = alle.length ? Math.floor(alle.filter(function (k) { return (sp[k].w || 0) < w; }).length / alle.length * 100) : 0;
-      K.push({ art: 'p', e: '🎁', k: 'KAZETOPIA WRAPPED ' + J, big: name(login), sub: 'Dein Jahr bei Kaze', zeilen: [M.nr ? '🪪 Mitglied #' + M.nr + ' seit ' + wrDatum(M.seit) : '', 'Wisch dich durch – und teil deine Karten mit der Community! 🌸'], av: login });
-      if (w >= 0.1) K.push({ art: 'p', e: '⏱️', k: 'DEINE WATCHTIME', big: wrStd(w), einheit: 'Stunden', sub: 'Platz #' + zahl(rangW) + ' von ' + zahl(alle.length), zeilen: [proz >= 1 ? 'Mehr als ' + proz + ' % der Community 💜' : '', plus[login] && plus[login].w >= 0.5 ? '+' + wrStd(plus[login].w) + ' Std. ' + seitTxt : ''] });
+      K.push({ art: 'p', bg: 'intro', e: '🎁', k: 'KAZETOPIA WRAPPED ' + J, big: name(login), sub: 'Dein Jahr bei Kaze', zeilen: [M.nr ? '🪪 Mitglied #' + M.nr + ' seit ' + wrDatum(M.seit) : '', 'Wisch dich durch – und teil deine Karten mit der Community! 🌸'], av: login });
+      if (w >= 0.1) K.push({ art: 'p', bg: 'uhr', e: '⏱️', k: 'DEINE WATCHTIME', big: wrStd(w), einheit: 'Stunden', sub: 'Platz #' + zahl(rangW) + ' von ' + zahl(alle.length), zeilen: [proz >= 1 ? 'Mehr als ' + proz + ' % der Community 💜' : '', plus[login] && plus[login].w >= 0.5 ? '+' + wrStd(plus[login].w) + ' Std. ' + seitTxt : ''] });
       // längster Stream (aus dem Verlauf, nur Streamtage)
       if (U) {
         var best = null, st = V.streams || [];
         for (var q = 1; q <= idx; q++) { if (st.indexOf(tage[q]) < 0) continue; var a1 = U.w[q], a0 = wrWert(U.w, q - 1); if (a1 == null || a0 == null) continue; var d = a1 - a0; if (d > 0.2 && (!best || d > best.d)) best = { d: d, t: tage[q] }; }
         if (best) {
           var mo = (S.momente || []).filter(function (m) { return m.d === best.t; })[0];
-          K.push({ art: 'p', e: '📺', k: 'DEIN LÄNGSTER STREAMTAG', big: wrStd(best.d), einheit: 'Stunden dabei', sub: new Date(best.t + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), zeilen: [mo ? '✨ ' + mo.n + ' – und du warst dabei!' : 'An keinem Tag warst du länger dabei.'] });
+          K.push({ art: 'p', bg: 'tv', e: '📺', k: 'DEIN LÄNGSTER STREAMTAG', big: wrStd(best.d), einheit: 'Stunden dabei', sub: new Date(best.t + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), zeilen: [mo ? '✨ ' + mo.n + ' – und du warst dabei!' : 'An keinem Tag warst du länger dabei.'] });
         }
       }
       if (s.st && typeof s.st === 'object') {
         var sg = Object.keys(s.st).sort(function (a, b) { return s.st[b] - s.st[a]; });
-        if (sg.length) K.push({ art: 'p', e: '🎮', k: 'DEIN LIEBLINGSSPIEL', big: sg[0], sub: 'bei ' + s.st[sg[0]] + (s.st[sg[0]] === 1 ? ' Stream' : ' Streams') + ' dabei', zeilen: sg.slice(1, 3).map(function (g, i) { return (i + 2) + '. ' + g + ' · ' + s.st[g] + ' Streams'; }), klein: true });
+        if (sg.length) K.push({ art: 'p', bg: 'cover', cover: wrCover(sg[0], S), e: '🎮', k: 'DEIN LIEBLINGSSPIEL', big: sg[0], sub: 'bei ' + s.st[sg[0]] + (s.st[sg[0]] === 1 ? ' Stream' : ' Streams') + ' dabei', zeilen: sg.slice(1, 3).map(function (g, i) { return (i + 2) + '. ' + g + ' · ' + s.st[g] + ' Streams'; }), klein: true });
       }
       var c = U ? (wrWert(U.c, idx) || s.c || 0) : (s.c || 0);
       if (c >= 10) {
         var mitC = alle.filter(function (k) { return (sp[k].c || 0) > 0; }), rangC = mitC.filter(function (k) { return (sp[k].c || 0) > c; }).length + 1;
-        K.push({ art: 'p', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [s.sg ? 'In ' + s.sg + ' Streams hast du mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes 😄' : ''] });
+        K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [s.sg ? 'In ' + s.sg + ' Streams hast du mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes 😄' : ''] });
       }
       var zj = U ? wrWert(U.z, idx) : null;
       var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt!' : ''];
-      K.push({ art: 'p', e: '💰', k: 'DEINE ZENI', big: zahl(s.z || zj || 0), einheit: 'Zeni-Rekord', sub: zj != null ? 'Aktuell: ' + zahl(zj) + ' Zeni' : '', zeilen: zz });
+      K.push({ art: 'p', bg: 'muenzen', e: '💰', k: 'DEINE ZENI', big: zahl(s.z || zj || 0), einheit: 'Zeni-Rekord', sub: zj != null ? 'Aktuell: ' + zahl(zj) + ' Zeni' : '', zeilen: zz });
       var kz = [];
       if (M.serie) kz.push('🔥 Längste Besuchs-Serie: ' + M.serie + ' Tage');
       if (M.geheim) kz.push('🔍 ' + M.geheim + ' Geheimnisse entdeckt');
@@ -3711,17 +3767,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var ps = (S.pass && S.pass.stufen && S.pass.stufen[login] && S.pass.stufen[login].s) || M.pass || 0;
       if (ps) kz.push('🎫 Saisonpass Stufe ' + ps);
       if (M.codes) kz.push('🎟️ ' + M.codes + ' Codes eingelöst');
-      if (kz.length) K.push({ art: 'p', e: '🌸', k: 'DEIN KAZETOPIA', big: kz.length >= 4 ? 'Voll dabei!' : 'Schön, dass du da bist', sub: seitTxt ? 'Kazetopia gibt es ' + seitTxt : '', zeilen: kz, klein: true });
-      if (M.kaeufe || s.sa) K.push({ art: 'p', e: '🎒', k: 'DEINE SAMMLUNG', big: zahl(s.sa || M.kaeufe || 0), einheit: 'Artikel', sub: M.kaeufe ? M.kaeufe + ' Käufe im Shop' : '', zeilen: [M.teuerster ? '💎 Teuerster Kauf: ' + kosName(M.teuerster.a) + ' (' + zahl(M.teuerster.p) + ')' : '', M.verschenkt ? '🎁 ' + M.verschenkt + '× verschenkt' : '', M.bekommen ? '💝 ' + M.bekommen + '× beschenkt worden' : ''] });
+      if (kz.length) K.push({ art: 'p', bg: 'sakura', e: '🌸', k: 'DEIN KAZETOPIA', big: kz.length >= 4 ? 'Voll dabei!' : 'Schön, dass du da bist', sub: seitTxt ? 'Kazetopia gibt es ' + seitTxt : '', zeilen: kz, klein: true });
+      if (M.kaeufe || s.sa) K.push({ art: 'p', bg: 'sammlung', inv: ((S.inventar || {})[login] || []).filter(function (x) { return /^(rahmen|banner)_/.test(x) && x.indexOf('_eigen') < 0; }).slice(0, 10), e: '🎒', k: 'DEINE SAMMLUNG', big: zahl(s.sa || M.kaeufe || 0), einheit: 'Artikel', sub: M.kaeufe ? M.kaeufe + ' Käufe im Shop' : '', zeilen: [M.teuerster ? '💎 Teuerster Kauf: ' + kosName(M.teuerster.a) + ' (' + zahl(M.teuerster.p) + ')' : '', M.verschenkt ? '🎁 ' + M.verschenkt + '× verschenkt' : '', M.bekommen ? '💝 ' + M.bekommen + '× beschenkt worden' : ''] });
       var fr = M.freunde || [];
-      if (fr.length) K.push({ art: 'p', e: '🤝', k: 'DEINE LEUTE', big: String(fr.length), einheit: fr.length === 1 ? 'Freund' : 'Freunde', sub: 'auf Kazetopia', zeilen: [fr.slice(0, 8).map(name).join(' · ') + (fr.length > 8 ? ' …' : '')], klein: true });
+      if (fr.length) K.push({ art: 'p', bg: 'freunde', leute: fr.slice(0, 8), e: '🤝', k: 'DEINE LEUTE', big: String(fr.length), einheit: fr.length === 1 ? 'Freund' : 'Freunde', sub: 'auf Kazetopia', zeilen: [fr.slice(0, 8).map(name).join(' · ') + (fr.length > 8 ? ' …' : '')], klein: true });
       // 🎭 Dein Kaze-Typ
       var pp = plus[login] || { w: w, c: c };
       var typ = wrTyp(s, M, pp.w, pp.c, fr.length);
-      K.push({ art: 'p', e: typ[0], k: 'DEIN KAZE-TYP ' + J, big: typ[1], sub: typ[2], zeilen: ['Und welcher Typ bist du? 👀'], typ: true });
-      K.push({ art: 'p', e: '💜', k: 'DANKE!', big: 'Danke, dass du ' + J + ' dabei warst', sub: 'Du bekommst das Abzeichen „🎁 Wrapped ' + J + '“', zeilen: ['Weiter geht\'s mit dem Community-Rückblick ›'] });
+      K.push({ art: 'p', bg: 'typ-' + typ[3], e: typ[0], k: 'DEIN KAZE-TYP ' + J, big: typ[1], sub: typ[2], zeilen: ['Und welcher Typ bist du? 👀'], typ: true });
+      K.push({ art: 'p', bg: 'konfetti', e: '💜', k: 'DANKE!', big: 'Danke, dass du ' + J + ' dabei warst', sub: 'Du bekommst das Abzeichen „🎁 Wrapped ' + J + '“', zeilen: ['Weiter geht\'s mit dem Community-Rückblick ›'] });
     } else {
-      K.push({ art: 'p', e: '🎁', k: 'KAZETOPIA WRAPPED ' + J, big: 'Das Jahr der Community', sub: 'Melde dich mit Twitch an, um auch dein persönliches Wrapped zu sehen', zeilen: [], login: true });
+      K.push({ art: 'p', bg: 'intro', e: '🎁', k: 'KAZETOPIA WRAPPED ' + J, big: 'Das Jahr der Community', sub: 'Melde dich mit Twitch an, um auch dein persönliches Wrapped zu sehen', zeilen: [], login: true });
     }
 
     // ---------- Community ----------
@@ -3729,34 +3785,34 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var sumW = pl.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0), sumC = pl.reduce(function (a, l) { return a + Math.max(0, plus[l].c); }, 0);
     var nStreams = (V.streams || []).filter(function (x) { return x >= (tage[0] || '') && x <= stich; }).length;
     var C = D.community || {};
-    K.push({ art: 'c', e: '🌸', k: 'DIE COMMUNITY ' + J, big: wrStd(sumW), einheit: 'Stunden gemeinsam', sub: seitTxt ? 'zusammen geschaut ' + seitTxt : '', zeilen: [nStreams ? '📺 ' + nStreams + ' Streams' : '', sumC ? '💬 ' + zahl(Math.round(sumC)) + ' Nachrichten' : '', C.mitglieder ? '🪪 ' + C.mitglieder + ' Mitglieder auf Kazetopia' : ''] });
+    K.push({ art: 'c', bg: 'herzen', e: '🌸', k: 'DIE COMMUNITY ' + J, big: wrStd(sumW), einheit: 'Stunden gemeinsam', sub: seitTxt ? 'zusammen geschaut ' + seitTxt : '', zeilen: [nStreams ? '📺 ' + nStreams + ' Streams' : '', sumC ? '💬 ' + zahl(Math.round(sumC)) + ' Nachrichten' : '', C.mitglieder ? '🪪 ' + C.mitglieder + ' Mitglieder auf Kazetopia' : ''] });
     var top = pl.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; }).slice(0, 5);
-    if (top.length) K.push({ art: 'c', e: '🏆', k: 'EURE TOP 5', big: name(top[0]), sub: 'die meiste Watchtime ' + seitTxt, zeilen: top.map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + wrStd(plus[l].w) + ' Std.'; }), klein: true });
+    if (top.length) K.push({ art: 'c', bg: 'podium', leute: top.slice(0, 3), e: '🏆', k: 'EURE TOP 5', big: name(top[0]), sub: 'die meiste Watchtime ' + seitTxt, zeilen: top.map(function (l, i) { return ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + name(l) + ' · ' + wrStd(plus[l].w) + ' Std.'; }), klein: true });
     var spiele = {}; alle.forEach(function (l) { var st = sp[l].st; if (st && typeof st === 'object') Object.keys(st).forEach(function (g) { spiele[g] = (spiele[g] || 0) + (+st[g] || 0); }); });
     var sl = Object.keys(spiele).sort(function (a, b) { return spiele[b] - spiele[a]; });
-    if (sl.length) K.push({ art: 'c', e: '🎮', k: 'EURE SPIELE', big: sl[0], sub: 'das Spiel, bei dem ihr am häufigsten dabei wart', zeilen: sl.slice(0, 3).map(function (g, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + g; }), klein: true });
+    if (sl.length) K.push({ art: 'c', bg: 'cover', cover: wrCover(sl[0], S), e: '🎮', k: 'EURE SPIELE', big: sl[0], sub: 'das Spiel, bei dem ihr am häufigsten dabei wart', zeilen: sl.slice(0, 3).map(function (g, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + g; }), klein: true });
     var clips = ((S.clips && S.clips.top) || []).concat((S.clips && S.clips.monat) || []).filter(function (x) { return x && String(x.datum || '').slice(-4) === String(J); });
     clips.sort(function (a, b) { return (b.aufrufe || 0) - (a.aufrufe || 0); });
-    if (clips[0]) K.push({ art: 'c', e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
+    if (clips[0]) K.push({ art: 'c', bg: 'clip', cover: sicher(clips[0].bild), e: '🎬', k: 'CLIP DES JAHRES', big: clips[0].titel || 'Clip', sub: 'von ' + (clips[0].von || '?') + ' · ' + zahl(clips[0].aufrufe || 0) + ' Aufrufe', zeilen: [], bild: sicher(clips[0].bild), url: clips[0].url, klein: true });
     var kzz = [C.kaeufe ? '🛍️ ' + zahl(C.kaeufe) + ' Käufe im Shop' : '', C.ausgegeben ? '💸 ' + zahl(C.ausgegeben) + ' Zeni ausgegeben' : '', C.geschenke ? '🎁 ' + C.geschenke + ' Geschenke' : '', C.freunde ? '🤝 ' + C.freunde + ' Freundschaften' : '', C.glueck ? '🍀 ' + zahl(C.glueck) + '× Glücks-Knopf' : '', C.geheim ? '🔍 ' + C.geheim + ' Geheimnisse entdeckt' : '', C.advent ? '🎄 ' + C.advent + ' Adventstürchen' : '', C.santa ? '🎅 ' + C.santa + '× Weihnachtsmann erwischt' : '', C.vorschlaege ? '🎮 ' + C.vorschlaege + ' Spielvorschläge' : ''].filter(Boolean);
-    if (kzz.length) K.push({ art: 'c', e: '🌐', k: 'KAZETOPIA IN ZAHLEN', big: zahl(C.mitglieder || 0), einheit: 'Mitglieder', sub: 'und was ihr alles angestellt habt:', zeilen: kzz, klein: true });
+    if (kzz.length) K.push({ art: 'c', bg: 'sterne', e: '🌐', k: 'KAZETOPIA IN ZAHLEN', big: zahl(C.mitglieder || 0), einheit: 'Mitglieder', sub: 'und was ihr alles angestellt habt:', zeilen: kzz, klein: true });
     var mom = (S.momente || []).filter(function (m) { return String(m.d || '').slice(0, 4) === String(J); });
-    if (mom.length) K.push({ art: 'c', e: '✨', k: 'EURE MOMENTE', big: mom[0].n, sub: 'Momente, die man nicht vergisst', zeilen: mom.map(function (m) { return '📅 ' + new Date(m.d + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + ' · ' + m.n; }), klein: true });
-    K.push({ art: 'c', e: '💜', k: 'AUF ' + (J + 1) + '!', big: 'Danke für ein grandioses Jahr', sub: 'Ohne euch wäre das alles nichts. – Kaze', zeilen: ['🟣 twitch.tv/kazenity'] });
+    if (mom.length) K.push({ art: 'c', bg: 'feuerwerk', e: '✨', k: 'EURE MOMENTE', big: mom[0].n, sub: 'Momente, die man nicht vergisst', zeilen: mom.map(function (m) { return '📅 ' + new Date(m.d + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + ' · ' + m.n; }), klein: true });
+    K.push({ art: 'c', bg: 'konfetti', e: '💜', k: 'AUF ' + (J + 1) + '!', big: 'Danke für ein grandioses Jahr', sub: 'Ohne euch wäre das alles nichts. – Kaze', zeilen: ['🟣 twitch.tv/kazenity'] });
     K.forEach(function (k, i) { k.zeilen = (k.zeilen || []).filter(Boolean); k.farbe = WR_FARBEN[i % WR_FARBEN.length]; k.jahr = J; });
     return K;
   }
   function wrTyp(s, M, w, c, nf) {
     // w/c = Watchtime und Nachrichten seit Kazetopia (Chat wird nicht seit Kanalstart gezählt – sonst wäre das Verhältnis schief)
-    if (c >= 500 && w > 0 && c / w >= 15) return ['🔥', 'Chat-Kanone', 'Wo du bist, ist der Chat lebendig.'];
-    if (w >= 20 && c < w * 2) return ['🌙', 'Leise Legende', 'Du sagst wenig – aber du bist immer da.'];
-    if ((s.z || 0) >= 1000000) return ['💰', 'Zeni-Hai', 'Deine Zeni-Sammlung ist legendär.'];
-    if ((s.sa || 0) >= 10 || (M.kaeufe || 0) >= 10) return ['🎒', 'Sammler', 'Kein Rahmen ist vor dir sicher.'];
-    if (nf >= 10) return ['🤝', 'Netzwerker', 'Du kennst einfach jeden hier.'];
-    if ((s.j || 0) >= 1 || (M.glueck_max || 0) >= 1500) return ['🎰', 'Glückskind', 'Das Glück ist auf deiner Seite.'];
-    if ((M.geheim || 0) >= 10) return ['🧭', 'Entdecker', 'Kein Geheimnis bleibt vor dir verborgen.'];
-    if (w >= 20) return ['🍿', 'Gemütlicher Mitgucker', 'Snacks raus, Stream an – so muss das.'];
-    return ['🌱', 'Frischer Wind', 'Schön, dass du dazugekommen bist!'];
+    if (c >= 500 && w > 0 && c / w >= 15) return ['🔥', 'Chat-Kanone', 'Wo du bist, ist der Chat lebendig.', 'feuer'];
+    if (w >= 20 && c < w * 2) return ['🌙', 'Leise Legende', 'Du sagst wenig – aber du bist immer da.', 'mond'];
+    if ((s.z || 0) >= 1000000) return ['💰', 'Zeni-Hai', 'Deine Zeni-Sammlung ist legendär.', 'geld'];
+    if ((s.sa || 0) >= 10 || (M.kaeufe || 0) >= 10) return ['🎒', 'Sammler', 'Kein Rahmen ist vor dir sicher.', 'sammler'];
+    if (nf >= 10) return ['🤝', 'Netzwerker', 'Du kennst einfach jeden hier.', 'netz'];
+    if ((s.j || 0) >= 1 || (M.glueck_max || 0) >= 1500) return ['🎰', 'Glückskind', 'Das Glück ist auf deiner Seite.', 'glueck'];
+    if ((M.geheim || 0) >= 10) return ['🧭', 'Entdecker', 'Kein Geheimnis bleibt vor dir verborgen.', 'entdecker'];
+    if (w >= 20) return ['🍿', 'Gemütlicher Mitgucker', 'Snacks raus, Stream an – so muss das.', 'popcorn'];
+    return ['🌱', 'Frischer Wind', 'Schön, dass du dazugekommen bist!', 'wind'];
   }
 
   // ---- Anzeige (Story-Karten zum Durchtippen)
@@ -3774,13 +3830,52 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }).catch(function (x) { bg.innerHTML = '<div class="wrlade">' + esc(x.message || 'Ging gerade nicht.') + '<br><button class="vlink" id="wrzu2">Schließen</button></div>'; $('wrzu2').onclick = wrSchliessen; });
   }
   function wrSchliessen() { var bg = $('wrbg'); if (bg) { bg.className = 'wrbg'; bg.innerHTML = ''; } document.documentElement.classList.remove('wroffen'); try { if (location.hash === '#wrapped') history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
+  // Cover zu einem Spielnamen (bewertete Spiele + Streamplan); „Grand Theft Auto VI“ findet auch „GTA VI“
+  function wrCover(n, S) {
+    var nm = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); };
+    var kurz = function (x) { var w = String(x || '').split(/[\s:]+/).filter(Boolean); return w.length > 2 ? nm(w.slice(0, -1).map(function (y) { return y.charAt(0); }).join('') + w[w.length - 1]) : nm(x); };
+    var gleich = function (a) { var A = nm(a), B = nm(n); return A && B && (A === B || kurz(a) === B || A === kurz(n) || kurz(a) === kurz(n) || (A.length > 5 && B.indexOf(A) === 0) || (B.length > 5 && A.indexOf(B) === 0)); };
+    var l = (S.spiele || (daten && daten.spiele) || []).filter(function (g) { return gleich(g.n); })[0];
+    if (l && sicher(l.b)) return sicher(l.b);
+    var t = ((S.streamplan || (daten && daten.streamplan) || {}).termine || []).filter(function (x) { return gleich(x.spiel) && sicher(x.cover); })[0];
+    return t ? sicher(t.cover) : '';
+  }
+  function wrZufall(i) { var x = Math.sin(i * 9301 + 49297) * 233280; return x - Math.floor(x); }
+  var WR_EMO = { chat: ['💬', '💭', '😂', '❤️', 'GG'], muenzen: ['🪙', '💰', '🪙'], sakura: ['🌸', '🌸', '💮'], herzen: ['💜', '💗', '🌸'], konfetti: [], feuerwerk: [], sterne: ['✦', '✧', '⋆'],
+    'typ-feuer': ['🔥', '🔥', '✨'], 'typ-mond': ['✦', '✧', '⋆', '✦'], 'typ-geld': ['💰', '🪙', '💎'], 'typ-sammler': ['🖼️', '💍', '🎒'], 'typ-netz': ['🤝', '💬', '👋'], 'typ-glueck': ['🍀', '⭐', '🎰'], 'typ-entdecker': ['🔍', '🗝️', '🧭'], 'typ-popcorn': ['🍿', '🥤', '🍿'], 'typ-wind': ['🍃', '🌱', '🍃'] };
+  function wrFx(k) {
+    var b = k.bg || '', h = '<div class="wrfx fx-' + b.replace(/[^a-z-]/g, '') + '">', i;
+    if (b === 'uhr') h += '<div class="fxuhr"><i class="fxzeiger"></i><i class="fxzeiger kurz"></i></div>';
+    else if (b === 'tv') h += '<div class="fxscan"></div><div class="fxflimmer"></div>';
+    else if ((b === 'cover' || b === 'clip') && k.cover) h += '<div class="fxcover" style="background-image:url(\'' + esc(k.cover) + '\')"></div><div class="fxdunkel"></div>';
+    else if (b === 'intro') h += '<i class="fxring r1"></i><i class="fxring r2"></i><i class="fxring r3"></i>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (j) { return '<i class="fxfunk" style="left:' + Math.round(wrZufall(j + 3) * 90 + 5) + '%;top:' + Math.round(wrZufall(j + 11) * 90 + 5) + '%;animation-delay:' + (wrZufall(j) * 3).toFixed(2) + 's">✦</i>'; }).join('');
+    else if (b === 'sammlung' && k.inv && k.inv.length) h += k.inv.map(function (id, j) { var ban = id.indexOf('banner_') === 0; return '<img class="fxitem' + (ban ? ' ban' : '') + '" alt="" src="' + esc(kosBild(id)) + '" style="left:' + Math.round(wrZufall(j + 5) * 80) + '%;animation-delay:-' + (j * 1.7).toFixed(1) + 's;animation-duration:' + (11 + wrZufall(j) * 6).toFixed(1) + 's">'; }).join('');
+    else if (b === 'podium' && k.leute) h += '<div class="fxpod">' + [1, 0, 2].map(function (j) { var l = k.leute[j]; return l ? '<div class="fxstufe s' + (j + 1) + '"><span class="fxav">' + bild(l, true) + '</span><b>' + (j + 1) + '</b></div>' : ''; }).join('') + '</div>';
+    else if (b === 'konfetti' || b === 'feuerwerk') {
+      var F = ['#ff7eb0', '#ffd166', '#7ee0ff', '#b894ff', '#7dffb0', '#ffffff'];
+      if (b === 'konfetti') for (i = 0; i < 34; i++) h += '<i class="fxkonf" style="left:' + Math.round(wrZufall(i) * 100) + '%;background:' + F[i % F.length] + ';animation-delay:-' + (wrZufall(i + 50) * 6).toFixed(2) + 's;animation-duration:' + (4 + wrZufall(i + 7) * 4).toFixed(1) + 's"></i>';
+      else for (i = 0; i < 6; i++) h += '<i class="fxboom" style="left:' + Math.round(15 + wrZufall(i + 2) * 70) + '%;top:' + Math.round(10 + wrZufall(i + 9) * 45) + '%;--f:' + F[i % F.length] + ';animation-delay:' + (i * 0.55).toFixed(2) + 's"></i>';
+    }
+    var em = WR_EMO[b];
+    if (em && em.length) for (i = 0; i < 16; i++) h += '<i class="fxemo" style="left:' + Math.round(wrZufall(i + 20) * 92) + '%;font-size:' + Math.round(16 + wrZufall(i + 40) * 22) + 'px;animation-delay:-' + (wrZufall(i + 60) * 9).toFixed(2) + 's;animation-duration:' + (7 + wrZufall(i + 80) * 6).toFixed(1) + 's">' + em[i % em.length] + '</i>';
+    return h + '</div>';
+  }
+  // Zahl hochzählen (z. B. 0 → 1.086), deutsche Schreibweise bleibt erhalten
+  function wrZaehlen(el) {
+    if (!el) return; var t = el.textContent, m = t.match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d))?$/); if (!m) return;
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (x) { }
+    var ziel = parseFloat(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2] : '')), dez = !!m[2], t0 = null, dauer = 1100;
+    var form = function (v) { return dez ? String((Math.round(v * 10) / 10).toFixed(1)).replace('.', ',') : zahl(Math.round(v)); };
+    var schritt = function (ts) { if (!el.isConnected) return; if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / dauer), e = 1 - Math.pow(1 - p, 3); el.textContent = form(ziel * e); if (p < 1) requestAnimationFrame(schritt); else el.textContent = t; };
+    el.textContent = form(0); setTimeout(function () { requestAnimationFrame(schritt); }, 350);
+  }
   function wrKarteHtml(k) {
-    var h = '<div class="wrk' + (k.typ ? ' typ' : '') + '" style="--a:' + k.farbe[0] + ';--b:' + k.farbe[1] + '"><div class="wrkk">' + esc(k.k) + '</div>';
-    if (k.av) h += '<div class="wrav">' + bild(k.av, true) + '</div>'; else if (k.bild) h += '<a class="wrbild" href="' + esc(k.url || '#') + '" target="_blank" rel="noopener"><img alt="" src="' + esc(k.bild) + '"></a>'; else h += '<div class="wre">' + k.e + '</div>';
+    var h = '<div class="wrk' + (k.typ ? ' typ' : '') + '" style="--a:' + k.farbe[0] + ';--b:' + k.farbe[1] + '">' + wrFx(k) + '<div class="wrin"><div class="wrkk">' + esc(k.k) + '</div>';
+    if (k.av) h += '<div class="wrav">' + bild(k.av, true) + '</div>'; else if (k.bild) h += '<a class="wrbild" href="' + esc(k.url || '#') + '" target="_blank" rel="noopener"><img alt="" src="' + esc(k.bild) + '"></a>'; else if (k.bg === 'freunde' && k.leute) h += '<div class="wrorbitbox"><div class="fxorbit">' + k.leute.map(function (l, j) { var a = 360 / k.leute.length * j; return '<span class="fxav" style="transform:rotate(' + a + 'deg) translateY(-92px) rotate(-' + a + 'deg)"><span class="fxavi">' + bild(l, true) + '</span></span>'; }).join('') + '</div><div class="wrorbitmitte">🤝</div></div>'; else h += '<div class="wre">' + k.e + '</div>';
     h += '<div class="wrbig' + (k.klein || String(k.big).length > 14 ? ' klein' : '') + '">' + esc(k.big) + '</div>' + (k.einheit ? '<div class="wreinh">' + esc(k.einheit) + '</div>' : '') + (k.sub ? '<div class="wrsub">' + esc(k.sub) + '</div>' : '');
     if (k.zeilen.length) h += '<div class="wrz">' + k.zeilen.map(function (z) { return '<div>' + esc(z) + '</div>'; }).join('') + '</div>';
     if (k.login) h += '<button class="vtw tw" id="wrlogin">Mit Twitch anmelden</button>';
-    return h + '<div class="wrfuss">🌸 Kazetopia Wrapped ' + k.jahr + '</div></div>';
+    return h + '</div><div class="wrfuss">🌸 Kazetopia Wrapped ' + k.jahr + '</div></div>';
   }
   function wrZeigen() {
     var K = WR.karten, i = WR.i, k = K[i], bg = $('wrbg'); if (!k || !bg) return;
@@ -3797,6 +3892,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     $('wrvor').onclick = vor; if ($('wrweiter')) $('wrweiter').onclick = vor; if ($('wrende')) $('wrende').onclick = wrSchliessen;
     $('wrteil').onclick = function () { wrTeilen(k, this); };
     if ($('wrlogin')) $('wrlogin').onclick = function () { wrSchliessen(); einloggenFragen(); };
+    wrZaehlen(bg.querySelector('.wrbig'));
   }
   document.addEventListener('keydown', function (e) {
     var bg = $('wrbg'); if (!bg || bg.className.indexOf('offen') < 0 || !WR.karten.length) return;
@@ -3809,10 +3905,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var alt = knopf.textContent; knopf.disabled = true; knopf.textContent = 'Bild wird erstellt …';
     var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
     var bildP = k.av ? bildLaden(sicher(prof(k.av).b)) : k.bild ? bildLaden(k.bild) : Promise.resolve(null);
-    Promise.all([bildP, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function (r) {
+    Promise.all([bildP, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), (k.bg === 'cover' || k.bg === 'clip') && k.cover ? bildLaden(k.cover) : Promise.resolve(null)]).then(function (r) {
       var im = r[0];
       var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, k.farbe[1]); g.addColorStop(1, k.farbe[0]); c.fillStyle = g; c.fillRect(0, 0, W, H);
       var g2 = c.createRadialGradient(W * 0.8, H * 0.15, 40, W * 0.8, H * 0.15, 900); g2.addColorStop(0, 'rgba(255,255,255,.18)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+      if (r[2]) { var cs = Math.max(W / r[2].width, H / r[2].height) * 1.15; c.save(); try { c.filter = 'blur(28px)'; } catch (x) { } c.globalAlpha = .75; c.drawImage(r[2], (W - r[2].width * cs) / 2, (H - r[2].height * cs) / 2, r[2].width * cs, r[2].height * cs); c.restore(); c.fillStyle = 'rgba(10,4,16,.55)'; c.fillRect(0, 0, W, H); }
+      var em = WR_EMO[k.bg] || (k.bg === 'konfetti' || k.bg === 'feuerwerk' ? ['✦', '✧', '🎉'] : k.bg === 'uhr' ? ['⏱️', '✦'] : k.bg === 'tv' ? ['📺', '✦'] : null);
+      if (em && em.length) { c.save(); c.globalAlpha = .22; c.textAlign = 'center'; for (var ei = 0; ei < 22; ei++) { c.font = Math.round(40 + wrZufall(ei + 40) * 60) + 'px sans-serif'; c.fillText(em[ei % em.length], wrZufall(ei + 20) * W, 120 + wrZufall(ei + 70) * (H - 240)); } c.restore(); }
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       function t(s, y, font, col, maxW) { c.font = font; c.fillStyle = col; var x = String(s); while (x.length > 3 && c.measureText(x).width > (maxW || W - 140)) x = x.slice(0, -2); if (x !== String(s)) x = x.replace(/.$/, '…'); c.fillText(x, W / 2, y); }
       function umbruch(s, y, font, col, zh, maxZ) { c.font = font; var wo = String(s).split(' '), z = '', n = 0; for (var i = 0; i < wo.length; i++) { var p = z ? z + ' ' + wo[i] : wo[i]; if (c.measureText(p).width > W - 160 && z) { t(z, y + n * zh, font, col); n++; z = wo[i]; if (n >= maxZ - 1) { z = wo.slice(i).join(' '); break; } } else z = p; } t(z, y + n * zh, font, col); return n + 1; }
