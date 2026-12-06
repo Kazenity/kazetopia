@@ -3730,16 +3730,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var seitTxt = tage.length ? 'seit ' + new Date(tage[0] + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : '';
     var alle = Object.keys(sp).filter(function (k) { return k !== 'kazenity' && sp[k] && (sp[k].w || 0) >= 1; });
     var name = function (l) { return (prof(l) && prof(l).n) || (sp[l] && sp[l].n) || l; };
+    // ⏱️ Watchtime im Jahr: aktueller Stand minus Stand am 1. Januar (Supabase friert ihn jedes Jahr am 1.1. ein)
+    var ST = D.start || null, jahrW = function (l) { return ST ? Math.max(0, (sp[l] && sp[l].w || 0) - (+ST[l] || 0)) : null; };
+    var jahrListe = ST ? alle.filter(function (l) { return jahrW(l) > 0; }).sort(function (a, b) { return jahrW(b) - jahrW(a); }) : null;
     // Zuwachs seit Kazetopia (aus dem Verlauf) je Person
     var plus = {}; Object.keys(V.u || {}).forEach(function (l) { if (l === 'kazenity') return; var u = V.u[l], a = wrWert(u.w, idx), b = null; for (var k = 0; k <= idx && b == null; k++) b = u.w[k]; if (a != null && b != null) plus[l] = { w: a - b, c: (wrWert(u.c, idx) || 0) - ((u.c || []).filter(function (x) { return x != null; })[0] || 0) }; });
 
     if (login === 'kazenity') {
       // 👑 Kaze selbst: kein Zuschauer-Wrapped (eigene Watchtime/Zeni ergeben keinen Sinn), sondern sein Jahr als Streamer
-      var pl0 = Object.keys(plus), treu = pl0.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; });
-      var sW = pl0.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0);
+      var pl0 = Object.keys(plus), treu = jahrListe || pl0.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; });
+      var wTreu = function (l) { return jahrListe ? jahrW(l) : plus[l].w; }, zeitTxt = jahrListe ? 'in ' + J : seitTxt;
+      var sW = jahrListe ? jahrListe.reduce(function (a, l) { return a + jahrW(l); }, 0) : pl0.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0);
       var nS = (V.streams || []).filter(function (x) { return x >= (tage[0] || '') && x <= stich; }).length;
-      K.push({ art: 'p', bg: 'intro', e: '👑', k: 'KAZETOPIA WRAPPED ' + J, big: 'Dein Jahr als Streamer', sub: 'Das hat deine Community ' + seitTxt + ' mit dir erlebt', zeilen: [nS ? '📺 ' + nS + ' Streams' : '', '⏱️ ' + wrStd(sW) + ' Std. haben dir alle zusammen zugeschaut', (D.community && D.community.mitglieder) ? '🪪 ' + D.community.mitglieder + ' Mitglieder auf Kazetopia' : ''], av: login });
-      if (treu.length) K.push({ art: 'p', bg: 'herzen', e: '💜', k: 'DEINE TREUESTEN BEGLEITER', big: name(treu[0]), sub: 'die meiste Zeit bei dir ' + seitTxt, liste: treu.slice(0, 5).map(function (l) { return { l: l, n: name(l), v: wrStd(plus[l].w) + ' Std.' }; }), klein: true });
+      K.push({ art: 'p', bg: 'intro', e: '👑', k: 'KAZETOPIA WRAPPED ' + J, big: 'Dein Jahr als Streamer', sub: 'Das hat deine Community ' + seitTxt + ' mit dir erlebt', zeilen: [nS ? '📺 ' + nS + ' Streams' : '', '⏱️ ' + wrStd(sW) + ' Std. haben dir alle zusammen ' + (jahrListe ? J + ' ' : '') + 'zugeschaut', (D.community && D.community.mitglieder) ? '🪪 ' + D.community.mitglieder + ' Mitglieder auf Kazetopia' : ''], av: login });
+      if (treu.length) K.push({ art: 'p', bg: 'herzen', e: '💜', k: 'DEINE TREUESTEN BEGLEITER', big: name(treu[0]), sub: 'die meiste Zeit bei dir ' + zeitTxt, liste: treu.slice(0, 5).map(function (l) { return { l: l, n: name(l), v: wrStd(wTreu(l)) + ' Std.' }; }), klein: true });
       var chatter = pl0.filter(function (l) { return plus[l].c > 0; }).sort(function (a, b) { return plus[b].c - plus[a].c; });
       if (chatter.length) K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN LAUTESTER CHAT', big: name(chatter[0]), sub: 'die meisten Nachrichten ' + seitTxt, liste: chatter.slice(0, 5).map(function (l) { return { l: l, n: name(l), v: zahl(Math.round(plus[l].c)) }; }), klein: true });
     } else if (login) {
@@ -3748,7 +3752,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var rangW = alle.filter(function (k) { return (sp[k].w || 0) > w; }).length + 1;
       var proz = alle.length ? Math.floor(alle.filter(function (k) { return (sp[k].w || 0) < w; }).length / alle.length * 100) : 0;
       K.push({ art: 'p', bg: 'intro', e: '🎁', k: 'KAZETOPIA WRAPPED ' + J, big: name(login), sub: 'Dein Jahr bei Kaze', zeilen: [M.nr ? '🪪 Mitglied #' + M.nr + ' seit ' + wrDatum(M.seit) : '', 'Wisch dich durch – und teil deine Karten mit der Community! 🌸'], av: login });
-      if (w >= 0.1) K.push({ art: 'p', bg: 'uhr', e: '⏱️', k: 'DEINE WATCHTIME', big: wrStd(w), einheit: 'Stunden', sub: 'Platz #' + zahl(rangW) + ' von ' + zahl(alle.length), zeilen: [proz >= 1 ? 'Mehr als ' + proz + ' % der Community 💜' : '', plus[login] && plus[login].w >= 0.5 ? '+' + wrStd(plus[login].w) + ' Std. ' + seitTxt : ''] });
+      var jw = jahrW(login);
+      if (jahrListe && jw >= 0.1) {
+        var rangJ = jahrListe.indexOf(login) + 1, prozJ = Math.floor(jahrListe.filter(function (k) { return jahrW(k) < jw; }).length / jahrListe.length * 100);
+        K.push({ art: 'p', bg: 'uhr', e: '⏱️', k: 'DEINE WATCHTIME ' + J, big: wrStd(jw), einheit: 'Stunden in ' + J, sub: 'Platz #' + zahl(rangJ) + ' im Jahr ' + J, zeilen: [prozJ >= 1 ? 'Mehr als ' + prozJ + ' % der Community 💜' : '', w >= 1 ? '⏳ Insgesamt seit Beginn: ' + wrStd(w) + ' Std. (Platz #' + zahl(rangW) + ')' : ''] });
+      } else if (w >= 0.1) K.push({ art: 'p', bg: 'uhr', e: '⏱️', k: 'DEINE WATCHTIME', big: wrStd(w), einheit: 'Stunden', sub: 'Platz #' + zahl(rangW) + ' von ' + zahl(alle.length), zeilen: [proz >= 1 ? 'Mehr als ' + proz + ' % der Community 💜' : '', plus[login] && plus[login].w >= 0.5 ? '+' + wrStd(plus[login].w) + ' Std. ' + seitTxt : ''] });
       // längster Stream (aus dem Verlauf, nur Streamtage)
       if (U) {
         var best = null, st = V.streams || [];
@@ -3800,9 +3808,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var sumW = pl.reduce(function (a, l) { return a + Math.max(0, plus[l].w); }, 0), sumC = pl.reduce(function (a, l) { return a + Math.max(0, plus[l].c); }, 0);
     var nStreams = (V.streams || []).filter(function (x) { return x >= (tage[0] || '') && x <= stich; }).length;
     var C = D.community || {};
-    K.push({ art: 'c', bg: 'herzen', e: '🌸', k: 'DIE COMMUNITY ' + J, big: wrStd(sumW), einheit: 'Stunden gemeinsam', sub: seitTxt ? 'zusammen geschaut ' + seitTxt : '', zeilen: [nStreams ? '📺 ' + nStreams + ' Streams' : '', sumC ? '💬 ' + zahl(Math.round(sumC)) + ' Nachrichten' : '', C.mitglieder ? '🪪 ' + C.mitglieder + ' Mitglieder auf Kazetopia' : ''] });
-    var top = pl.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; }).slice(0, 5);
-    if (top.length) K.push({ art: 'c', bg: 'sterne', e: '🏆', k: 'EURE TOP 5', big: name(top[0]), sub: 'die meiste Watchtime ' + seitTxt, liste: top.map(function (l) { return { l: l, n: name(l), v: wrStd(plus[l].w) + ' Std.' }; }), klein: true });
+    var sumJ = jahrListe ? jahrListe.reduce(function (a, l) { return a + jahrW(l); }, 0) : null;
+    K.push({ art: 'c', bg: 'herzen', e: '🌸', k: 'DIE COMMUNITY ' + J, big: wrStd(sumJ != null ? sumJ : sumW), einheit: 'Stunden gemeinsam', sub: sumJ != null ? 'zusammen geschaut in ' + J : (seitTxt ? 'zusammen geschaut ' + seitTxt : ''), zeilen: [nStreams ? '📺 ' + nStreams + ' Streams ' + seitTxt : '', sumC ? '💬 ' + zahl(Math.round(sumC)) + ' Nachrichten ' + seitTxt : '', C.mitglieder ? '🪪 ' + C.mitglieder + ' Mitglieder auf Kazetopia' : ''] });
+    var top = (jahrListe || pl.filter(function (l) { return plus[l].w > 0; }).sort(function (a, b) { return plus[b].w - plus[a].w; })).slice(0, 5);
+    var wTop = function (l) { return jahrListe ? jahrW(l) : plus[l].w; };
+    if (top.length) K.push({ art: 'c', bg: 'sterne', e: '🏆', k: 'EURE TOP 5 ' + J, big: name(top[0]), sub: 'die meiste Watchtime ' + (jahrListe ? 'in ' + J : seitTxt), liste: top.map(function (l) { return { l: l, n: name(l), v: wrStd(wTop(l)) + ' Std.' }; }), klein: true });
     var spiele = {}; alle.forEach(function (l) { var st = sp[l].st; if (st && typeof st === 'object') Object.keys(st).forEach(function (g) { spiele[g] = (spiele[g] || 0) + (+st[g] || 0); }); });
     var sl = Object.keys(spiele).sort(function (a, b) { return spiele[b] - spiele[a]; });
     if (sl.length) K.push({ art: 'c', bg: 'cover', cover: wrCover(sl[0], S), e: '🎮', k: 'EURE SPIELE', big: sl[0], sub: 'das Spiel, bei dem ihr am häufigsten dabei wart', zeilen: sl.slice(0, 3).map(function (g, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + g; }), klein: true });
