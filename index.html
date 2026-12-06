@@ -1104,7 +1104,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admbalken { flex: none; width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; } .admbalken i { display: block; height: 100%; background: var(--rosa); }
   @media (max-width: 600px) { .admpassk, .admpassz { grid-template-columns: 1fr 40px; } .admpassk span:last-child { display: none; } .admpassz > span:last-child { grid-column: 1 / -1; } }
   .umfwer { margin-top: 10px; display: grid; gap: 8px; } .umfwerz { background: rgba(255,255,255,.04); border-radius: 10px; padding: 9px 12px; font-size: 14px; line-height: 1.5; } .umfwerz b { display: block; margin-bottom: 2px; }
-  .aptag:not(.voll) { opacity: .7; } .aptag:not(.voll):focus-within { opacity: 1; } .aptag.voll { border-color: var(--rosa); }
+  .apsp { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; } .apsp .admfeld { flex: 1; min-width: 0; }
+  .apcov { width: 34px; height: 45px; object-fit: cover; border-radius: 6px; flex: none; background: rgba(255,255,255,.06); }
+  .aptreffer { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.45); max-height: 340px; overflow-y: auto; }
+  .aptreffer button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; border-radius: 8px; padding: 6px 8px; color: var(--hell); font: 600 14px inherit; font-family: inherit; text-align: left; cursor: pointer; }
+  .aptreffer button:hover { background: var(--hover); } .aptreffer img { width: 30px; height: 40px; object-fit: cover; border-radius: 4px; flex: none; } .aptreffer .leise { padding: 6px 8px; }
+  .aptag:not(.voll) { opacity: .7; } .aptag:not(.voll):focus-within { opacity: 1; } .aptag:focus-within { position: relative; z-index: 30; } .aptag.voll { border-color: var(--rosa); }
   .admvert { margin: 6px 0 4px; } .admvert b { color: var(--rosa); }
   .admsysz b { min-width: 0; }
   /* 📱 Admin am Handy: gut lesbare Schrift (mind. 13 px), nur die Abstände etwas enger */
@@ -2788,7 +2793,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!spServer || !spServer.daten) return alt && verg.length ? { woche: alt.woche, community: alt.community, termine: (alt.termine || []).concat(verg.filter(function (v) { return !(alt.termine || []).some(function (t) { return t.datum === v.datum; }); })) } : alt;
     var d = spServer.daten, cov = {};
     ((alt && alt.termine) || []).forEach(function (t) { if (t.cover) cov[String(t.spiel || '').toLowerCase().trim()] = t.cover; });
-    return { woche: d.woche || '', community: d.community || '', termine: (d.termine || []).concat(verg.filter(function (v) { return !(d.termine || []).some(function (t) { return t.datum === v.datum; }); })).map(function (t) { var o = { datum: t.datum, zeit: t.zeit, spiel: t.spiel, info: t.info || '' }, c = cov[String(t.spiel || '').toLowerCase().trim()]; if (c) o.cover = c; return o; }) };
+    return { woche: d.woche || '', community: d.community || '', termine: (d.termine || []).concat(verg.filter(function (v) { return !(d.termine || []).some(function (t) { return t.datum === v.datum; }); })).map(function (t) { var o = { datum: t.datum, zeit: t.zeit, spiel: t.spiel, info: t.info || '' }, c = cov[String(t.spiel || '').toLowerCase().trim()] || (/^data:image\//.test(t.cover || '') ? t.cover : ''); if (c) o.cover = c; if (t.tid) o.tid = t.tid; return o; }) };
   }
   function planLaden() {
     return sbFetch('/rest/v1/rpc/streamplan_laden', { method: 'POST', body: {} }).then(function (r) {
@@ -5067,9 +5072,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var tage = function (mo) {
         return [0, 1, 2, 3, 4, 5, 6].map(function (i) {
           var d = plus(mo, i), ds = iso(d), t = alle.filter(function (x) { return x.datum === ds; })[0] || {};
+          var cv = sicher(t.cover || coverFuer(t.spiel));
           return '<div class="apz aptag' + (t.spiel ? ' voll' : '') + '" data-tag="' + ds + '"><div class="apkopf"><span>' + KURZ[d.getDay()] + ', ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.</span>' + (t.spiel ? '<button class="vlink" data-apleer="1" aria-label="Tag leeren">✕ Leeren</button>' : '') + '</div>' +
             '<div class="apr"><input class="admfeld" type="time" data-ap="zeit" value="' + esc(t.zeit || '') + '"></div>' +
-            '<input class="admfeld" data-ap="spiel" maxlength="60" list="apspiele" placeholder="kein Stream" value="' + esc(t.spiel || '') + '">' +
+            '<div class="apsp"><img class="apcov" alt="" src="' + esc(cv) + '"' + (cv ? '' : ' hidden') + '><input class="admfeld" data-ap="spiel" maxlength="60" autocomplete="off" placeholder="kein Stream – Spiel suchen …" value="' + esc(t.spiel || '') + '" data-cover="' + esc(/^data:image\//.test(t.cover || '') ? t.cover : '') + '" data-tid="' + esc(t.tid || '') + '" data-gewaehlt="' + esc(t.spiel || '') + '"><div class="aptreffer" hidden></div></div>' +
             '<input class="admfeld" data-ap="info" maxlength="40" placeholder="Info (optional), z. B. STORY TIME" value="' + esc(t.info || '') + '"></div>';
         }).join('');
       };
@@ -5081,7 +5087,36 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<div class="admfbk2"><button class="vtw" id="apspeichern">💾 Woche speichern</button><span class="leise" id="apinfo"></span></div></div>';
       var zeigen = function () {
         $('apliste').innerHTML = tage(wochen[+$('apwahl').value]);
-        Array.prototype.forEach.call(document.querySelectorAll('[data-apleer]'), function (b) { b.onclick = function () { var z = b.closest('.apz'); Array.prototype.forEach.call(z.querySelectorAll('input'), function (x) { x.value = ''; }); z.classList.remove('voll'); b.remove(); }; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-apleer]'), function (b) { b.onclick = function () { var z = b.closest('.apz'); Array.prototype.forEach.call(z.querySelectorAll('input'), function (x) { x.value = ''; }); var sp = z.querySelector('[data-ap="spiel"]'); sp.setAttribute('data-cover', ''); sp.setAttribute('data-tid', ''); sp.setAttribute('data-gewaehlt', ''); z.querySelector('.apcov').hidden = true; z.classList.remove('voll'); b.remove(); }; });
+        // 🔎 Spielsuche bei Twitch (wie bei den Spiele-Vorschlägen): Treffer mit Cover, Auswahl übernimmt Name + Bild
+        Array.prototype.forEach.call(document.querySelectorAll('#apliste [data-ap="spiel"]'), function (inp) {
+          var box = inp.parentNode.querySelector('.aptreffer'), img = inp.parentNode.querySelector('.apcov'), tm = null, letzte = '';
+          inp.addEventListener('input', function () {
+            var q = inp.value.trim();
+            inp.closest('.apz').classList.toggle('voll', !!q);
+            if (q !== inp.getAttribute('data-gewaehlt')) { inp.setAttribute('data-cover', ''); inp.setAttribute('data-tid', ''); var c0 = sicher(coverFuer(q)); img.src = c0; img.hidden = !c0; }
+            clearTimeout(tm);
+            if (q.length < 2) { box.hidden = true; return; }
+            tm = setTimeout(function () {
+              letzte = q; box.hidden = false; box.innerHTML = '<div class="leise">Suche …</div>';
+              sbFetch('/functions/v1/spielsuche?q=' + encodeURIComponent(q)).then(function (r) {
+                if (letzte !== q) return;
+                r = r || [];
+                if (!r.length) { box.innerHTML = '<div class="leise">Nichts gefunden – du kannst den Text trotzdem so lassen (dann ohne Bild).</div>'; return; }
+                box.innerHTML = r.map(function (g, i) { return '<button type="button" data-gi="' + i + '"><img alt="" src="' + esc(sicher(g.cover)) + '"><span>' + esc(g.name) + '</span></button>'; }).join('');
+                Array.prototype.forEach.call(box.querySelectorAll('[data-gi]'), function (b) {
+                  b.onmousedown = function (ev) { ev.preventDefault(); };
+                  b.onclick = function () {
+                    var g = r[+b.getAttribute('data-gi')];
+                    inp.value = g.name; inp.setAttribute('data-gewaehlt', g.name); inp.setAttribute('data-cover', g.cover || ''); inp.setAttribute('data-tid', g.id || '');
+                    img.src = sicher(g.cover); img.hidden = !sicher(g.cover); box.hidden = true;
+                  };
+                });
+              }).catch(function () { box.innerHTML = '<div class="leise">Suche gerade nicht erreichbar.</div>'; });
+            }, 300);
+          });
+          inp.addEventListener('blur', function () { setTimeout(function () { box.hidden = true; }, 150); });
+        });
       };
       zeigen();
       $('apwahl').onchange = function () { $('apinfo').textContent = ''; zeigen(); };
@@ -5090,7 +5125,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         Array.prototype.forEach.call(document.querySelectorAll('#apliste .apz'), function (z) {
           var v = function (k) { var e = z.querySelector('[data-ap="' + k + '"]'); return e ? e.value.trim() : ''; };
           if (!v('spiel')) return;
-          neueT.push({ datum: z.getAttribute('data-tag'), zeit: /^\d{2}:\d{2}$/.test(v('zeit')) ? v('zeit') : '19:00', spiel: v('spiel'), info: v('info') });
+          var spE = z.querySelector('[data-ap="spiel"]'), tn = { datum: z.getAttribute('data-tag'), zeit: /^\d{2}:\d{2}$/.test(v('zeit')) ? v('zeit') : '19:00', spiel: v('spiel'), info: v('info') };
+          if (spE.getAttribute('data-cover') && spE.getAttribute('data-gewaehlt') === tn.spiel) tn.cover = spE.getAttribute('data-cover');
+          if (spE.getAttribute('data-tid') && spE.getAttribute('data-gewaehlt') === tn.spiel) tn.tid = spE.getAttribute('data-tid');
+          neueT.push(tn);
         });
         // andere Wochen bleiben, die gewählte Woche wird komplett durch die Eingabe ersetzt
         var termine = alle.filter(function (t) { return t.datum < v0 || t.datum > b0; }).concat(neueT);
