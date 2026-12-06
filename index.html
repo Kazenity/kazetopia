@@ -1698,6 +1698,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     };
     if ($('bwweg')) $('bwweg').onclick = function () { senden(null); };
   }
+  var KUENSTLER = {};   // 🎨 Gewinner-Designs: Artikel → Künstler (bekommt 10 % jedes Verkaufs)
   function liveLaden() {
     bewLaden();
     var hd = { apikey: SB_KEY, 'Content-Type': 'application/json' };
@@ -1707,9 +1708,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       fetch(SB_URL + '/rest/v1/rpc/fazit_alle', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/rpc/gruender_frei', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/rpc/sale_preise', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch(SB_URL + '/rest/v1/rpc/manuell_live', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(SB_URL + '/rest/v1/rpc/manuell_live', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(SB_URL + '/rest/v1/rpc/shop_kuenstler', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
       if (r[5] && typeof r[5] === 'object') manLive = r[5];
+      if (r[6] && typeof r[6] === 'object') KUENSTLER = r[6];
       var neu = JSON.stringify(r);
       if (r[0]) kosLive = r[0];
       if (r[2] && typeof r[2] === 'object') fazitD = r[2];
@@ -1956,7 +1959,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (vorschau && me && besitzt(me, a.id)) knopf = '<button class="sbtn hat" disabled>✓ Im Besitz</button>';
       var rab = !vorschau && preisVon(a) !== a.preis, bfRab = rab && saleVon(a.id) && preisVon(a) === saleVon(a.id).preis, heuteRab = rab && !bfRab && tagesAngebot() && tagesAngebot().id === a.id;
       var badge = shopNeuJetzt.indexOf(a.id) >= 0 && !vorschau ? '<span class="sbadge neu">✨ Neu</span>' : a.thron && !vorschau ? '<span class="sbadge sai">' + (a.thronInhaber ? '👑 König: ' + esc(prof(a.thronInhaber).n || a.thronInhaber) : '👑 Thron ist frei') + '</span>' : a.einmalig && !vorschau ? '<span class="sbadge sai">👑 Gibt es nur 1×</span>' : rab ? '<span class="sbadge' + (bfRab ? ' bf' : '') + '">' + (bfRab ? '🖤 −30 %' : heuteRab ? '☀️ −25 % heute' : '🔥 −20 %') + '</span>' : (a.auslage && !vorschau ? '<span class="sbadge rot">🔄 bis ' + tagMonat(a.auslage) + '</span>' : (a.saisonBis && !vorschau ? '<span class="sbadge sai">⏳ bis ' + tagMonat(a.saisonBis) + '</span>' : ''));
-      return '<div class="sitem st-' + esc(a.stufe) + (vorschau ? ' bald' : '') + '">' + badge + vor + '<div class="sname">' + esc(typ === 'titel' ? '„' + a.name + '“' : a.name) + '</div><div class="sstufe">' + stf[0] + ' ' + stf[1] + (a.faerbbar ? ' · 🎨 umfärbbar' : '') + (a.leucht ? ' · 🌈 in deiner Namensfarbe' : '') + '</div><div class="spreis">' + (rab ? '<s>' + zahl(a.preis) + '</s>' : '') + zahl(vorschau ? a.preis : preisVon(a)) + ' Zeni</div>' + knopf + '<div class="sunten"><button class="sprobe" data-probe="' + esc(a.id) + '">👀 Anprobieren</button>' + (me && !vorschau && verschenkbar(a) ? '<button class="sgeschenk" data-schenk="' + esc(a.id) + '" title="An einen Freund verschenken" aria-label="Verschenken">🎁</button>' : '') + '<button class="swunsch' + (wuensche().indexOf(a.id) >= 0 ? ' an' : '') + '" data-wunsch="' + esc(a.id) + '" title="Auf die Wunschliste – deine Freunde sehen sie" aria-label="Wunschliste">' + (wuensche().indexOf(a.id) >= 0 ? '♥' : '♡') + '</button></div></div>';
+      return '<div class="sitem st-' + esc(a.stufe) + (vorschau ? ' bald' : '') + '">' + badge + vor + '<div class="sname">' + esc(typ === 'titel' ? '„' + a.name + '“' : a.name) + '</div><div class="sstufe">' + stf[0] + ' ' + stf[1] + (a.faerbbar ? ' · 🎨 umfärbbar' : '') + (a.leucht ? ' · 🌈 in deiner Namensfarbe' : '') + (KUENSTLER[a.id] ? ' · 🎨 Design von ' + esc(prof(KUENSTLER[a.id]).n || KUENSTLER[a.id]) : '') + '</div><div class="spreis">' + (rab ? '<s>' + zahl(a.preis) + '</s>' : '') + zahl(vorschau ? a.preis : preisVon(a)) + ' Zeni</div>' + knopf + '<div class="sunten"><button class="sprobe" data-probe="' + esc(a.id) + '">👀 Anprobieren</button>' + (me && !vorschau && verschenkbar(a) ? '<button class="sgeschenk" data-schenk="' + esc(a.id) + '" title="An einen Freund verschenken" aria-label="Verschenken">🎁</button>' : '') + '<button class="swunsch' + (wuensche().indexOf(a.id) >= 0 ? ' an' : '') + '" data-wunsch="' + esc(a.id) + '" title="Auf die Wunschliste – deine Freunde sehen sie" aria-label="Wunschliste">' + (wuensche().indexOf(a.id) >= 0 ? '♥' : '♡') + '</button></div></div>';
     }
     function bereich(titel, unter, liste, vorschau) {
       liste = liste.filter(function (a) { return !a.gutschein && passt(a, vorschau); });
@@ -5559,7 +5562,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         b.disabled = true; rpc('admin_manuell_loeschen', { p_id: Number(b.getAttribute('data-manweg')) }).then(function () { liveLaden(); adminOeffnen('manuell'); }).catch(fehler);
       }; });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 71 fehlt noch.' : x.message) + '</p>'; });
-    if (tab === 'shop') rpc('admin_shop').then(function (S) {
+    if (tab === 'shop') Promise.all([rpc('admin_shop'), rpc('admin_kuenstler').catch(function () { return {}; })]).then(function (SS) {
+      var S = SS[0], KU = SS[1] || {};
       if (!S || !S.doc) throw new Error('Supabase-Update 72 fehlt noch.');
       var doc = S.doc, ver = S.ver, art = doc.artikel || [];
       var KAT = [['rahmen', '⭕ Rahmen'], ['banner', '🖼️ Banner'], ['titel', '🏷️ Titel'], ['effekt', '✨ Namenseffekte'], ['hintergrund', '🌌 Hintergründe']];
@@ -5589,6 +5593,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           '<p class="leise" style="margin-top:8px">🏆 Bestseller der Woche: <b>' + (best ? esc(kosNameD(best)) + '</b> (' + verk7[best] + '×)' : '–</b>') + ' · 💤 Noch nie gekauft: <button class="vlink" id="shnie">' + nie.length + ' Artikel</button></p><div id="shnieliste"></div></div>';
         h += '<div class="sbox"><div class="admform"><input id="shq" placeholder="🔍 Artikel suchen" value="' + esc(stand.q) + '"><button class="vtw" id="shneu">＋ Neuer Artikel</button></div>' +
           '<div class="unterreiter" style="margin-top:8px">' + [['alle', 'Alle']].concat(KAT).map(function (k) { return '<button data-shf="' + k[0] + '"' + (stand.f === k[0] ? ' class="aktiv"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div><div id="shliste"></div></div>';
+        var kuIds = Object.keys(KU);
+        h += '<div class="sbox"><h3>🎨 KÜNSTLER-BONUS</h3><p class="leise">Gewinner-Designs: Bei jedem Kauf (auch als Geschenk) bekommt der Künstler automatisch 10 % des Preises als Zeni. Eigene Käufe zählen nicht. Den Künstler trägst du beim Artikel ein (Artikel antippen → „🎨 Künstler“).</p>' +
+          (kuIds.length ? kuIds.map(function (id) { var k = KU[id]; return '<div class="kzzeile"><b>' + esc(kosNameD(id)) + '</b><span class="leise">🎨 ' + esc((prof(k.l) && prof(k.l).n) || k.l) + ' · ' + k.p + ' % · ' + k.n + '× verkauft · ' + zahl(k.z) + ' Zeni ausgezahlt</span></div>'; }).join('') : '<p class="leise">Noch kein Artikel mit Künstler.</p>') + '</div>';
         h += '<div class="sbox"><h3>🔄 AUSLAGE (ROTATION)</h3><div id="shausl"></div></div>';
         h += '<div class="sbox"><h3>🔥 ANGEBOT DER WOCHE</h3><div id="shang"></div></div>';
         h += '<div class="sbox"><h3>🎒 INVENTAR EINER PERSON</h3><div class="admform"><input id="shinvl" placeholder="Twitch-Name"><button class="vtw" id="shinvok">Anzeigen</button></div><div id="shinv"></div></div>';
@@ -5760,6 +5767,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         h += '<label>Verfügbarkeit<select id="et" class="edsel">' + TYP.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === t ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
         h += '<div id="esai" class="shzeit"><label>Von (TT.MM.)<input id="ev" placeholder="15.09." value="' + esc(neu ? '' : md(a.von)) + '"></label><label>Bis (TT.MM.)<input id="eb" placeholder="30.11." value="' + esc(neu ? '' : md(a.bis)) + '"></label></div>';
         h += '<div id="efarb"><label class="shcheck"><input type="checkbox" id="ef"' + (!neu && a.faerbbar ? ' checked' : '') + '> 🎨 Umfärbbar (Zuschauer können den Rahmen umfärben)</label><label>Grundfarbton <input id="eft" type="range" min="0" max="359" value="' + (!neu && a.farbton != null ? a.farbton : 0) + '"></label></div>';
+        var ku = (!neu && KU[a.id]) || null;
+        h += '<div id="ekue"><label>🎨 Künstler (bekommt 10 % jedes Verkaufs)<input id="eku" maxlength="25" placeholder="Twitch-Name – leer = kein Künstler" value="' + esc(ku ? ku.l : '') + '"></label>' + (ku ? '<p class="leise">Bisher ' + ku.n + '× verkauft · ' + zahl(ku.z) + ' Zeni an ' + esc(ku.l) + ' ausgezahlt</p>' : '') + '</div>';
         h += '<div id="ebild"><label>Bild <input id="ebd" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="shcheck" id="egr"><input type="checkbox" id="eg"> Grünen Hintergrund (#00FF00) entfernen</label><div class="shvor" id="evor">' + (!neu && bildUrl(a) ? '<img alt="" src="' + esc(bildUrl(a)) + '">' : '') + '</div><p class="leise" id="ebh"></p></div>';
         h += '</div><div class="edknoepfe" style="margin-top:12px"><button class="vtw" id="eok">Speichern</button>' + (!neu && !(bes[a.id] || verk[a.id]) ? '<button class="vlink" id="eweg">🗑️ Löschen</button>' : '') + '</div><p class="leise" id="ei"></p></div>';
         $('adm').innerHTML = h;
@@ -5769,6 +5778,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           $('esai').style.display = tt === 'saison' ? '' : 'none';
           $('efarb').style.display = kk === 'rahmen' ? '' : 'none';
           $('ebild').style.display = kk === 'rahmen' || kk === 'banner' ? '' : 'none';
+          $('ekue').style.display = kk === 'rahmen' || kk === 'banner' ? '' : 'none';
           $('egr').style.display = kk === 'rahmen' ? '' : 'none';
           $('ebh').textContent = kk === 'rahmen' ? 'Ring mit transparenter oder grüner Mitte, wird auf 320 × 320 px gebracht.' : 'Wird auf 1200 × 396 px zugeschnitten (Mitte bleibt).';
         };
@@ -5796,6 +5806,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           if ((tt === 'standard' || tt === 'rotation' || tt === 'saison') && preis <= 0) { info.textContent = 'Artikel im Shop brauchen einen Preis.'; return; }
           var mdIso = function (v) { var m = String(v || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.?$/); if (!m) return ''; var tg = +m[1], mo = +m[2]; if (mo < 1 || mo > 12 || tg < 1 || tg > 31) return ''; return ('0' + mo).slice(-2) + '-' + ('0' + tg).slice(-2); };
           var von = mdIso($('ev').value), bis = mdIso($('eb').value);
+          var kuNeu = (kk === 'rahmen' || kk === 'banner') ? $('eku').value.trim().replace('@', '').toLowerCase() : '';
+          if (kuNeu && !/^[a-z0-9_]{2,25}$/.test(kuNeu)) { info.textContent = 'Künstler: bitte einen gültigen Twitch-Namen eintragen.'; return; }
           if (tt === 'saison' && (!von || !bis)) { info.textContent = 'Saison: Von und Bis als TT.MM. eintragen (z. B. 01.12.).'; return; }
           var d = kopie(), x;
           if (neu) {
@@ -5813,7 +5825,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           if (kk === 'rahmen') { if ($('ef').checked) { x.faerbbar = true; x.farbton = Number($('eft').value); } else { delete x.faerbbar; delete x.farbton; } }
           knopf.disabled = true; info.textContent = bild ? 'Lade Bild hoch …' : 'Speichere …';
           var schritt = bild ? hochladen(x.id, bild).then(function () { var z = new Date(); x.bild = bild.ext; x.sb = 1; x.v = String(z.getFullYear()).slice(-2) + ('0' + (z.getMonth() + 1)).slice(-2) + ('0' + z.getDate()).slice(-2) + ('0' + z.getHours()).slice(-2) + ('0' + z.getMinutes()).slice(-2); }) : Promise.resolve();
-          schritt.then(function () { return speichern(d, info, function () { art = doc.artikel; S.doc = doc; liste(); var el = $('adm'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="admok">✅ „' + esc(name) + '“ gespeichert – in 1–2 Minuten auf der Seite (sobald der Bot abgleicht).</div>'); }); })
+          schritt.then(function () { return speichern(d, info); }).then(function () {
+            var alt = (KU[x.id] && KU[x.id].l) || '';
+            if (kuNeu === alt) return;
+            return rpc('admin_kuenstler_setzen', { p_artikel: x.id, p_login: kuNeu, p_anteil: 10 }).then(function () { return rpc('admin_kuenstler'); }).then(function (k) { KU = k || {}; KUENSTLER = {}; Object.keys(KU).forEach(function (i) { KUENSTLER[i] = KU[i].l; }); });
+          }).then(function () { art = doc.artikel; S.doc = doc; liste(); var el = $('adm'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="admok">✅ „' + esc(name) + '“ gespeichert' + (kuNeu ? ' · 🎨 Künstler: ' + esc(kuNeu) : '') + ' – in 1–2 Minuten auf der Seite (sobald der Bot abgleicht).</div>'); })
             .catch(function (er) { info.textContent = '❌ ' + er.message; knopf.disabled = false; });
         };
       }
