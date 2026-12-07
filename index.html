@@ -684,6 +684,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .umffuss { margin-top: 10px; }
   .umfstart { border-color: var(--rosa); background: linear-gradient(135deg, rgba(255,120,170,.12), var(--flaeche)); }
   .umfknopf { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--rosa); font-size: 13px; }
+  .vowarte { border-color: var(--rosa); margin-bottom: 14px; } .vonr { display: inline-block; min-width: 30px; color: var(--grau); } .vovorn .vonr { color: inherit; } .vweg { color: #ff8a8a !important; }
   .umfalt { margin-bottom: 12px; } .umfalt summary { cursor: pointer; font-size: 13px; color: var(--grau); font-weight: 700; padding: 10px 14px; border: 1px solid var(--rand); border-radius: 12px; background: var(--flaeche); } .umfalt summary:hover { color: var(--hell); border-color: var(--rosa); } .umfalt[open] summary { margin-bottom: 10px; }
   .umfneu .suche { margin-bottom: 8px; }
   .umfbild { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--grau); font-weight: 700; cursor: pointer; padding: 6px 12px; border: 1px dashed var(--rand); border-radius: 10px; margin-bottom: 10px; min-height: 34px; } .umfbild:hover { border-color: var(--rosa); color: var(--hell); }
@@ -1627,6 +1628,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       .catch(function (e) { vote.fehler = /3 offene/.test(e.message) ? 'Du hast schon 3 Vorschläge, die auf Freigabe warten.' : /schon vorgeschlagen|duplicate/.test(e.message) ? 'Dieses Spiel wurde schon vorgeschlagen.' : e.message; zeigen(); });
   }
   var VOTE_ARTEN = [['story', '🎮 Story-Games'], ['fun', '🎉 Zwischendurch']];
+  var admVoArt = 'story';   // Admin → Spiele-Vorschläge: welche Kategorie gerade angezeigt wird
   // Eine Zeile für alle Ansichten der Spieleliste: Story-Games · Zwischendurch · Kazes Bewertungen
   function spieleZeile() {
     var liste = spieleAnsicht === 'liste';
@@ -5792,10 +5794,35 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (tab === 'voting') rpc('admin_vorschlaege').then(function (v) {
       try {
       v = Array.isArray(v) ? v : [];
-      var offen = v.filter(function (x) { return !x.frei; }).length;
-      $('adm').innerHTML = v.length ? '<p class="leise" style="margin:0 0 6px">' + (offen ? '⏳ <b>' + offen + '</b> ' + (offen === 1 ? 'Vorschlag wartet' : 'Vorschläge warten') + ' auf Freigabe · ' : '') + v.length + ' insgesamt</p>' + v.map(function (x) { var st = Number(x.stimmen) || 0; var fu = x.art === 'fun';
-        if (x.gewonnen) return '<div class="kzzeile vozeile"><div class="kztext"><b>🏆 ' + esc(x.spiel || '?') + '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span></b><span class="leise">Gewinner seit ' + new Date(x.gewonnen).toLocaleDateString('de-DE') + (x.ab ? ' · ' + esc(x.ab) : '') + ' · ' + (x.gst || 0) + ' Stimmen · ' + (x.banner ? '📣 Banner sichtbar' : 'Banner aus') + '</span></div><span class="kzknoepfe"><button class="vlink" data-vgb="' + x.id + '" data-van="' + (x.banner ? '0' : '1') + '">' + (x.banner ? 'Banner ausblenden' : 'Banner zeigen') + '</button><button class="vlink" data-vgz="' + x.id + '">Rückgängig</button></span></div>';
-        return '<div class="kzzeile vozeile"><div class="kztext"><b>' + esc(x.spiel || '?') + '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span></b><span class="leise">von ' + esc(x.von || '–') + (x.frei ? ' · ✅ ' + st + (st === 1 ? ' Stimme' : ' Stimmen') : ' · ⏳ wartet auf Freigabe') + '</span></div><span class="kzknoepfe">' + (x.frei ? '<button class="vtw" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Zurück</button>' : '<button class="vtw" data-vakt="frei" data-vnr="' + x.id + '">Freigeben</button>') + '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '" title="Kategorie ändern">' + (fu ? '→ 🎮' : '→ 🎉') + '</button><button class="vlink" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button></span></div>'; }).join('') : '<p class="leise">Keine Vorschläge.</p>';
+      var kat = function (x) { return x.art === 'fun' ? 'fun' : 'story'; };
+      var katName = function (fu) { return '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span>'; };
+      var wechsel = function (x) { var fu = kat(x) === 'fun'; return '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '">' + (fu ? 'Zu Story' : 'Zu Zwischendurch') + '</button>'; };
+      var loesch = function (x) { return '<button class="vlink vweg" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button>'; };
+      var wartend = v.filter(function (x) { return !x.frei && !x.gewonnen; });
+      var h = '';
+      // ⏳ Wartet auf Freigabe – die eine Aufgabe, die regelmäßig ansteht
+      if (wartend.length) h += '<div class="sbox vowarte"><h3>⏳ WARTET AUF FREIGABE <span class="leise">· ' + wartend.length + '</span></h3>' + wartend.map(function (x) {
+        return '<div class="kzzeile vozeile"><div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe"><button class="vtw" data-vakt="frei" data-vnr="' + x.id + '">✓ Freigeben</button>' + wechsel(x) + loesch(x) + '</span></div>';
+      }).join('') + '</div>';
+      // 🎮 / 🎉 Umschalter – immer nur eine Kategorie
+      var zahl2 = function (a) { return v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === a; }).length; };
+      h += '<div class="unterreiter klein vartreiter" id="admvoart"><button data-aart="story"' + (admVoArt === 'story' ? ' class="aktiv"' : '') + '>🎮 Story-Games <small>' + zahl2('story') + '</small></button><button data-aart="fun"' + (admVoArt === 'fun' ? ' class="aktiv"' : '') + '>🎉 Zwischendurch <small>' + zahl2('fun') + '</small></button></div>';
+      // 🏆 Bisherige Gewinner dieser Kategorie (Banner an/aus, Rückgängig)
+      v.filter(function (x) { return x.gewonnen && kat(x) === admVoArt; }).forEach(function (x) {
+        h += '<div class="kzzeile vozeile"><div class="kztext"><b>🏆 ' + esc(x.spiel || '?') + '</b><span class="leise">Gewinner seit ' + new Date(x.gewonnen).toLocaleDateString('de-DE') + (x.ab ? ' · ' + esc(x.ab) : '') + ' · ' + (x.gst || 0) + ' Stimmen · ' + (x.banner ? '📣 Banner sichtbar' : 'Banner aus') + '</span></div><span class="kzknoepfe"><button class="vlink" data-vgb="' + x.id + '" data-van="' + (x.banner ? '0' : '1') + '">' + (x.banner ? 'Banner ausblenden' : 'Banner zeigen') + '</button><button class="vlink" data-vgz="' + x.id + '">Rückgängig</button></span></div>';
+      });
+      // Freigegebene Spiele der Kategorie, nach Stimmen – großer Gewinner-Knopf nur bei Platz 1 (bei Gleichstand bei allen Erstplatzierten)
+      var liste = v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === admVoArt; }).sort(function (a, b) { return (Number(b.stimmen) || 0) - (Number(a.stimmen) || 0); });
+      var top = liste.length ? (Number(liste[0].stimmen) || 0) : 0, platz = 0, vorher = -1;
+      h += liste.map(function (x, i) {
+        var st = Number(x.stimmen) || 0; if (st !== vorher) { platz = i + 1; vorher = st; }
+        var vorn = top > 0 && st === top;
+        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '"><div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : '#' + platz) + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise">' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
+          '<button class="' + (vorn ? 'vtw' : 'vlink') + '" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</span></div>';
+      }).join('');
+      if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
+      $('adm').innerHTML = h;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
       } catch (fx) { fehler(fx); return; }
       Array.prototype.forEach.call(document.querySelectorAll('[data-vakt]'), function (b) { b.onclick = function () {
         var a = b.getAttribute('data-vakt');
