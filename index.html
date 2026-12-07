@@ -684,7 +684,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .umffuss { margin-top: 10px; }
   .umfstart { border-color: var(--rosa); background: linear-gradient(135deg, rgba(255,120,170,.12), var(--flaeche)); }
   .umfknopf { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--rosa); font-size: 13px; }
-  .umfalt summary { cursor: pointer; font-size: 13px; color: var(--grau); font-weight: 700; margin: 4px 0 10px; }
+  .umfalt { margin-bottom: 12px; } .umfalt summary { cursor: pointer; font-size: 13px; color: var(--grau); font-weight: 700; padding: 10px 14px; border: 1px solid var(--rand); border-radius: 12px; background: var(--flaeche); } .umfalt summary:hover { color: var(--hell); border-color: var(--rosa); } .umfalt[open] summary { margin-bottom: 10px; }
   .umfneu .suche { margin-bottom: 8px; }
   .umfbild { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--grau); font-weight: 700; cursor: pointer; padding: 6px 12px; border: 1px dashed var(--rand); border-radius: 10px; margin-bottom: 10px; min-height: 34px; } .umfbild:hover { border-color: var(--rosa); color: var(--hell); }
   .umfbild img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; margin-left: auto; }
@@ -5093,7 +5093,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function umfragenHtml() {
     var l = umf || [], lauf = l.filter(function (u) { return !umfVorbei(u); }), alt = l.filter(umfVorbei).slice(0, 5);
     var h = lauf.map(umfrageHtml).join('');
-    if (alt.length) h += lauf.length ? '<details class="umfalt"><summary>🗂️ Beendete Umfragen (' + alt.length + ')</summary>' + alt.map(umfrageHtml).join('') + '</details>' : alt.map(umfrageHtml).join('');
+    // Beendete Umfragen immer zugeklappt – sonst versperren sie die Sicht auf die Spiele
+    if (alt.length) h += '<details class="umfalt"><summary>🗂️ Beendete Umfragen (' + alt.length + ') – Ergebnisse ansehen</summary>' + alt.map(umfrageHtml).join('') + '</details>';
     return h;
   }
   function umfrageKarte() {
