@@ -1175,7 +1175,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @media (max-width: 899px) {
     /* iPhone: keine eigene Scroll-Box (die blockiert auf iOS), sondern die normale Seite scrollt – der Rest der Website wird ausgeblendet */
     body.admoffen { overflow: visible; }
-    body.admoffen > *:not(#admseite):not(#kartebg):not(script):not(style) { display: none !important; }
+    body.admoffen > *:not(#admseite):not(#kartebg):not(#wrbg):not(script):not(style) { display: none !important; }
     .admseite.offen { display: block; position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; }
     .admseite .admhaupt { overflow: visible; min-height: 0; }
     .admseiten { display: none; position: fixed; inset: 0; z-index: 49; overflow: hidden; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
