@@ -6785,7 +6785,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }; });
   }
   // 📬 Posteingang: Freundschaftsanfragen, angenommene Anfragen, neue Erfolge, Einladungen, Wunsch leistbar, Glücks-Knopf
-  var post = { werbung: null, feedback: null, geschenke: null, zeit: 0 };
+  var post = { werbung: null, feedback: null, geschenke: null, kaze: null, zeit: 0 };
   function postGelesen() { try { return JSON.parse(localStorage.getItem('kz_post_' + sitzung.name) || '{}'); } catch (x) { return {}; } }
   function postMerken(g) { try { var k = Object.keys(g); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete g[x]; }); localStorage.setItem('kz_post_' + sitzung.name, JSON.stringify(g)); } catch (x) { } }
   function erfolgeFuer(l) {
@@ -6834,6 +6834,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         (g.d ? '<span class="leise" style="display:block">Du hast Danke gesagt: „' + esc(g.d) + '“</span>' : '<span style="display:block;margin-top:6px"><button class="vtw" data-pdanke="' + g.id + '" data-pvon="' + esc(g.von) + '">💜 Danke sagen</button></span>');
       e.push({ id: 'gs:' + g.id, t: g.t, art: 'geschenk', an: g.von, text: txt });
     });
+    // 💌 Persönliche Post von Kaze (optional mit Zeni)
+    (post.kaze || []).forEach(function (k) {
+      e.push({ id: 'kp:' + k.id, t: k.t, text: '💌 <b>Post von Kaze:</b><span class="pmsg">„' + esc(k.x) + '“</span>' + ((+k.z || 0) > 0 ? '<span style="display:block;margin-top:4px"><b>+' + zahl(k.z) + ' Zeni</b></span>' : '') });
+    });
     (post.werbung || []).forEach(function (w) {
       e.push({ id: 'wk:' + w.l, t: w.t, an: w.l, text: '🌱 <b>' + esc(prof(w.l).n || w.l) + '</b> ist über deinen Einladungslink gekommen' + (w.s === 'wartet' ? ' – nach 5 Std. und 20 Nachrichten bekommst du 10.000 Zeni' : '') });
       if (w.s === 'belohnt') e.push({ id: 'wb:' + w.l, t: w.b || w.t, an: w.l, text: '🎉 <b>' + esc(prof(w.l).n || w.l) + '</b> hat das Ziel erreicht – du bekommst <b>10.000 Zeni</b>' });
@@ -6860,8 +6864,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var b = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_werbung', { method: 'POST', body: {} }); }).then(function (r) { post.werbung = r || []; }).catch(function () { });
     var c = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_feedbacks', { method: 'POST', body: {} }); }).then(function (r) { post.feedback = r || []; }).catch(function () { });
     var d = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_geschenke', { method: 'POST', body: {} }); }).then(function (r) { post.geschenke = r || []; }).catch(function () { });
+    var dk = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_kaze_post', { method: 'POST', body: {} }); }).then(function (r) { post.kaze = r || []; }).catch(function () { });
     var w = wuenscheLaden(); umfragenLaden();
-    Promise.all([a, b, c, d, w]).then(fertig);
+    Promise.all([a, b, c, d, dk, w]).then(fertig);
   }
   function posteingangOeffnen() {
     if (!sitzung) { einloggenFragen(); return; }
