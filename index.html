@@ -3291,7 +3291,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   // Haupt-Reiter (Gruppen) und Unter-Reiter
   var GRUPPEN = { start: ['start'], rang: ['zeni', 'watchtime', 'chat', 'bingo'], community: ['spiele', 'ruhm', 'clips', 'emotes', 'danke'], shop: ['shop'], ich: ['ich'] };
-  var UNTER_NAME = { zeni: '💰 Zeni', watchtime: '⏱️ Watchtime', chat: '💬 Chat', bingo: '🎯 Bingo', danke: '💖 Danke', emotes: '😄 Emotes', clips: '🎬 Clips', ruhm: '🏛️ Ruhmeshalle', spiele: '🎮 Voting' };
+  var UNTER_NAME = { zeni: '💰 Zeni', watchtime: '⏱️ Watchtime', chat: '💬 Chat', bingo: '🎯 Bingo', danke: '💖 Danke', emotes: '😄 Emotes', clips: '🎬 Clips', ruhm: '🏛️ Ruhmeshalle', spiele: '🗳️ Voting' };
   var letzteUnter = { rang: 'zeni', community: 'spiele' };
   function gruppeVon(r) { for (var g in GRUPPEN) if (GRUPPEN[g].indexOf(r) >= 0) return g; return 'start'; }
   function reiterMarkieren() {
