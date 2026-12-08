@@ -4986,7 +4986,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!pushMoeglich()) {
       karteOeffnen(kopf + (istIos() && !istApp()
         ? '<p>Am iPhone gehen Benachrichtigungen nur, wenn Kazetopia als <b>App auf deinem Homescreen</b> liegt (Apple erlaubt es im normalen Safari-Tab nicht).</p><p class="leise">So geht\'s: unten auf <b>Teilen</b> tippen → <b>Zum Home-Bildschirm</b> → Kazetopia vom Homescreen öffnen → hier aktivieren.</p><div class="edknoepfe"><button class="vtw" id="puapp">📱 Als App installieren</button></div>'
-        : '<p class="leise">Dein Browser unterstützt leider keine Benachrichtigungen.</p>') + '</div>');
+        : '<p class="leise">Dieser Browser kann hier keine Benachrichtigungen empfangen' + (('serviceWorker' in navigator) ? '' : ' – oft liegt das an einem <b>privaten/Inkognito-Fenster</b>. Öffne Kazetopia in einem normalen Fenster') + '. Am zuverlässigsten klappt es mit Chrome, Edge oder Firefox am PC bzw. als App am Handy.</p>') + '</div>');
       if ($('puapp')) $('puapp').onclick = appInstallieren;
       return;
     }
@@ -4996,13 +4996,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       $('puds').onclick = function (e) { e.preventDefault(); datenschutz(); };
       $('puan').onclick = function () {
         var k = this; k.disabled = true; $('puinfo').textContent = 'Bitte im Browser erlauben …';
+        var schritt = 'erlaubnis';
         Notification.requestPermission().then(function (p) {
-          if (p !== 'granted') throw new Error('Nicht erlaubt – ohne Erlaubnis im Browser geht es nicht.');
-          return navigator.serviceWorker.ready;
-        }).then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64zuBytes(PUSH_KEY) }); })
-          .then(function (sub) { pushAbo = sub; return pushSpeichern(['live', 'update']); })
+          if (p === 'denied') throw new Error('ABGELEHNT');
+          if (p !== 'granted') throw new Error('GESCHLOSSEN');
+          schritt = 'dienst';
+          return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, nein) { setTimeout(function () { nein(new Error('DIENST')); }, 10000); })]);
+        }).then(function (reg) { schritt = 'abo'; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64zuBytes(PUSH_KEY) }); })
+          .then(function (sub) { schritt = 'speichern'; pushAbo = sub; return pushSpeichern(['live', 'update']); })
           .then(function () { pushDialog(); if (reiter === 'ich') zeigen(); })
-          .catch(function (x) { k.disabled = false; $('puinfo').textContent = '❌ ' + (/404|PGRST202/.test(x.message) ? 'Benachrichtigungen sind noch nicht freigeschaltet.' : x.message); });
+          .catch(function (x) { k.disabled = false; zaehlen('pushfehler_' + schritt); $('puinfo').innerHTML = '❌ ' + pushFehlerText(x, schritt); });
       };
       return;
     }
@@ -5020,6 +5023,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       sFrisch().then(function () { return sbFetch('/rest/v1/rpc/push_entfernen', { method: 'POST', body: { p_endpoint: ep } }); }).catch(function () { })
         .then(function () { return pushAbo.unsubscribe(); }).then(function () { pushAbo = null; pushArten = null; pushDialog(); if (reiter === 'ich') zeigen(); });
     };
+  }
+  // Verständliche Meldung, wenn das Einschalten der Benachrichtigungen scheitert (Hinweis von theashborn0)
+  function pushFehlerText(x, schritt) {
+    var m = String((x && x.message) || x || ''), n = String((x && x.name) || '');
+    if (m === 'ABGELEHNT') return 'Du hast die Benachrichtigungen im Browser <b>blockiert</b>. Erlaube sie in den Einstellungen für diese Seite (am PC: Schloss-Symbol links neben der Adresse) und tippe dann nochmal auf Aktivieren.';
+    if (m === 'GESCHLOSSEN') return 'Die Abfrage vom Browser wurde geschlossen, ohne zu erlauben. Tippe nochmal auf Aktivieren und wähle <b>Zulassen</b>.';
+    if (m === 'DIENST') return 'Der Hintergrunddienst der Seite startet nicht. Lade die Seite einmal neu (am PC: Strg + F5) und versuch es nochmal. In privaten Fenstern geht es nicht.';
+    if (/404|PGRST202/.test(m)) return 'Benachrichtigungen sind gerade nicht erreichbar. Versuch es später nochmal.';
+    if (schritt === 'abo') {
+      if (navigator.brave) return 'Du nutzt <b>Brave</b>: Dort musst du einmal einschalten, dass Brave Push-Nachrichten zustellen darf. Gib <b>brave://settings/privacy</b> in die Adresszeile ein, schalte <b>„Google-Dienste für Push-Nachrichten verwenden“</b> an, starte Brave neu und tippe nochmal auf Aktivieren.';
+      if (/firefox/i.test(navigator.userAgent)) return 'Firefox konnte sich nicht beim Push-Dienst anmelden. Prüfe, ob du in einem privaten Fenster bist, und ob unter Einstellungen → Datenschutz → Berechtigungen → Benachrichtigungen nichts blockiert ist.';
+      return 'Dein Browser konnte sich nicht beim Push-Dienst anmelden (' + esc(n || m) + '). Oft hilft: Seite neu laden, kein privates Fenster, VPN/Werbeblocker kurz aus. Klappt es nicht, schreib unter 💡 Ideen & Feedback, welches Gerät und welchen Browser du nutzt.';
+    }
+    return esc(m) + '<br>Klappt es nicht, schreib unter 💡 Ideen & Feedback, welches Gerät und welchen Browser du nutzt.';
   }
   // Zähler im Browser (pro Konto)
   function geheimMenge(name, wert, ziel, id) {
