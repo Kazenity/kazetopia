@@ -4920,7 +4920,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   var pushAbo = null, pushArten = null;
   function pushMoeglich() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:'; }
   function istIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-  function pushKurz() { return pushAbo ? '✅ aktiv' : pushMoeglich() ? 'Live, Tresor & mehr' : istIos() && !istApp() ? 'erst als App installieren' : 'hier nicht möglich'; }
+  function pushKurz() { return pushAbo ? '✅ aktiv · was aufs Handy kommt' : pushMoeglich() ? 'was aufs Handy kommt' : istIos() && !istApp() ? 'erst als App installieren' : 'hier nicht möglich'; }
   function b64zuBytes(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
   function pushPruefen() {
     if (!pushMoeglich() || !sitzung) return Promise.resolve();
@@ -4941,9 +4941,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 📜 Push-Verlauf: die letzten Benachrichtigungen zum Nachlesen (Idee von evalyn_bloom)
   function pushDialog() {
     pushDialogInnen(); if (!sitzung) return;
-    pushVerlaufAnhaengen();
-    var kopf = document.querySelector('#karte .ds .kopf');
-    if (kopf && !$('puspring')) { kopf.insertAdjacentHTML('afterend', '<button class="vlink" id="puspring" style="margin:-6px 0 8px">📜 Zuletzt gesendet ansehen ↓</button>'); $('puspring').onclick = function () { var k = $('puvk'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
+    // Nur Schalter hier – der Verlauf steht an genau einer Stelle (eigenes Fenster, auch aus dem Posteingang erreichbar)
+    var ds = document.querySelector('#karte .ds');
+    if (ds && !$('puzumverlauf')) { ds.insertAdjacentHTML('beforeend', '<div class="pallweg"><button class="vlink" id="puzumverlauf">📜 Zuletzt gesendet ansehen</button></div>'); $('puzumverlauf').onclick = function () { pushVerlaufDialog(); }; }
   }
   // Nur der Verlauf (aus dem Posteingang oder beim Tippen auf eine Push) – ohne die Schalter
   function pushVerlaufDialog(vonPost) {
@@ -6803,7 +6803,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (advAktiv()) k.push(['advent', '🎄', 'Adventskalender', advKurz()]);
     if (an) {
       var pu = postUngelesen();
-      k.push(['post', '📬', 'Posteingang' + (pu ? ' (' + pu + ')' : ''), pu ? pu + ' neue Nachrichten' : 'Anfragen & Neuigkeiten']);
+      k.push(['post', '📬', 'Posteingang' + (pu ? ' (' + pu + ')' : ''), pu ? pu + ' neue Nachrichten' : 'Anfragen, Geschenke, Antworten']);
       k.push(['gestalten', '✏️', 'Profil gestalten', 'Farbe, Titel, Rahmen, Banner']);
       k.push(['bild', '📸', 'Karte als Bild', 'zum Teilen oder Speichern']);
       k.push(['code', '🎟️', 'Code einlösen', 'aus Stream oder Discord']);
@@ -6944,11 +6944,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var e = postEintraege(), g = postGelesen();
     function wann(t) { if (!t) return ''; var d = new Date(t), m = Math.round((Date.now() - d) / 60000); return m < 60 ? 'vor ' + Math.max(1, m) + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); }
     var h = '<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>📬 Posteingang</b><div class="kk">Was es Neues für dich gibt</div></div></div>' +
-      '<button class="pverlauf" id="pverlauf">🔔 Zuletzt gesendete Pushes ansehen <span>›</span></button>' +
       (e.length ? e.map(function (x) { return '<div class="posteintrag' + (g[x.id] ? ' gelesen' : '') + '"><button class="pweg" data-pweg="' + esc(x.id) + '" aria-label="Löschen" title="Löschen">×</button><div class="pt">' + x.text + '<span class="leise">' + wann(x.t) + '</span></div>' +
         (x.art === 'anfrage' ? '<div class="pk"><button class="vtw" data-pa="' + esc(x.an) + '">Annehmen</button><button class="vlink" data-pab="' + esc(x.an) + '">Ablehnen</button></div>' : x.art === 'shop' ? '<div class="pk"><button class="vtw" data-pgeh="shop">Zum Shop</button></div>' : x.art === 'glueck' ? '<div class="pk"><button class="vtw" data-pgeh="start">Drücken</button></div>' : x.art === 'geschenk' ? '<div class="pk"><button class="vtw" data-panl>Jetzt anlegen</button><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : x.an ? '<div class="pk"><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : '') + '</div>'; }).join('')
         : '<p class="leise">Gerade nichts Neues. Hier landen Freundschaftsanfragen, neue Erfolge und Neuigkeiten zu deinen Einladungen.</p>') + '</div>';
-    if (e.length) h = h.replace(/<\/div>$/, '<div class="pallweg"><button class="vlink" id="pallweg">🗑️ Alle löschen</button></div></div>');
+    h = h.replace(/<\/div>$/, '<div class="pallweg">' + (e.length ? '<button class="vlink" id="pallweg">🗑️ Alle löschen</button>' : '') + '<button class="vlink" id="pverlauf">🔔 Zuletzt gesendete Pushes</button></div></div>');
     karteOeffnen(h);
     e.forEach(function (x) { g[x.id] = 1; }); postMerken(g); posteingangAktualisieren();
     Array.prototype.forEach.call(document.querySelectorAll('[data-pweg]'), function (b) { b.onclick = function () { var g2 = postGelesen(); g2[b.getAttribute('data-pweg')] = 2; postMerken(g2); posteingangAktualisieren(); posteingangOeffnen(); }; });
