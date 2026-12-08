@@ -1509,6 +1509,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) { }
         if (!r.ok) {
           var msg = (j && (j.message || j.msg || j.error_description)) || ('Fehler ' + r.status);
+          // Abgelaufene Anmeldung (Tab lange offen, Handy aus dem Standby): einmal auffrischen und neu versuchen
+          if (r.status === 401 && /JWT expired/i.test(msg) && sitzung && !opt._nochmal) {
+            sitzung.bis = 0;
+            return sFrisch().then(function () { var o2 = {}; for (var k2 in opt) o2[k2] = opt[k2]; o2._nochmal = true; return sbFetch(pfad, o2); });
+          }
           if (r.status >= 500 || r.status === 401 || r.status === 403) fehlerMelden('server', pfad.split('?')[0].replace('/rest/v1/', '') + ' → ' + r.status + ' ' + msg);
           throw new Error(msg);
         }
@@ -1550,13 +1555,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function sFrisch() {
     if (!sitzung) return Promise.resolve(null);
     var g = sLesen();
-    if (g && g.rt && g.bis > sitzung.bis && (!sitzung.name || g.name === sitzung.name)) sitzung = g;   // ein anderer Tab hat schon aufgefrischt
+    if (g && g.rt && g.at !== sitzung.at && g.bis > sitzung.bis && (!sitzung.name || g.name === sitzung.name)) sitzung = g;   // ein anderer Tab hat schon aufgefrischt
     if (sitzung.bis - Date.now() > 60000) return Promise.resolve(sitzung);
     if (sFrischLauf) return sFrischLauf;
     var tun = function () {
       var alt = sitzung, g2 = sLesen();
       if (!alt) return Promise.resolve(null);
-      if (sGueltig(g2) && (!alt.name || g2.name === alt.name)) { sitzung = g2; return Promise.resolve(sitzung); }
+      if (sGueltig(g2) && g2.at !== alt.at && (!alt.name || g2.name === alt.name)) { sitzung = g2; return Promise.resolve(sitzung); }
       var rt = g2 && g2.rt && (!alt.name || g2.name === alt.name) ? g2.rt : alt.rt;
       return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: rt }) })
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
