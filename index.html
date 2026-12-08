@@ -1509,14 +1509,40 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) { } if (!r.ok) throw new Error((j && (j.message || j.msg || j.error_description)) || ('Fehler ' + r.status)); return j; });
     });
   }
+  // Anmeldung auffrischen – nur EIN Auffrischen gleichzeitig (auch über mehrere Tabs), sonst entwerten sich
+  // die Tokens gegenseitig und man fliegt raus (z. B. Admin am PC mit mehreren Kazetopia-Tabs offen)
+  var sFrischLauf = null;
+  function sGueltig(g) { return g && g.at && g.rt && g.bis - Date.now() > 60000; }
   function sFrisch() {
     if (!sitzung) return Promise.resolve(null);
+    var g = sLesen();
+    if (g && g.rt && g.bis > sitzung.bis && (!sitzung.name || g.name === sitzung.name)) sitzung = g;   // ein anderer Tab hat schon aufgefrischt
     if (sitzung.bis - Date.now() > 60000) return Promise.resolve(sitzung);
-    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sitzung.rt }) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { sSchreiben({ at: j.access_token, rt: j.refresh_token, bis: Date.now() + (j.expires_in || 3600) * 1000, name: sitzung.name, id: sitzung.id }); return sitzung; })
-      .catch(function () { sSchreiben(null); return null; });
+    if (sFrischLauf) return sFrischLauf;
+    var tun = function () {
+      var alt = sitzung, g2 = sLesen();
+      if (!alt) return Promise.resolve(null);
+      if (sGueltig(g2) && (!alt.name || g2.name === alt.name)) { sitzung = g2; return Promise.resolve(sitzung); }
+      var rt = g2 && g2.rt && (!alt.name || g2.name === alt.name) ? g2.rt : alt.rt;
+      return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: rt }) })
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+        .then(function (j) { sSchreiben({ at: j.access_token, rt: j.refresh_token, bis: Date.now() + (j.expires_in || 3600) * 1000, name: alt.name, id: alt.id }); return sitzung; })
+        .catch(function (st) {
+          var g3 = sLesen();
+          if (sGueltig(g3) && (!alt.name || g3.name === alt.name)) { sitzung = g3; return sitzung; }   // anderer Tab war schneller
+          if (st === 400 || st === 401 || st === 403) { sSchreiben(null); return null; }               // Anmeldung wirklich ungültig
+          return sitzung;                                                                             // nur Netz-Wackler: angemeldet bleiben
+        });
+    };
+    var lauf = navigator.locks && navigator.locks.request ? navigator.locks.request('kz_sitzung_auffrischen', tun) : tun();
+    sFrischLauf = lauf.then(function (s) { sFrischLauf = null; return s; }, function (x) { sFrischLauf = null; throw x; });
+    return sFrischLauf;
   }
+  // Frische Anmeldung aus einem anderen Tab übernehmen
+  window.addEventListener('storage', function (e) {
+    if (e.key !== 'kz_sitzung' || !sitzung) return;
+    var g = sLesen(); if (sGueltig(g) && g.name === sitzung.name && g.bis > sitzung.bis) sitzung = g;
+  });
   function nutzerLaden() {
     return sFrisch().then(function (s) {
       if (!s) return null;
