@@ -5225,8 +5225,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
   // 🗳️ Umfragen: Kaze stellt die Frage im Admin-Bereich, angemeldete Zuschauer stimmen ab, Ergebnis erst am Ende
   var umf = null, umfJson = '';
-  function umfragenLaden() {
-    return (sitzung ? sFrisch() : Promise.resolve()).then(function () { return sbFetch('/rest/v1/rpc/umfragen', { method: 'POST', body: {} }); }).then(function (r) {
+  var umfLauf = null, umfZeit = 0;
+  function umfragenLaden(neu) {
+    if (!neu && umfLauf && Date.now() - umfZeit < 20000) return umfLauf;   // gerade erst geladen (z. B. Start + Posteingang) – nicht doppelt abfragen
+    umfZeit = Date.now();
+    return umfLauf = (sitzung ? sFrisch() : Promise.resolve()).then(function () { return sbFetch('/rest/v1/rpc/umfragen', { method: 'POST', body: {} }); }).then(function (r) {
       var j = JSON.stringify(r || []); umf = r || [];
       if (j !== umfJson) { umfJson = j; if (daten && (reiter === 'start' || reiter === 'spiele')) zeigen(); }
     }).catch(function () { if (umf === null) umf = []; });
@@ -5925,7 +5928,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (isNaN(en) || en.getTime() <= Date.now()) { $('umfInfo').textContent = '❌ Das Ende muss in der Zukunft liegen.'; return; }
         this.disabled = true; $('umfInfo').textContent = 'Wird gestartet …';
         rpc('admin_umfrage_speichern', { p_frage: fr, p_optionen: opts, p_ende: en.toISOString(), p_nur_wt: $('umfWt').checked })
-          .then(function () { umfragenLaden(); adminOeffnen('umfragen'); })
+          .then(function () { umfragenLaden(true); adminOeffnen('umfragen'); })
           .catch(function (x) { $('umfInfo').textContent = '❌ ' + x.message; $('umfOk').disabled = false; });
       };
       // 👥 Wer hat was gewählt? (nur für Kaze sichtbar)
@@ -5949,7 +5952,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         b.onclick = function () {
           if (b.getAttribute('data-sicher') !== '1') { b.setAttribute('data-sicher', '1'); b.textContent = b.getAttribute('data-uakt') === 'loeschen' ? '🗑 Wirklich löschen?' : '⏹ Wirklich beenden?'; return; }
           b.disabled = true;
-          rpc('admin_umfrage_aktion', { p_id: Number(b.getAttribute('data-uid')), p_aktion: b.getAttribute('data-uakt') }).then(function () { umfragenLaden(); adminOeffnen('umfragen'); }).catch(fehler);
+          rpc('admin_umfrage_aktion', { p_id: Number(b.getAttribute('data-uid')), p_aktion: b.getAttribute('data-uakt') }).then(function () { umfragenLaden(true); adminOeffnen('umfragen'); }).catch(fehler);
         };
       });
     }).catch(function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 34 fehlt noch.' : x.message) + '</p>'; });
