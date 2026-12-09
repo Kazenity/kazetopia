@@ -3337,6 +3337,46 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   window.addEventListener('appinstalled', function () { appPrompt = null; try { localStorage.setItem('kz_app', 'drin'); } catch (x) { } var el = $('appkarte'); if (el) el.remove(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') try { navigator.serviceWorker.register('sw.js'); } catch (x) { }
   function istApp() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  // 🔄 In der Homescreen-App gibt es keinen Neu-laden-Knopf: (1) ganz oben nach unten ziehen = neu laden,
+  //    (2) nach über 10 Min. im Hintergrund lädt die App beim Zurückkommen selbst neu – außer man tippt gerade etwas
+  (function () {
+    if (!istApp()) return;
+    var tippt = function () {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit)$/i.test(a.type)))) return true;
+      return Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim() && t.offsetParent; });
+    };
+    var weg = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { weg = Date.now(); return; }
+      if (weg && Date.now() - weg > 10 * 60000 && !tippt()) location.reload();
+    });
+    var ptr = document.createElement('div');
+    ptr.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9999;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--flaeche,#2a1630);color:var(--hell,#fff);border:1px solid var(--rand,#553);display:flex;align-items:center;justify-content:center;font-size:20px;opacity:0;transform:translateY(-50px);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+    ptr.textContent = '↻'; document.body.appendChild(ptr);
+    var y0 = null, x0 = 0, d = 0, SCHWELLE = 90;
+    var obenAm = function (el) { for (; el && el !== document.body; el = el.parentNode) { if (el.scrollTop > 0) return false; } return (window.scrollY || document.documentElement.scrollTop) <= 0; };
+    document.addEventListener('touchstart', function (e) {
+      y0 = null; if (e.touches.length !== 1 || !obenAm(e.target)) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (dy <= 0 || dx > dy) { d = 0; ptr.style.opacity = 0; ptr.style.transform = 'translateY(-50px)'; return; }
+      d = dy; var f = Math.min(d / SCHWELLE, 1);
+      ptr.style.transition = 'none'; ptr.style.opacity = f; ptr.style.transform = 'translateY(' + (Math.min(d * 0.5, 60) - 50) + 'px) rotate(' + (f * 270) + 'deg)';
+      ptr.style.color = f >= 1 ? 'var(--rosa,#ff9ebf)' : 'var(--hell,#fff)';
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (y0 === null) return; y0 = null;
+      ptr.style.transition = 'transform .25s, opacity .25s';
+      if (d >= SCHWELLE) { ptr.style.transform = 'translateY(10px)'; ptr.style.animation = 'ptrdreh .7s linear infinite'; setTimeout(function () { location.reload(); }, 150); }
+      else { ptr.style.opacity = 0; ptr.style.transform = 'translateY(-50px)'; }
+      d = 0;
+    }, { passive: true });
+    var st = document.createElement('style'); st.textContent = '@keyframes ptrdreh{from{transform:translateY(10px) rotate(0)}to{transform:translateY(10px) rotate(360deg)}}'; document.head.appendChild(st);
+  })();
   function istIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function appZeigen() {
     if (istApp()) return false;
