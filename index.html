@@ -1501,6 +1501,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       reiter = 'spiele'; spieleAnsicht = 'voting';
     } else sitzung = sLesen();
   })();
+  // 🛠️ Neu laden im Admin: sofort den Admin-Rahmen zeigen statt kurz die Startseite (Inhalt kommt, sobald die Daten da sind)
+  (function () {
+    if (!/^#admin(=\w+)?$/.test(location.hash) || !sitzung || sitzung.name !== 'kazenity') return;
+    var el = document.getElementById('admseite'); if (!el) return;
+    el.className = 'admseite offen'; document.body.classList.add('admoffen');
+    el.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;color:var(--grau);font-weight:600">🛠️ Admin wird geladen …</div>';
+    setTimeout(function () { if (!el.getAttribute('data-gebaut')) { el.className = 'admseite'; el.innerHTML = ''; document.body.classList.remove('admoffen'); } }, 15000);   // Notbremse, falls die Anmeldung abgelaufen ist
+  })();
   function sbFetch(pfad, opt) {
     opt = opt || {}; var hd = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     if (sitzung && sitzung.at) hd.Authorization = 'Bearer ' + sitzung.at;
@@ -5483,7 +5491,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
 
   function adminOeffnen(tab) {
-    if (!sitzung || sitzung.name !== 'kazenity') { if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
+    if (!sitzung || sitzung.name !== 'kazenity') { if (!$('admseite').getAttribute('data-gebaut')) admZu(); if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
     var advZeit = new Date().getMonth() >= 10;   // Advent nur im Nov./Dez. oben, sonst unter „Selten genutzt“
     var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
     var ADM_N = { wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
@@ -7328,7 +7336,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     kopfleiste();
     if (sitzung) nutzerLaden().then(function () { kopfleiste(); zeigen(); werbenPruefen(); if (!codeOffenPruefen()) willkommenPruefen(); setTimeout(adminMeldungen, 1500); setTimeout(geheimPruefen, 2500); setTimeout(serieBesuch, 3200); setTimeout(jubToast, 5200); setTimeout(gruenderCheck, 6500); setTimeout(gsLaden, 4000); if (location.hash === '#tresor') setTimeout(tresorDialog, 800); if (location.hash === '#post') setTimeout(posteingangOeffnen, 900); if (location.hash === '#clipfrei' && sitzung.name === 'kazenity') setTimeout(function () { adminOeffnen('clips'); }, 900); var admQ = null; try { admQ = new URLSearchParams(location.search).get('admin'); } catch (x) { }
       if (admQ !== null && sitzung.name === 'kazenity') { try { history.replaceState(null, '', location.pathname); } catch (x) { } setTimeout(function () { adminOeffnen(/^\w+$/.test(admQ) ? admQ : 'start'); }, 900); }
-      else if (/^#admin(=\w+)?$/.test(location.hash) && sitzung.name === 'kazenity') { var admZiel = location.hash.split('=')[1] || 'start'; setTimeout(function () { adminOeffnen(admZiel); }, 900); } pushPruefen(); });
+      else if (/^#admin(=\w+)?$/.test(location.hash) && sitzung.name === 'kazenity') { var admZiel = location.hash.split('=')[1] || 'start'; adminOeffnen(admZiel); } pushPruefen(); });
     reiterMarkieren();
     $('stand').textContent = 'Stand: ' + (d.stand || '–');
     if (d._offline) { var ob = document.createElement('div'); ob.className = 'offlineband'; ob.textContent = '📴 Gerade keine Verbindung – du siehst den letzten Stand vom ' + (d.stand || 'letzten Besuch') + '.'; var hd = document.querySelector('header'); if (hd) hd.parentNode.insertBefore(ob, hd.nextSibling); }
