@@ -1544,8 +1544,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     fehlerMelden('absturz', m + (e.lineno ? ' (Zeile ' + e.lineno + ')' : ''));
   });
   window.addEventListener('unhandledrejection', function (e) {
-    var r = e.reason, m = r && r.message ? r.message : String(r || '');
+    var r = e.reason, m = r && r.message ? r.message : String(r == null ? '' : r);
     if (!m || /Failed to fetch|NetworkError|Load failed|AbortError/i.test(m)) return;   // Netz weg = kein Seitenfehler
+    // fremder Code (In-App-Browser, Übersetzer, Erweiterungen) ignorieren: Kazetopia lehnt nur mit Fehlern oder Statuszahlen ab,
+    // nie mit blankem Text – und ein Fehler mit Herkunftsangabe muss von dieser Seite stammen
+    if (typeof r === 'number') m = 'Status ' + r;
+    else if (!(r instanceof Error) && !(typeof DOMException !== 'undefined' && r instanceof DOMException)) return;
+    else if (r.stack && String(r.stack).indexOf(location.origin) < 0) return;
     fehlerMelden('absturz', 'Unbehandelt: ' + m);
   });
   // Anmeldung auffrischen – nur EIN Auffrischen gleichzeitig (auch über mehrere Tabs), sonst entwerten sich
