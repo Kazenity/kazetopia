@@ -79,6 +79,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .platz { margin-top: 12px; }
   .platz .n { font-weight: 800; font-size: 15px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .platz.p1 .n { font-size: 17px; }
+  .platz .n[data-ne] { margin-left: auto; margin-right: auto; }   /* Namenseffekte sind fit-content breit – im Podest trotzdem mittig */
   .platz .w { font-size: 13px; color: var(--grau); margin-top: 2px; }
   .platz.p1 .w { color: #ffd9e6; }
 
@@ -3430,8 +3431,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   var letzteUnter = { rang: 'zeni', community: 'spiele' };
   function gruppeVon(r) { for (var g in GRUPPEN) if (GRUPPEN[g].indexOf(r) >= 0) return g; return 'start'; }
   // 🔄 F5 bleibt auf dem Reiter, auf dem man war (nur in diesem Browser-Tab, neuer Tab startet auf Start)
+  // 🔗 Direkt-Links (z. B. aus Chat-Befehlen): kazenity.github.io/kazetopia/#watchtime öffnet gleich den Reiter
+  var DIREKT = { '#zeni': 'zeni', '#watchtime': 'watchtime', '#chat': 'chat', '#bingo': 'bingo', '#voting': 'spiele', '#spiele': 'spiele', '#clips': 'clips', '#emotes': 'emotes', '#ruhm': 'ruhm', '#danke': 'danke', '#shop': 'shop' };
   (function () {
     try {
+      var dz = DIREKT[String(location.hash).toLowerCase()];
+      if (dz && reiter === 'start') {
+        reiter = dz; spieleAnsicht = 'voting';
+        if (GRUPPEN[gruppeVon(reiter)].length > 1) letzteUnter[gruppeVon(reiter)] = reiter;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { }
+        return;
+      }
       if (reiter !== 'start') return;   // z. B. nach dem Twitch-Login schon auf Voting gesetzt
       var m = JSON.parse(sessionStorage.getItem('kz_ansicht') || 'null');
       if (!m || !m.r || gruppeVon(m.r) === 'start' && m.r !== 'start') return;
@@ -5098,6 +5108,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }).catch(function (x) { var el = $('puverlauf'); if (el) el.textContent = /404|PGRST202|meine_pushes/.test(x.message) ? 'Der Verlauf kommt gleich.' : ''; });
   }
   function hashOeffnen(h) {
+    if (DIREKT[String(h).toLowerCase()]) { geheZu(DIREKT[String(h).toLowerCase()]); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } return; }
     if (h === '#push') pushVerlaufDialog(); else if (h === '#zeitung') zeitungDialog(0); else if (h === '#rueckblick') rbDialog();
     else if (h === '#post' && sitzung) posteingangOeffnen(); else if (h === '#tresor' && sitzung) tresorDialog(); else if (h === '#advent') advDialog(); else if (h === '#clipfrei' && sitzung && sitzung.name === 'kazenity') adminOeffnen('clips'); else if (/^#admin(=\w+)?$/.test(h) && sitzung && sitzung.name === 'kazenity') adminOeffnen(h.split('=')[1] || 'start');
   }
