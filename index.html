@@ -4423,7 +4423,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       } else h += '<div class="passnext">👑 Alles geschafft! Jede weitere 5 Std. Watchtime gibt einen ✦ für die Rangliste.</div>';
       h += '</div>';
     }
-    h += '<div class="passreiter">' + [['stufen', '🎯 Stufen'], ['wochen', '📅 Wochen'], ['gut', '🎟️ Gutscheine'], ['rang', '🏆 Rangliste']].map(function (r) { return '<button data-pr="' + r[0] + '" class="' + (passReiter === r[0] ? 'an' : '') + '">' + r[1] + '</button>'; }).join('') + '</div><div id="passteil"></div>';
+    h += '<div class="passreiter">' + [['stufen', '🪜 Stufen'], ['wochen', '❄️ Challenges'], ['gut', '🎟️ Gutscheine'], ['rang', '🏆 Rangliste']].map(function (r) { return '<button data-pr="' + r[0] + '" class="' + (passReiter === r[0] ? 'an' : '') + '">' + r[1] + '</button>'; }).join('') + '</div><div id="passteil"></div>';
     el.innerHTML = h;
     Array.prototype.forEach.call(el.querySelectorAll('[data-pr]'), function (b) { b.onclick = function () { passReiter = b.getAttribute('data-pr'); passZeigen(false); }; });
     passTeil();
@@ -4451,18 +4451,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var C = p.challenges || [], wochen = [];
       C.forEach(function (c) { if (wochen.indexOf(c.woche) < 0) wochen.push(c.woche); });
       var bel = p.belohnt || [], fertig = 0;
-      h = '<p class="leise">Jeden Montag kommen 3 neue Challenges dazu – und alle bleiben bis Saisonende offen. Urlaub? Kein Problem, einfach später nachholen. Jede Woche komplett = 💰 1.500 Zeni. Alle ' + wochen.length + ' Wochen bis 31.12. geschafft = 🏷️ Titel „Frostjäger“.</p>';
+      h = '<p class="leise"><b>Saison-Challenges:</b> Jeden Montag kommen 3 neue dazu – und alle bleiben bis Saisonende offen. Urlaub? Kein Problem, einfach später nachholen. Alle 3 Challenges eines Montags geschafft = 💰 1.500 Zeni. Alle ' + C.length + ' Challenges bis 31.12. geschafft = 🏷️ Titel „Frostjäger“.</p>', chOk = 0;
       wochen.forEach(function (w, i) {
         var done = bel.indexOf(101 + i) >= 0; if (done) fertig++;
         var zukunft = w > p.heute, wv = (p.wochenwerte || {})[w] || {};
-        var d = w.split('-'), titel = 'Woche ' + (i + 1) + ' · ab ' + d[2] + '.' + d[1] + '.';
+        var d = w.split('-'), titel = 'Ab ' + d[2] + '.' + d[1] + '.';
         if (zukunft) { h += '<div class="pch leise">🔒 ' + titel + '</div>'; return; }
         h += '<div class="pch"><b>' + (done ? '✅ ' : '⏳ ') + titel + '</b>' + C.filter(function (c) { return c.woche === w; }).map(function (c) {
-          var ist = Number(wv[c.art] || 0), ok = ist >= c.ziel;
+          var ist = Number(wv[c.art] || 0), ok = done || ist >= c.ziel; if (ok) chOk++;
           return '<br>' + (ok ? '✓ ' : '· ') + PASS_ART[c.art][0] + ' ' + PASS_ART[c.art][1](c.ziel) + (sitzung ? ' <span class="leise">' + zahl(Math.floor(ist * 10) / 10) + ' / ' + zahl(c.ziel) + '</span>' : '');
         }).join('') + '</div>';
       });
-      if (sitzung) h += '<p class="leise">Geschafft: ' + fertig + ' von ' + wochen.length + ' Wochen' + (bel.indexOf(200) >= 0 ? ' · 🏷️ „Frostjäger“ freigeschaltet!' : '') + '</p>';
+      if (sitzung) h += '<p class="leise">Geschafft: ' + chOk + ' von ' + C.length + ' Challenges' + (bel.indexOf(200) >= 0 ? ' · 🏷️ „Frostjäger“ freigeschaltet!' : '') + '</p>';
     } else {
       var R = p.rangliste || [];
       if (!R.length) h = '<p class="leise">Noch niemand auf der Rangliste – die Saison startet am ' + p.saison.start.split('-').reverse().join('.') + '.</p>';
