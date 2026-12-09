@@ -1559,7 +1559,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (typeof r === 'number') m = 'Status ' + r;
     else if (!(r instanceof Error) && !(typeof DOMException !== 'undefined' && r instanceof DOMException)) return;
     else if (r.stack && String(r.stack).indexOf(location.origin) < 0) return;
-    fehlerMelden('absturz', 'Unbehandelt: ' + m);
+    var herkunft = '';   // woher genau? (Typ + erste Code-Stelle), damit sich so etwas künftig eindeutig zuordnen lässt
+    try { herkunft = ' [' + ((r && r.constructor && r.constructor.name) || typeof r) + (r && r.name && r.name !== 'Error' ? ' ' + r.name : '') + '] ' + String((r && r.stack) || '').split('\n').filter(function (z) { return /:\d+:\d+/.test(z); }).slice(0, 1).join('').trim().slice(0, 120); } catch (x) { }
+    fehlerMelden('absturz', 'Unbehandelt: ' + m + herkunft);
   });
   // Anmeldung auffrischen – nur EIN Auffrischen gleichzeitig (auch über mehrere Tabs), sonst entwerten sich
   // die Tokens gegenseitig und man fliegt raus (z. B. Admin am PC mit mehreren Kazetopia-Tabs offen)
@@ -1919,7 +1921,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function liveLaden() {
     bewLaden();
     var hd = { apikey: SB_KEY, 'Content-Type': 'application/json' };
-    return Promise.all([
+    return liveLaden.lauf = Promise.all([
       fetch(SB_URL + '/rest/v1/rpc/kos_live', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/profil_oeffentlich?select=*', { headers: hd }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(SB_URL + '/rest/v1/rpc/fazit_alle', { method: 'POST', headers: hd, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -5546,7 +5548,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }
     if (tab === 'start') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
-      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; }), (function () { var seit = ''; try { seit = localStorage.getItem('kz_admin_gesehen') || ''; } catch (x) { } return rpc('admin_meldungen', { p_seit: seit || null }).catch(function () { return []; }); })(), rpc('admin_fehler').catch(function () { return []; })]).then(function (r) {
+      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; }), (function () { var seit = ''; try { seit = localStorage.getItem('kz_admin_gesehen') || ''; } catch (x) { } return rpc('admin_meldungen', { p_seit: seit || null }).catch(function () { return []; }); })(), rpc('admin_fehler').catch(function () { return []; }), (liveLaden.lauf || liveLaden()).catch(function () { })]).then(function (r) {
         var a = r[0] || {}, u = r[1] || {}, m = r[2] || [];
         var spl = (daten && daten.spiele || []).filter(function (x) { return x.r; }), ohneFz = spl.filter(function (x) { return !fazitD[x.n]; }).length;
         var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
