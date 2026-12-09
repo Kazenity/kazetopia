@@ -3432,7 +3432,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function gruppeVon(r) { for (var g in GRUPPEN) if (GRUPPEN[g].indexOf(r) >= 0) return g; return 'start'; }
   // 🔄 F5 bleibt auf dem Reiter, auf dem man war (nur in diesem Browser-Tab, neuer Tab startet auf Start)
   // 🔗 Direkt-Links (z. B. aus Chat-Befehlen): kazenity.github.io/kazetopia/#watchtime öffnet gleich den Reiter
-  var DIREKT = { '#zeni': 'zeni', '#watchtime': 'watchtime', '#chat': 'chat', '#bingo': 'bingo', '#voting': 'spiele', '#spiele': 'spiele', '#clips': 'clips', '#emotes': 'emotes', '#ruhm': 'ruhm', '#danke': 'danke', '#shop': 'shop' };
+  var DIREKT = { '#rangliste': 'zeni', '#raenge': 'zeni', '#zeni': 'zeni', '#watchtime': 'watchtime', '#chat': 'chat', '#bingo': 'bingo', '#voting': 'spiele', '#spiele': 'spiele', '#clips': 'clips', '#emotes': 'emotes', '#ruhm': 'ruhm', '#danke': 'danke', '#shop': 'shop' };
   (function () {
     try {
       var dz = DIREKT[String(location.hash).toLowerCase()];
