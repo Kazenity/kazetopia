@@ -1512,9 +1512,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           // Abgelaufene Anmeldung (Tab lange offen, Handy aus dem Standby): einmal auffrischen und neu versuchen
           if (r.status === 401 && /JWT expired/i.test(msg) && sitzung && !opt._nochmal) {
             sitzung.bis = 0;
-            return sFrisch().then(function () { var o2 = {}; for (var k2 in opt) o2[k2] = opt[k2]; o2._nochmal = true; return sbFetch(pfad, o2); });
+            return sFrisch().then(function (s) { if (!s) throw new Error('Abgemeldet'); var o2 = {}; for (var k2 in opt) o2[k2] = opt[k2]; o2._nochmal = true; return sbFetch(pfad, o2); });
           }
-          if (r.status >= 500 || r.status === 401 || r.status === 403) fehlerMelden('server', pfad.split('?')[0].replace('/rest/v1/', '') + ' → ' + r.status + ' ' + msg);
+          if ((r.status >= 500 || r.status === 401 || r.status === 403) && !(r.status === 401 && /permission denied/i.test(msg) && !hd.Authorization)) fehlerMelden('server', pfad.split('?')[0].replace('/rest/v1/', '') + ' → ' + r.status + ' ' + msg);
           throw new Error(msg);
         }
         return j; });
@@ -1545,7 +1545,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e.reason, m = r && r.message ? r.message : String(r == null ? '' : r);
-    if (!m || /Failed to fetch|NetworkError|Load failed|AbortError/i.test(m)) return;   // Netz weg = kein Seitenfehler
+    if (!m || /Failed to fetch|NetworkError|Load failed|AbortError|^Abgemeldet$/i.test(m)) return;   // Netz weg / Anmeldung abgelaufen = kein Seitenfehler
     // fremder Code (In-App-Browser, Übersetzer, Erweiterungen) ignorieren: Kazetopia lehnt nur mit Fehlern oder Statuszahlen ab,
     // nie mit blankem Text – und ein Fehler mit Herkunftsangabe muss von dieser Seite stammen
     if (typeof r === 'number') m = 'Status ' + r;
