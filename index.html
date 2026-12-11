@@ -6114,6 +6114,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<p class="leise">Nur freigegebene Clips zählen für Clip-Quests, Gemeinschafts-Quest, Regisseur, Clipper der Woche, Top-Clips und den Community-Clip. Deine eigenen Clips zählen immer. Ein ❌ lässt die Quest offen, der Zuschauer kann einen neuen Clip machen. Zählt nach dem nächsten Bot-Update (spätestens 20 Min.).</p></div>';
       if (fe.length) h += '<div class="sbox"><h3>🗂️ ZULETZT ENTSCHIEDEN</h3>' + fe.map(function (x) { return zeile(x, false); }).join('') + '</div>';
       $('adm').innerHTML = h;
+      // 🗳️ Clip-Voting: wer hat für welchen Clip gestimmt (letzte 3 Wochen, nur für Kaze)
+      var cbox = document.createElement('div'); cbox.className = 'sbox'; $('adm').appendChild(cbox);
+      rpc('admin_clip_stimmen').then(function (W) {
+        W = Array.isArray(W) ? W : [];
+        cbox.innerHTML = '<details><summary><b>🗳️ CLIP-VOTING – WER HAT GESTIMMT</b> <span class="leise">· letzte 3 Wochen</span></summary>' + (W.length ? W.map(function (w) {
+          var d = String(w.woche || '').split('-');
+          return '<div class="admwerspiel"><b>Woche ab ' + esc((d[2] || '') + '.' + (d[1] || '') + '.') + '</b>' + (w.clips || []).map(function (c) {
+            return '<div class="admwerspiel"><span>🎬 ' + esc(c.titel || c.clip) + ' <span class="leise">von ' + esc(c.von || '?') + ' · ' + c.n + (c.n === 1 ? ' Stimme' : ' Stimmen') + '</span></span><div class="admwerleute">' +
+              (c.leute || []).map(function (l) { return '<span class="admwer">' + esc((prof(l) || {}).n || l) + '</span>'; }).join('') + '</div></div>';
+          }).join('') + '</div>';
+        }).join('') : '<p class="leise">In den letzten 3 Wochen hat niemand abgestimmt.</p>') + '</details>';
+      }).catch(function () { cbox.innerHTML = '<p class="leise">Clip-Stimmen konnten nicht geladen werden.</p>'; });
       var setzen = function (id, st, b) { b.disabled = true; rpc('admin_clip_setzen', { p_id: id, p_status: st }).then(function () { adminOeffnen('clips'); }).catch(fehler); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipok]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipok'), 'ok', b); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-clipnein]'), function (b) { b.onclick = function () { setzen(b.getAttribute('data-clipnein'), 'nein', b); }; });
