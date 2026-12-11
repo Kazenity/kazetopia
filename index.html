@@ -1581,6 +1581,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .reakpick button { background: transparent; border: 0; padding: 3px; border-radius: 8px; cursor: pointer; line-height: 0; }
   .reakpick button:hover { background: var(--flaeche); }
   .reakpick img { width: 30px; height: 30px; }
+  .ilkarte { border-color: var(--rosa); background: linear-gradient(135deg, color-mix(in srgb, var(--rosa) 14%, var(--flaeche)), var(--flaeche)); }
+  .ilkarte p { margin: 8px 0; }
+  .ilfrage { display: flex; align-items: center; gap: 12px; font-size: 17px; }
+  .ilfrage .av { width: 52px; height: 52px; }
+  .ilkn { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .ilkarte .illogin { font-size: 15px; padding: 10px 18px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -1641,6 +1647,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 (function () {
   var daten = null, reiter = 'start', clipZeit = 'monat', monatsModus = false, alleZeigen = false, vorher = {}, ich = '';
   try { ich = localStorage.getItem('kz_ich') || ''; } catch (x) { }
+  // 👋 Persönlicher Link aus dem Chat (!kazetopia → ?ich=name): Begrüßung für noch nicht Angemeldete
+  var ichLink = '', ichLinkJa = false;
+  try { var ilm = location.search.match(/[?&]ich=([A-Za-z0-9_]{2,25})/); if (ilm && sessionStorage.getItem('kz_ichlink_weg') !== ilm[1].toLowerCase()) ichLink = ilm[1].toLowerCase(); } catch (x) { }
   var spieleAnsicht = 'voting';
 
   // ================= Login mit Twitch + Spiele-Voting (Supabase) =================
@@ -3177,10 +3186,30 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var vt = daten.voting || [];
     return '<div class="sbox voting-box klick' + (kl ? ' ' + kl : '') + '" data-geh="spiele"><h3>🎮 WAS SPIELEN WIR ALS NÄCHSTES?</h3>' + (vt.length ? vt.map(function (x, i) { var c = sicher((daten.spielcover || {})[x.spiel_id]); return '<div class="vz">' + (c ? '<img alt="" loading="lazy" src="' + esc(c) + '">' : '<span class="vz-ph">🎮</span>') + '<span class="nm">' + (i === 0 ? '👑 ' : '') + esc(x.spiel) + '</span><b>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + '</b></div>'; }).join('') : '<div class="leise">Noch keine Vorschläge – sei der Erste!</div>') + '<div class="vt-btn">Jetzt abstimmen ›</div></div>';
   }
+  function ichLinkKarte() {
+    if (!ichLink || (sitzung && sitzung.name)) return '';
+    var l = ichLink, sp = (daten.spieler || {})[l], name = esc(prof(l).n || l);
+    zaehlen('ichlink');
+    var anm = '<button class="vtw illogin">🎮 Mit Twitch anmelden</button><div class="leise" style="margin-top:8px">🎁 Zur Anmeldung gibt es <b>5.000 Zeni</b> geschenkt.</div>' + gruenderHinweis();
+    if (!sp) return '<div class="sbox ilkarte"><h3>👋 WILLKOMMEN BEI KAZETOPIA</h3><p>Hier sammelst du mit jedem Stream Zeni, Ränge und Abzeichen und gibst sie im Shop aus.</p>' + anm + '</div>';
+    if (!ichLinkJa) return '<div class="sbox ilkarte"><h3>👋 WILLKOMMEN BEI KAZETOPIA</h3><p class="ilfrage">' + bild(l) + '<span>Bist du <b' + fs(l) + '>' + name + '</b>?</span></p><div class="ilkn"><button class="vtw" id="ilja">Ja, das bin ich</button><button class="vlink" id="ilnein">Nein</button></div></div>';
+    var zeni = daten.shop && daten.shop.zeni ? daten.shop.zeni[l] : null;
+    if (zeni == null) (daten.zeni || []).forEach(function (x) { if (String(x.n).toLowerCase() === l) zeni = x.w; });
+    var pl = 0; (daten.watchtime || []).forEach(function (x, i) { if (!pl && String(x.n).toLowerCase() === l) pl = i + 1; });
+    var abz = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); }).length, info = leiterInfo(WT, sp.w || 0, 0);
+    return '<div class="sbox ilkarte"><h3>👋 HEY ' + name.toUpperCase() + ', DAS GEHÖRT SCHON DIR</h3><div class="plz vier"><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 Zeni</div><div><b>' + (pl ? '#' + pl : '–') + '</b>Watchtime-Platz</div><div><b>' + abz + '</b>Abzeichen</div><div><b>' + zahl(Math.round(sp.w || 0)) + '</b>Std. dabei</div></div>' +
+      (info.akt ? '<p class="leise" style="margin:10px 0">Dein Rang: ' + info.akt[1] + ' <b>' + esc(info.akt[2]) + '</b>' + (info.nx ? ' · nächster: ' + info.nx[1] + ' ' + esc(info.nx[2]) : '') + '</p>' : '') +
+      '<p>Melde dich an und gib deine Zeni im Shop aus – für Rahmen, Banner und Titel. Dazu täglich der Glücks-Knopf und deine eigene Profilseite.</p>' + anm + '</div>';
+  }
+  function ichLinkEvents() {
+    if ($('ilja')) $('ilja').onclick = function () { ichLinkJa = true; zaehlen('ichlinkja'); ichAbgleichen(ichLink); zeigen(); };
+    if ($('ilnein')) $('ilnein').onclick = function () { try { sessionStorage.setItem('kz_ichlink_weg', ichLink); } catch (x) { } ichLink = ''; zeigen(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.illogin'), function (b) { b.onclick = function (e) { e.preventDefault(); zaehlen('ichlinklogin'); einloggenFragen(); }; });
+  }
   function startHtml() {
-    var h = '';
+    var h = ichLinkKarte(), ilAn = !!h;
     var neu = false; try { neu = !localStorage.getItem('kz_onboarding'); } catch (x) { }
-    if (neu && !ich && !sitzung) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
+    if (neu && !ich && !sitzung && !ilAn) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
     function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"' + fs(x.n) + '>' + esc(prof(x.n).n) + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
     h += wrKarte();
     h += gebKarte();
@@ -3196,7 +3225,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += glueckKarte();
     h += questKarte();
     if (!planOben) h += planKarte();
-    if (!(neu && !ich && !sitzung)) h += meineKarte();
+    if (!(neu && !ich && !sitzung) && !ilAn) h += meineKarte();
     h += fbNeuKarte();
     h += zeitungKarte(false);
     h += kazetopiaWocheKarte();
@@ -3644,6 +3673,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function zaehlen(b) { if (gezaehlt[b]) return; gezaehlt[b] = 1; try { fetch(SB_URL + '/rest/v1/rpc/bereich_aufruf', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_bereich: b }), keepalive: true }).catch(function () { }); } catch (x) { } }
   function startEvents() {
     glueckEvents();
+    ichLinkEvents();
     Array.prototype.forEach.call(document.querySelectorAll('.glanmelden'), function (a) { a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); einloggenFragen(); }; });
     if ($('mmehr')) $('mmehr').addEventListener('toggle', function () { try { localStorage.setItem('kz_mehr', this.open ? '1' : '0'); } catch (x) { } zaehlen('mehr'); });
     if ($('appjetzt')) $('appjetzt').onclick = function (e) { e.stopPropagation(); appInstallieren(); };
