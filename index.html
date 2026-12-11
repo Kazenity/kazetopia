@@ -1583,6 +1583,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .reakpick img { width: 30px; height: 30px; }
   .ilkarte { border-color: var(--rosa); background: linear-gradient(135deg, color-mix(in srgb, var(--rosa) 14%, var(--flaeche)), var(--flaeche)); }
   .ilkarte p { margin: 8px 0; }
+  .ilkarte .plz.vier { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .ilkarte .plz.vier { grid-template-columns: repeat(2, 1fr); } }
   .ilfrage { display: flex; align-items: center; gap: 12px; font-size: 17px; }
   .ilfrage .av { width: 52px; height: 52px; }
   .ilkn { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
