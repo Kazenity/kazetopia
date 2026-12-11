@@ -1511,7 +1511,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf.mitbanner > div:nth-child(2) { min-width: 0; padding-bottom: 6px; }
     .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { font-size: 34px; line-height: 1.1; }
   }
-  .pinnbox { margin-top: 6px; }
+  .pextra { margin-top: 14px; }
+  .pinnbox > p { font-size: 13px; }
+  .pinnbox > p.pinnleer { font-size: 13px; }
   .pinnform textarea { width: 100%; box-sizing: border-box; background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; color: var(--hell); padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical; }
   .pinnform textarea:focus { outline: none; border-color: var(--rosa); }
   .pinnfuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
@@ -3810,7 +3812,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var h = (dz.h ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
     if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '"><i>' + x[1].split(' ')[0] + '</i><span>' + x[1].split(' ').slice(1).join(' ') + '</span></button>'; }).join('') + '</div>';
     var fe = profilFeier(login); if (fe) h = h.replace('<span></span></div>', '<span></span></div><div class="pfeier ' + fe.art + '">' + fe.t + '</div>');
-    var sek = reiter.map(function (x) { return '<section class="psek" data-psek="' + x[0] + '"' + (x[0] === tab ? '' : ' hidden') + '>' + x[2] + '</section>'; }).join('');
+    var sek = reiter.map(function (x) { var hid = x[0] === tab ? '' : ' hidden'; return '<section class="psek" data-psek="' + x[0] + '"' + hid + '>' + x[2] + '</section>' + (x[3] ? '<section class="psek pextra" data-psek="' + x[0] + '"' + hid + '>' + x[3] + '</section>' : ''); }).join('');
     var tabsH = h.indexOf('<div class="ptabs"') >= 0 ? h.slice(h.indexOf('<div class="ptabs"')) : '';
     if (tabsH) h = h.slice(0, h.indexOf('<div class="ptabs"'));
     h += seite ? '<div class="pgrid"><aside class="pside">' + seite + '</aside><div class="pmain">' + tabsH + sek + '</div></div>' : tabsH + sek;
@@ -3886,7 +3888,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += '</div>';
     var vlH = '<details class="stdet vldet" id="vl"><summary><b>📈 VERLAUF</b><span class="stsum">Entwicklung pro Stream</span><span class="stauf">▾</span></summary><div id="vlinhalt"></div></details>';
     h += stempelHtml(sp);
-    h += '<div class="pinnbox" data-pinn="' + esc(login) + '"><h4>📌 PINNWAND</h4><p class="leise">Lädt …</p></div>';
+    var pinnH = '<div class="pinnbox" data-pinn="' + esc(login) + '"><h4>📌 PINNWAND</h4><p class="leise">Lädt …</p></div>';
     var uebH = h; h = '';
 
     // Erfolge als Kacheln (gleicher Stil wie Ränge, inkl. nächstem Ziel)
@@ -3922,7 +3924,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += '</div></div>';
     }
     h += '</div>';
-    profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
+    profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH, pinnH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
     freundeListeEvents(login);
     pinnLaden(login);
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
