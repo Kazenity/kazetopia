@@ -87,6 +87,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vomehr { position: relative; display: inline-block; } .vomehr > summary { list-style: none; cursor: pointer; font-size: 18px; padding: 2px 10px; } .vomehr > summary::-webkit-details-marker { display: none; }
   .vomenu { position: absolute; right: 0; top: 100%; z-index: 20; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 190px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   .vomenu button { text-align: left; white-space: nowrap; } .voohne { margin-top: 10px; } .voohne > summary { cursor: pointer; list-style: none; padding: 6px 0; }
+  .protgr > summary { list-style: none; cursor: pointer; } .protgr > summary::-webkit-details-marker { display: none; } .protgr[open] > summary { opacity: .7; }
   .platz .n[data-ne] { margin-left: auto; margin-right: auto; }   /* Namenseffekte sind fit-content breit – im Podest trotzdem mittig */
   .platz .w { font-size: 13px; color: var(--grau); margin-top: 2px; }
   .platz.p1 .w { color: #ffd9e6; }
@@ -5644,7 +5645,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<div class="leise" style="margin-top:8px">💰 ' + zahl(u.zeni7) + ' Zeni im Shop ausgegeben (7 Tage) · 🍀 heute ' + u.glueckHeute + '× Glücks-Knopf' + (u.botwartet ? ' · ⏳ <b>' + u.botwartet + ' Buchungen warten auf den Bot</b>' : '') + '</div></div>';
       var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
       if (vip.length) h += '<div class="sbox"><h3>💎 VIP GEWONNEN</h3>' + vip.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · in Twitch vergeben, nach 1 Monat entfernen</span></div>'; }).join('') + '</div>';
-      h += '<div class="sbox"><h3>🛍️ LETZTE BUCHUNGEN</h3>' + ((u.letzte || []).map(function (k) { var bt = admBetrag(k.p); return '<div class="admpush"><div class="admpushk"><b>' + esc(prof(k.l).n || k.l) + '</b><span class="leise">' + wann(k.t) + '</span></div><div>' + esc(admBuchText(k.a, k.l, '')) + '</div><div class="leise">' + (bt ? bt + ' · ' : '') + (k.s === 'bezahlt' ? '⏳ wartet auf den Bot' : '✓ gebucht') + '</div></div>'; }).join('') || '<p class="leise">Noch nichts.</p>') + '</div>';
+      h += '<p class="leise" style="margin:4px 2px 12px">Einzelne Käufe & Buchungen: <b>Protokoll → 🛍️ Käufe</b> oder in der <b>Nutzer-Akte</b> (Namen antippen).</p>';
       if ((u.werben || []).length) h += '<div class="sbox"><h3>🌱 GEWORBEN</h3>' + u.werben.map(function (w) { return '<div class="kzzeile"><b>' + esc(w.g) + '</b><span>von ' + esc(w.w) + '</span><span class="leise">' + (w.s === 'belohnt' ? '✅' : w.s === 'abgelehnt' ? '✖️' : '⏳ wartet') + '</span></div>'; }).join('') + '</div>';
       var gross = (u.glueck || []).filter(function (g) { return g.g !== 'vip'; });
       if (gross.length) h += '<div class="sbox"><h3>🍀 GROSSE GLÜCKS-GEWINNE</h3>' + gross.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span>' + glueckText(g.g, g.z) + '</span><span class="leise">' + esc(g.d) + '</span></div>'; }).join('') + '</div>';
@@ -5827,6 +5828,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       };
       $('adm').innerHTML = '<div class="sbox admplan"><h3>📅 STREAMPLAN</h3><p class="leise">Woche auswählen, bei jedem Streamtag Spiel eintragen (Uhrzeit leer = 19:00). Tage ohne Spiel sind „kein Stream“. Gilt sofort auf der Website und in Discord – die Startseite wechselt Montag um 0 Uhr auf die neue Woche.</p>' +
         '<select class="admfeld" id="apwahl">' + wochen.map(function (mo, i) { var v0 = iso(mo), b0 = iso(plus(mo, 6)), n = alle.filter(function (t) { return t.datum >= v0 && t.datum <= b0; }).length; return '<option value="' + i + '"' + (i === wahl ? ' selected' : '') + '>' + wText(mo) + (i === 0 ? ' (diese Woche)' : i === 1 ? ' (nächste Woche)' : '') + (n ? ' · ' + n + ' geplant' : ' · noch leer') + '</option>'; }).join('') + '</select>' +
+        '<div class="admfbk2"><button class="vlink" type="button" id="apvorwoche">↺ Wie letzte Woche übernehmen</button><span class="leise">Tage, Uhrzeiten & Spiel aus der Vorwoche – danach nur noch Abweichungen ändern</span></div>' +
         '<div id="apliste" style="margin-top:10px"></div>' +
         '<datalist id="apspiele">' + Object.keys(spieleVor).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
         '<input class="admfeld" id="apcomm" maxlength="40" placeholder="Community Games danach ab (optional), z. B. 22:00" value="' + esc(pq.community || '') + '">' +
@@ -5868,6 +5870,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       };
       zeigen();
       $('apwahl').onchange = function () { $('apinfo').textContent = ''; zeigen(); };
+      $('apvorwoche').onclick = function () {
+        var mo = wochen[+$('apwahl').value], vor = plus(mo, -7), treffer = 0;
+        var schonDa = Array.prototype.some.call(document.querySelectorAll('#apliste [data-ap="spiel"]'), function (e) { return e.value.trim(); });
+        if (schonDa && !confirm('In dieser Woche ist schon etwas eingetragen. Mit der Vorwoche überschreiben?')) return;
+        Array.prototype.forEach.call(document.querySelectorAll('#apliste .apz'), function (z) {
+          var d = new Date(z.getAttribute('data-tag') + 'T12:00:00'), dv = iso(plus(d, -7));
+          var t = (pq.termine || []).filter(function (x) { return x.datum === dv; })[0];
+          var f = function (k) { return z.querySelector('[data-ap="' + k + '"]'); };
+          f('zeit').value = t ? (t.zeit || '') : ''; f('info').value = t ? (t.info || '') : '';
+          var sp = f('spiel'); sp.value = t ? (t.spiel || '') : '';
+          sp.setAttribute('data-gewaehlt', sp.value); sp.setAttribute('data-cover', t && t.cover || ''); sp.setAttribute('data-tid', t && t.tid || '');
+          z.classList.toggle('voll', !!sp.value);
+          var img = z.querySelector('.apcov'), c = sicher(t && (t.cover || coverFuer(t.spiel))); if (img) { img.src = c || ''; img.hidden = !c; }
+          if (t) treffer++;
+        });
+        $('apinfo').textContent = treffer ? '↺ ' + treffer + (treffer === 1 ? ' Tag' : ' Tage') + ' aus der Vorwoche eingesetzt – prüfen und speichern' : 'In der Vorwoche war nichts eingetragen.';
+      };
       $('apspeichern').onclick = function () {
         var b = this, mo = wochen[+$('apwahl').value], v0 = iso(mo), b0 = iso(plus(mo, 6)), neueT = [];
         Array.prototype.forEach.call(document.querySelectorAll('#apliste .apz'), function (z) {
@@ -5965,7 +5984,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var d0 = new Date(Date.now() + 2 * 86400000); d0.setMinutes(0, 0, 0);
       var vor = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate()) + 'T' + pad(d0.getHours()) + ':00';
       function zeile(i) { return '<div class="umfopt-zeile"><input class="suche" data-uot maxlength="40" placeholder="Antwort ' + (i + 1) + '"><label class="umffl" title="Farbkreis anzeigen"><input type="checkbox" data-uofc><input type="color" data-uof value="#ff9ebf"></label><label class="umfbild"><input type="file" accept="image/png,image/jpeg,image/webp" data-uobf hidden><span data-uobt>🖼️ Bild hochladen (optional)</span><img data-uobv alt="" hidden></label><input type="hidden" data-uob></div>'; }
-      var h = '<div class="sbox umfneu"><h3>➕ NEUE UMFRAGE</h3><input class="suche" id="umfF" maxlength="120" placeholder="Frage, z. B. Welche Haarfarbe soll ich mir färben lassen?">' +
+      var umfOffen = !(l || []).length;   // keine Umfragen da → Formular gleich offen
+      var h = '<div class="admfbk2" style="margin-bottom:10px"><button class="vtw" type="button" onclick="var f=document.getElementById(\'umfNeuBox\');f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:\'smooth\',block:\'start\'});">➕ Neue Umfrage</button></div>' +
+        '<div class="sbox umfneu" id="umfNeuBox"' + (umfOffen ? '' : ' hidden') + '><h3>➕ NEUE UMFRAGE</h3><input class="suche" id="umfF" maxlength="120" placeholder="Frage, z. B. Welche Haarfarbe soll ich mir färben lassen?">' +
         '<div id="umfOpts">' + zeile(0) + zeile(1) + '</div><button class="vlink" id="umfPlus">+ Antwort</button>' +
         '<div class="umfzeile">⏰ Ende <input type="datetime-local" id="umfEnde" value="' + vor + '"></div>' +
         '<label class="umfcheck"><input type="checkbox" id="umfWt"> Nur Zuschauer ab 10 Std. Watchtime</label>' +
@@ -6158,9 +6179,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         return '<div class="protz"><span class="proti">' + i + '</span><span class="prott">' + t + '</span><span class="leise protw">' + wann(x.t) + '</span></div>';
       }
       var liste = protoFilter === 'alle' ? p : p.filter(function (x) { return x.k === protoFilter; });
+      // 🍀 Glücks-Knopf flutet sonst die Liste – unter „Alle“ pro Tag eine aufklappbare Sammelzeile
+      var protoHtml = function (L) {
+        if (protoFilter !== 'alle') return L.map(zeile).join('');
+        var tagVon = function (x) { return new Date(x.t).toLocaleDateString('de-DE'); }, gr = {}, out = '';
+        L.forEach(function (x) { if (x.k === 'glueck') (gr[tagVon(x)] = gr[tagVon(x)] || []).push(x); });
+        var fertig = {};
+        L.forEach(function (x) {
+          if (x.k !== 'glueck') { out += zeile(x); return; }
+          var tg = tagVon(x); if (fertig[tg]) return; fertig[tg] = 1;
+          var g = gr[tg]; if (g.length === 1) { out += zeile(g[0]); return; }
+          out += '<details class="protgr"><summary class="protz"><span class="proti">🍀</span><span class="prott"><b>' + g.length + '× Glücks-Knopf</b> <span class="leise">· ' + esc(g.slice(0, 3).map(function (y) { return prof(y.l).n || y.l; }).join(', ')) + (g.length > 3 ? ' und ' + (g.length - 3) + ' weitere' : '') + ' · antippen zum Aufklappen</span></span><span class="leise protw">' + esc(tg.slice(0, -5)) + '</span></summary>' + g.map(zeile).join('') + '</details>';
+        });
+        return out;
+      };
       $('adm').innerHTML = '<div class="protkopf"><div class="unterreiter">' + KAT.filter(function (k) { return k[0] === 'alle' || zahlen[k[0]]; }).map(function (k) { return '<button data-pf="' + k[0] + '"' + (protoFilter === k[0] ? ' class="aktiv"' : '') + '>' + k[1] + ' <small>' + (k[0] === 'alle' ? p.length : zahlen[k[0]]) + '</small></button>'; }).join('') + '</div>' +
         '<div class="unterreiter klein">' + [[1, 'Heute'], [7, '7 Tage'], [30, '30 Tage']].map(function (z) { return '<button data-pt="' + z[0] + '"' + (protoTage === z[0] ? ' class="aktiv"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div></div>' +
-        (liste.length ? '<div class="sbox protliste">' + liste.map(zeile).join('') + '</div>' + (p.length >= 500 ? '<p class="leise">Es werden die letzten 500 Ereignisse gezeigt.</p>' : '') : '<p class="leise">In diesem Zeitraum ist nichts passiert.</p>');
+        (liste.length ? '<div class="sbox protliste">' + protoHtml(liste) + '</div>' + (p.length >= 500 ? '<p class="leise">Es werden die letzten 500 Ereignisse gezeigt.</p>' : '') : '<p class="leise">In diesem Zeitraum ist nichts passiert.</p>');
       Array.prototype.forEach.call(document.querySelectorAll('[data-pf]'), function (b) { b.onclick = function () { protoFilter = b.getAttribute('data-pf'); adminOeffnen('protokoll'); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-pt]'), function (b) { b.onclick = function () { protoTage = Number(b.getAttribute('data-pt')); adminOeffnen('protokoll'); }; });
     }).catch(fehler);
