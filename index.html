@@ -1448,7 +1448,6 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .pzurueck:hover { border-color: var(--rosa); color: var(--rosa); }
   .pzurueck span { font-size: 13px; }
   .profilseite .karte .kopf { margin-top: 4px; }
-  .profilseite .karte .kopf.mitbanner { background-size: 100% auto !important; padding-top: max(92px, calc((min(880px, 100vw) - 32px) * .33 - 44px)) !important; border-radius: 18px; }
   .ptabs { position: sticky !important; top: calc(57px + env(safe-area-inset-top)); z-index: 5 !important; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 12px; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .ptabs::-webkit-scrollbar { display: none; }
   .ptab i { font-style: normal; margin-right: 5px; }
@@ -1472,12 +1471,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf > div:last-child > b:first-child { font-size: 24px; }
     .psek { padding: 6px 22px 20px; }
     .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); }
-    .profilseite .karte { max-width: 1200px; --pbh: min(calc((min(1200px, 100vw) - 56px) * .33), 300px); }
-    .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start; background-size: 0 0 !important; overflow: hidden; padding: calc(var(--pbh) - 72px) 20px 18px 36px !important; }
-    .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--pbh); background-image: inherit; background-color: transparent; background-size: cover !important; background-position: center 40% !important; background-repeat: no-repeat !important; z-index: 0; pointer-events: none; }
-    .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
-    .profilseite .karte .kopf.mitbanner > .av, .profilseite .karte .kopf.mitbanner > .rwrap { margin: 0 0 0 4px !important; }
-    .profilseite .karte .kopf.mitbanner > div:nth-child(2) { padding-top: 86px; min-width: 0; }
+    .profilseite .karte { max-width: 1200px; --pbh: calc(min(calc((min(1200px, 100vw) - 56px) * .33), 300px) + 90px); }
   }
   .pstat { display: none; }
   .pside { display: none; }
@@ -1488,7 +1482,6 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @keyframes pballon { 0% { transform: translateY(0); } 100% { transform: translateY(-120vh) translateX(30px); opacity: .9; } }
   @media (prefers-reduced-motion: reduce) { .pballons { display: none; } }
   @media (min-width: 1100px) {
-    .profilseite .karte .kopf.mitbanner { grid-template-columns: auto 1fr auto; }
     .pstat { display: grid; grid-template-columns: repeat(4, 104px); gap: 8px; align-self: start; padding-top: 92px; }
     .pstat > div { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--rand); border-radius: 14px; padding: 9px 10px; text-align: center; }
     .pstat i { font-style: normal; display: block; font-size: 16px; }
@@ -1503,6 +1496,21 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .psek .kacheln4 { grid-template-columns: repeat(2, 1fr); }
   }
   @media (min-width: 1400px) { .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); } }
+  /* Profilkopf: Banner läuft weich in die Seite aus */
+  @media (max-width: 759px) { .profilseite .karte { --pbh: calc((100vw - 32px) * .33 + 70px); } }
+  .profilseite .karte .kopf.mitbanner { position: relative; overflow: visible; background-size: 0 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 18px 18px 0 0; padding: calc(var(--pbh) - 120px) 4px 6px 12px !important; margin: 4px 0 6px !important; }
+  .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--pbh); background-image: inherit; background-size: cover; background-position: center 40%; background-repeat: no-repeat; z-index: 0; pointer-events: none; border-radius: 18px 18px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); }
+  .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
+  .profilseite .karte .kopf.mitbanner .kk, .profilseite .karte .kopf.mitbanner .titel { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8) !important; }
+  .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { font-size: 26px; text-shadow: 0 2px 12px rgba(0,0,0,.8) !important; }
+  @media (min-width: 760px) {
+    .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 34px; align-items: end; padding: calc(var(--pbh) - 200px) 20px 18px 44px !important; margin-bottom: 16px !important; }
+    .profilseite .karte .kopf.mitbanner > .av { margin: 0 !important; }
+    .profilseite .karte .kopf.mitbanner > .rwrap { margin: 0 26px 6px 16px !important; }
+    .profilseite .karte .kopf.mitbanner .av { width: 132px; height: 132px; font-size: 44px; }
+    .profilseite .karte .kopf.mitbanner > div:nth-child(2) { min-width: 0; padding-bottom: 6px; }
+    .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { font-size: 34px; line-height: 1.1; }
+  }
 </style>
 </head>
 <body>
@@ -3834,8 +3842,6 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       (sitzung && sitzung.name ? '' : '<button class="ichknopf' + (ich === login ? ' ja' : '') + '" id="ichknopf" data-ich="' + esc(login) + '">' + (ich === login ? '✓ Das bist du' : '⭐ Das bin ich') + '</button>') + (eigen ? ' <button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + ' <button class="ichknopf" id="teilen">📤 Als Bild teilen</button>' + freundKnopf(login) + '</div></div>';
 
     var kopf = h.replace('<button class="zu" id="zu" aria-label="Schließen">×</button>', ''); h = '';
-    var nFr = (freunde.paare[login] || []).length, kst = [['⏱️', zahl(Math.round(wertVon(sp, 'w'))), 'Stunden'], ['💬', zahl(wertVon(sp, 'c')), 'Nachrichten'], ['🌸', wertVon(sp, 'f') > 0 ? dauerText(wertVon(sp, 'f')) : '–', 'Follower'], ['🤝', zahl(nFr), nFr === 1 ? 'Freund' : 'Freunde']];
-    kopf = kopf.replace(/<\/div><\/div>$/, '</div><div class="pstat">' + kst.map(function (x) { return '<div><i>' + x[0] + '</i><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div></div>');
     var fvor = freundeHtml(login);
     // Abzeichen (nur freigeschaltete, als Symbole)
     var hat = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); });
