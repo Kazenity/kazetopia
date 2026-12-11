@@ -5789,7 +5789,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }
     if (tab === 'start') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
-      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; }), (function () { var seit = ''; try { seit = localStorage.getItem('kz_admin_gesehen') || ''; } catch (x) { } return rpc('admin_meldungen', { p_seit: seit || null }).catch(function () { return []; }); })(), rpc('admin_fehler').catch(function () { return []; }), (liveLaden.lauf || liveLaden()).catch(function () { })]).then(function (r) {
+      Promise.all([rpc('admin_aufgaben').catch(function () { return null; }), rpc('admin_uebersicht').catch(function () { return {}; }), rpc('admin_meldungen').catch(function () { return []; }), rpc('admin_advent').catch(function () { return null; }), rpc('admin_clips').catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; }), rpc('admin_neu_seit_auto').catch(function () { return []; }), rpc('admin_fehler').catch(function () { return []; }), (liveLaden.lauf || liveLaden()).catch(function () { })]).then(function (r) {
         var a = r[0] || {}, u = r[1] || {}, m = r[2] || [];
         var spl = (daten && daten.spiele || []).filter(function (x) { return x.r; }), ohneFz = spl.filter(function (x) { return !fazitD[x.n]; }).length;
         var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
@@ -5839,7 +5839,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         Array.prototype.forEach.call(document.querySelectorAll('[data-feok]'), function (b) { b.onclick = function () { b.disabled = true; rpc('admin_fehler_erledigt', { p_id: Number(b.getAttribute('data-feok')) }).then(function () { adminOeffnen('start'); }).catch(fehler); }; });
         if ($('feallok')) $('feallok').onclick = function () { this.disabled = true; rpc('admin_fehler_erledigt', { p_id: null }).then(function () { adminOeffnen('start'); }).catch(fehler); };
         if ($('admneualle')) $('admneualle').onclick = function () { var m = $('admneumehr'); m.hidden = !m.hidden; this.textContent = m.hidden ? 'Alle ' + neu.length + ' anzeigen ▾' : 'Weniger anzeigen ▴'; };
-        if ($('admgesehen')) $('admgesehen').onclick = function () { try { localStorage.setItem('kz_admin_gesehen', this.getAttribute('data-neuste')); } catch (x) { } var e = $('admneu'); if (e) e.remove(); };
+        if ($('admgesehen')) $('admgesehen').onclick = function () { var t = this.getAttribute('data-neuste'); try { localStorage.setItem('kz_admin_gesehen', t); } catch (x) { } rpc('admin_gesehen_setzen', { p_t: t }).catch(function () { }); var e = $('admneu'); if (e) e.remove(); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-sprung]'), function (b) { b.onclick = function () { var z = b.getAttribute('data-sprung'); if (!z) return; if (z === '#meld' || z === '#vip' || z === '#fehler') { var e = $(z === '#meld' ? 'admmeld' : z === '#fehler' ? 'admfehler' : 'admvip'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } else adminOeffnen(z); }; });
       });
@@ -7134,6 +7134,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var nm = x.l ? '<b' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</b>' : 'Jemand';
     if (x.k === 'feedback') return '<div class="mldz">💡 ' + nm + ': „' + esc(x.x) + (String(x.x).length >= 90 ? ' …' : '') + '“</div>';
     if (x.k === 'vorschlag') return '<div class="mldz">🎮 ' + nm + ' schlägt <b>' + esc(x.x) + '</b> fürs Voting vor</div>';
+    var nm2 = function (l) { return '<b' + fs(l) + '>' + esc(prof(l).n || l) + '</b>'; };
+    if (x.k === 'kauf') {
+      var ka = String(x.x || ''), gs = ka.indexOf('geschenk:') === 0, id = gs ? ka.split(':')[1] : ka;
+      return '<div class="mldz">' + (gs ? '🎁 ' + nm + ' verschenkt <b>' + esc(kosName(id)) + '</b> an ' + nm2(ka.split(':')[2]) : '🛍️ ' + nm + ' kauft <b>' + esc(kosName(id)) + '</b>') + (+x.y ? ' <span class="leise">· ' + zahl(x.y) + ' Zeni</span>' : '') + '</div>';
+    }
+    if (x.k === 'freund') return '<div class="mldz">🤝 ' + nm + (x.y === 'g' ? ' und ' + nm2(x.x) + ' sind jetzt Freunde' : ' möchte mit ' + nm2(x.x) + ' befreundet sein') + '</div>';
+    if (x.k === 'code') return '<div class="mldz">🎟️ ' + nm + ' löst den Code <b>' + esc(x.x) + '</b> ein</div>';
+    if (x.k === 'werben') return '<div class="mldz">🌱 ' + nm + ' hat ' + nm2(x.x) + ' eingeladen' + (x.y === 'belohnt' ? ' <span class="leise">· Ziel erreicht</span>' : '') + '</div>';
+    if (x.k === 'konto') return '<div class="mldz">👋 ' + nm + ' hat sich zum ersten Mal angemeldet</div>';
+    if (x.k === 'pinn') return '<div class="mldz">📌 ' + nm + ' schreibt ' + nm2(x.x) + ' auf die Pinnwand: „' + esc(x.y) + '“</div>';
     return '<div class="mldz">🍀 ' + nm + ' hat ' + (x.x === 'jackpot' ? '🎉 den Jackpot (10.000 Zeni)' : glueckText(x.x, 0)) + ' gewonnen' + (x.x === 'vip' ? ' <span class="leise">· VIP in Twitch vergeben</span>' : '') + '</div>';
   }
   function adminMeldungen() {
