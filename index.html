@@ -1477,8 +1477,32 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--pbh); background-image: inherit; background-color: transparent; background-size: cover !important; background-position: center 40% !important; background-repeat: no-repeat !important; z-index: 0; pointer-events: none; }
     .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
     .profilseite .karte .kopf.mitbanner > .av, .profilseite .karte .kopf.mitbanner > .rwrap { margin: 0 0 0 4px !important; }
-    .profilseite .karte .kopf.mitbanner > div:last-child { padding-top: 86px; min-width: 0; }
+    .profilseite .karte .kopf.mitbanner > div:nth-child(2) { padding-top: 86px; min-width: 0; }
   }
+  .pstat { display: none; }
+  .pside { display: none; }
+  .pfeier { position: relative; z-index: 1; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; font-weight: 800; text-align: center; background: linear-gradient(135deg, rgba(255,111,168,.25), rgba(255,210,122,.2)); border: 1px solid rgba(255,210,122,.45); }
+  .pballons { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+  .pballons span { position: absolute; bottom: -90px; width: 38px; height: 48px; border-radius: 50% 50% 48% 48%; opacity: .92; animation: pballon 6s ease-in forwards; box-shadow: inset -6px -8px 0 rgba(0,0,0,.12); }
+  .pballons span::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 40px; background: rgba(255,255,255,.5); }
+  @keyframes pballon { 0% { transform: translateY(0); } 100% { transform: translateY(-120vh) translateX(30px); opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .pballons { display: none; } }
+  @media (min-width: 1100px) {
+    .profilseite .karte .kopf.mitbanner { grid-template-columns: auto 1fr auto; }
+    .pstat { display: grid; grid-template-columns: repeat(4, 104px); gap: 8px; align-self: start; padding-top: 92px; }
+    .pstat > div { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--rand); border-radius: 14px; padding: 9px 10px; text-align: center; }
+    .pstat i { font-style: normal; display: block; font-size: 16px; }
+    .pstat b { display: block; font-size: 16px !important; font-weight: 800; color: var(--hell); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pstat small { display: block; font-size: 11px; color: var(--grau); }
+    .pgrid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+    .pside { display: block; position: sticky; top: calc(70px + env(safe-area-inset-top)); background: var(--flaeche); border: 1px solid var(--rand); border-radius: 18px; padding: 4px 16px 16px; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .pside .symbole { flex-wrap: wrap; }
+    .pmain { min-width: 0; }
+    .pmain .ptabs { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; margin-top: 0; }
+    .nur-schmal { display: none; }
+    .psek .kacheln4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1400px) { .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); } }
 </style>
 </head>
 <body>
@@ -3740,18 +3764,38 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
   // 👤 Profil als eigene Seite mit Reitern (Übersicht · Erfolge · Freunde · Sammlung · Verlauf)
   var profilAkt = { l: '', tab: 'ueb' };
-  function profilSeite(login, kopf, reiter) {
+  function profilFeier(login) {
+    var g0 = daten && daten.geburtstag, hz = heuteIso(), gn = g0 && g0.tage && g0.tage[hz] ? g0.tage[hz] : (g0 && g0.tag === hz ? g0.namen || [] : []);
+    if (gn.indexOf(login) >= 0) return { art: 'geb', t: '🎂 ' + esc(prof(login).n || login) + ' hat heute Geburtstag!' };
+    var j = jubHeute().filter(function (x) { return x.l === login; })[0];
+    if (j) return { art: 'jub', t: '🎉 Heute ' + j.j + (j.j === 1 ? ' Jahr' : ' Jahre') + ' Follower von Kaze!' };
+    return null;
+  }
+  function profilBallons() {
+    var k = $('karte'); if (!k) return;
+    var f = document.createElement('div'); f.className = 'pballons'; f.setAttribute('aria-hidden', 'true');
+    var F = ['#ff6fa8', '#ffd27a', '#8fd3ff', '#b28dff', '#7be3a8', '#ff9b6a'];
+    for (var i = 0; i < 16; i++) { var b = document.createElement('span'); b.style.left = (Math.random() * 94) + '%'; b.style.background = F[i % F.length]; b.style.animationDelay = (Math.random() * 2.2) + 's'; b.style.animationDuration = (5 + Math.random() * 3) + 's'; b.style.transform = 'scale(' + (.7 + Math.random() * .6) + ')'; f.appendChild(b); }
+    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 10500);
+  }
+  function profilSeite(login, kopf, reiter, seite) {
     var name = prof(login).n || login, dz = designGueltig(login) || {};
     reiter = reiter.filter(function (x) { return x[2]; });
     var tab = profilAkt.l === login && reiter.some(function (x) { return x[0] === profilAkt.tab; }) ? profilAkt.tab : (reiter[0] || ['ueb'])[0];
-    profilAkt = { l: login, tab: tab };
+    profilAkt = { l: login, tab: tab, gef: profilAkt.gef };
     var h = (dz.h ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
     if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '"><i>' + x[1].split(' ')[0] + '</i><span>' + x[1].split(' ').slice(1).join(' ') + '</span></button>'; }).join('') + '</div>';
-    h += reiter.map(function (x) { return '<section class="psek" data-psek="' + x[0] + '"' + (x[0] === tab ? '' : ' hidden') + '>' + x[2] + '</section>'; }).join('');
+    var fe = profilFeier(login); if (fe) h = h.replace('<span></span></div>', '<span></span></div><div class="pfeier ' + fe.art + '">' + fe.t + '</div>');
+    var sek = reiter.map(function (x) { return '<section class="psek" data-psek="' + x[0] + '"' + (x[0] === tab ? '' : ' hidden') + '>' + x[2] + '</section>'; }).join('');
+    var tabsH = h.indexOf('<div class="ptabs"') >= 0 ? h.slice(h.indexOf('<div class="ptabs"')) : '';
+    if (tabsH) h = h.slice(0, h.indexOf('<div class="ptabs"'));
+    h += seite ? '<div class="pgrid"><aside class="pside">' + seite + '</aside><div class="pmain">' + tabsH + sek + '</div></div>' : tabsH + sek;
+    var schonGefeiert = profilAkt.gef === login;
     karteOeffnen(h);
     $('kartebg').className = 'karte-bg offen profilseite'; $('kartebg').scrollTop = 0;
     Array.prototype.forEach.call($('karte').querySelectorAll('[data-ptab]'), function (b) { b.onclick = function () { profilReiter(b.getAttribute('data-ptab')); }; });
     profilReiter(tab, true);
+    if (fe && !schonGefeiert) { profilAkt.gef = login; profilBallons(); }
   }
   function profilReiter(tab, still) {
     var k = $('karte'); if (!k || !k.querySelector('[data-psek="' + tab + '"]')) return;
@@ -3763,7 +3807,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function profilZeigen(login, tab) {
     if (!daten) return;
-    if (tab) profilAkt = { l: login, tab: tab };
+    if (tab) profilAkt = { l: login, tab: tab, gef: profilAkt.gef };
     if (sitzung && sitzung.name) { if (login === sitzung.name) geheimZaehler('eigen', 25, 'narziss'); else geheimMenge('profile', login, 20, 'neugierig'); }
     var sp = (daten.spieler || {})[login];
     var p = prof(login), name = p.n || login;
@@ -3790,6 +3834,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       (sitzung && sitzung.name ? '' : '<button class="ichknopf' + (ich === login ? ' ja' : '') + '" id="ichknopf" data-ich="' + esc(login) + '">' + (ich === login ? '✓ Das bist du' : '⭐ Das bin ich') + '</button>') + (eigen ? ' <button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + ' <button class="ichknopf" id="teilen">📤 Als Bild teilen</button>' + freundKnopf(login) + '</div></div>';
 
     var kopf = h.replace('<button class="zu" id="zu" aria-label="Schließen">×</button>', ''); h = '';
+    var nFr = (freunde.paare[login] || []).length, kst = [['⏱️', zahl(Math.round(wertVon(sp, 'w'))), 'Stunden'], ['💬', zahl(wertVon(sp, 'c')), 'Nachrichten'], ['🌸', wertVon(sp, 'f') > 0 ? dauerText(wertVon(sp, 'f')) : '–', 'Follower'], ['🤝', zahl(nFr), nFr === 1 ? 'Freund' : 'Freunde']];
+    kopf = kopf.replace(/<\/div><\/div>$/, '</div><div class="pstat">' + kst.map(function (x) { return '<div><i>' + x[0] + '</i><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div></div>');
     var fvor = freundeHtml(login);
     // Abzeichen (nur freigeschaltete, als Symbole)
     var hat = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); });
@@ -3804,12 +3850,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         ev.slice(0, 3).forEach(function (x) { var e = EVENTS[x.c], t = e[1] + ' – ' + e[2]; h += '<span class="sym ev" data-info="' + esc(t) + '" title="' + esc(t) + '">' + (EVBILD[x.c] ? evIcon(x.c, 30) : e[0] + '<i>' + x.g.jahr + '</i>') + '</span>'; });
         if (ev.length > 3) h += '<span class="sym mehr" data-info="' + (ev.length - 3) + ' weitere Events – siehe „Alle Erfolge anzeigen“">+' + (ev.length - 3) + '</span>';
       }
-      h += '</div><div class="syminfo" id="syminfo">Tippe auf ein Symbol für Details</div>';
+      h += '</div><div class="syminfo">Tippe auf ein Symbol für Details</div>';
     }
 
     if (sp && sp.gr && sp.gr.x) h += '<div class="gruss">💜 „' + esc(sp.gr.x) + '“<span>– Kaze' + (sp.gr.t ? ' · ' + esc(String(sp.gr.t).split('-').reverse().join('.')) : '') + '</span></div>';
     h += wochenAbzeichen(login, sp);
     h += fvor;
+    var seiteH = h; h = '<div class="nur-schmal">' + h + '</div>';
     // Ränge als 2×2-Kacheln (Details unter „Alle Erfolge anzeigen“)
     h += '<h4>🏅 RÄNGE</h4><div class="kacheln4">';
     GROSS.forEach(function (g) { if (wertVon(sp, g.k) > 0) h += grossKachel(g, sp); });
@@ -3851,7 +3898,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += '</div></div>';
     }
     h += '</div></div>';
-    profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]]);
+    profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
     freundeListeEvents(login);
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
     if ($('gestalten')) $('gestalten').onclick = function () { designEditor(login); };
@@ -3865,7 +3912,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       this.className = 'ichknopf' + (ich ? ' ja' : ''); this.textContent = ich ? '✓ Das bist du' : '⭐ Das bin ich';
       zeigen();
     };
-    Array.prototype.forEach.call(document.querySelectorAll('#karte .sym'), function (el) { el.onclick = function () { $('syminfo').textContent = el.getAttribute('data-info'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#karte .sym'), function (el) { el.onclick = function () { var b = el.closest('.psek, .pside'), z = b && b.querySelector('.syminfo'); if (z) z.textContent = el.getAttribute('data-info'); }; });
   }
   // 📤 Profilkarte als Bild (1200 × 630, passt für Discord, WhatsApp, Instagram-Story-Hintergrund)
   function bildLaden(src) {
