@@ -1743,7 +1743,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var e = (fun ? vote.ergebnisFun : vote.ergebnis) || [], max = 1; e.forEach(function (x) { if (x.stimmen > max) max = x.stimmen; });
     if (sitzung) {   // Suche oben (Idee von gojynku)
       h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Fun-, Indie- oder Partyspiel suchen …' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
-      if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Aktualisiert sich innerhalb einer Stunde.)</div>';
+      if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Das merkt die Seite nach ein paar Stunden.)</div>';
       if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎉' : ''); }).join(', ') + '</div>';
     }
     h += '<div class="liste">';
