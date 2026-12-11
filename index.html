@@ -83,6 +83,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .admwer { background: var(--flaeche2, rgba(255,255,255,.05)); border: 1px solid var(--rand); border-radius: 10px; padding: 4px 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
   .admwer.raus { opacity: .55; text-decoration: line-through; } .admwer.raus button { text-decoration: none; } .admwer small { color: var(--rosa); }
   .vowerknopf { padding: 0; font-size: inherit; } .vowerbox { margin: -4px 0 10px 54px; } .vowarnz { color: var(--rosa); font-weight: 700; }
+  .admneubox { max-height: none !important; overflow: visible !important; } .admlive { border-color: var(--rosa) !important; }
+  .vomehr { position: relative; display: inline-block; } .vomehr > summary { list-style: none; cursor: pointer; font-size: 18px; padding: 2px 10px; } .vomehr > summary::-webkit-details-marker { display: none; }
+  .vomenu { position: absolute; right: 0; top: 100%; z-index: 20; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 190px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .vomenu button { text-align: left; white-space: nowrap; } .voohne { margin-top: 10px; } .voohne > summary { cursor: pointer; list-style: none; padding: 6px 0; }
   .platz .n[data-ne] { margin-left: auto; margin-right: auto; }   /* Namenseffekte sind fit-content breit – im Podest trotzdem mittig */
   .platz .w { font-size: 13px; color: var(--grau); margin-top: 2px; }
   .platz.p1 .w { color: #ffd9e6; }
@@ -5482,6 +5486,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
   // 🏠 Heute: System & Stream (Bot, nächster Stream, Fristen) + Saisonpass auf einen Blick
   var ADM_PASS_ART = { w: ['Std. Watchtime', 1], s: ['Streams (je 30 Min.)', 0], q: ['Quests', 0], cs: ['Streams mit Chat', 0], cm: ['Chat-Nachrichten', 0], b: ['Besuchstage auf Kazetopia', 0], g: ['Glücks-Drehs', 0], se: ['Tage Besuchsserie', 0] };
+  // 🎟️ Saisonpass-Liste (eigene Admin-Seite): wer steht auf welcher Stufe und was fehlt für die nächste
+  function admPassListe(x) {
+    var p = x && x.pass;
+    if (!p || !p.liste || !p.liste.length) return '<div class="sbox"><p class="leise">Gerade läuft kein Saisonpass.</p></div>';
+    var jetzt = new Date(x.jetzt || Date.now()), tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
+    return '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · ' + p.liste.length + ' Leute dabei · Name antippen = alles zu dieser Person</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+      '<div class="admsuche"><input class="admfeld" id="passsuche" placeholder="Name suchen …" autocomplete="off" autocapitalize="none"></div>' +
+      '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
+      p.liste.map(function (z) {
+        var n = z.naechste, txt = '–', pr = 100;
+        if (n) { var art = ADM_PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
+        return '<div class="admpassz" data-pname="' + esc(String(z.l).toLowerCase()) + '"><span class="admname" data-pl="' + esc(z.l) + '">' + esc(z.l) + '</span><b>' + z.s + '</b><span><span class="admbalken"><i style="width:' + pr + '%"></i></span>' + esc(txt) + '</span></div>';
+      }).join('') + '</div></div>';
+  }
   function admHeuteBoxen(x, a) {
     if (!x) return '<div class="sbox"><p class="leise">❌ Supabase-Update 77 fehlt noch (System & Saisonpass).</p></div>';
     var jetzt = new Date(x.jetzt || Date.now()), zeilen = [];
@@ -5499,15 +5517,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       return '<div class="admsysz ' + z[0] + (z[3] ? ' klick" data-sprung="' + z[3] + '"' : '"') + '><b>' + esc(z[1]) + '</b>' + (z[2] ? '<span>' + esc(z[2]) + '</span>' : '') + (z[3] ? '<i>›</i>' : '') + '</div>';
     }).join('') + '</div></div>';
     var p = x.pass;
-    if (p && p.liste && p.liste.length) {
+    if (p && p.liste && p.liste.length) {   // 🎟️ nur kurz – die ganze Liste steht unter Zahlen → Saisonpass
       var tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · so viele Leute stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
-        '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
-        p.liste.map(function (z) {
-          var n = z.naechste, txt = '–', pr = 100;
-          if (n) { var art = ADM_PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
-          return '<div class="admpassz"><span class="admname" data-pl="' + esc(z.l) + '">' + esc(z.l) + '</span><b>' + z.s + '</b><span><span class="admbalken"><i style="width:' + pr + '%"></i></span>' + esc(txt) + '</span></div>';
-        }).join('') + '</div></div>';
+      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · ' + p.liste.length + ' Leute dabei · so viele stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+        '<div class="admfbk2"><button class="vlink" data-sprung="pass">Alle ansehen – wer steht wo und was fehlt ›</button></div></div>';
     }
     return h;
   }
@@ -5515,8 +5528,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (!$('admseite').getAttribute('data-gebaut')) admZu(); if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
     var advZeit = new Date().getMonth() >= 10;   // Advent nur im Nov./Dez. oben, sonst unter „Selten genutzt“
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
-    var ADM_N = { wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'pass', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
+    var ADM_N = { pass: '🎟️ Saisonpass', wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     admRahmen(tab, ADM_GR, ADM_N);
     var rpc = function (n, b) { return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); };
     Promise.all([rpc('admin_aufgaben').catch(function () { return {}; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
@@ -5587,7 +5600,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var neu = r[6] || [];
         if (neu.length) {
           var neuste = neu.reduce(function (q, x) { return x.t > q ? x.t : q; }, '');
-          h += '<div class="sbox admneu" id="admneu"><h3>🔔 NEU SEIT DEINEM LETZTEN BESUCH · ' + neu.length + '</h3><div class="mldbox">' + neu.slice().reverse().map(mldZeile).join('') + '</div>' +
+          var neuR = neu.slice().reverse();
+          h += '<div class="sbox admneu" id="admneu"><h3>🔔 NEU SEIT DEINEM LETZTEN BESUCH · ' + neu.length + '</h3><div class="mldbox admneubox">' + neuR.slice(0, 5).map(mldZeile).join('') + (neuR.length > 5 ? '<div id="admneumehr" hidden>' + neuR.slice(5).map(mldZeile).join('') + '</div>' : '') + '</div>' +
+            (neuR.length > 5 ? '<button class="vlink" id="admneualle">Alle ' + neuR.length + ' anzeigen ▾</button>' : '') +
             '<div class="admfbk2"><button class="vtw" id="admgesehen" data-neuste="' + esc(neuste) + '">✓ Alles gesehen</button></div></div>';
         }
         h += admHeuteBoxen(r[5], a);
@@ -5605,16 +5620,24 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         }
         if (m.length) h += '<div class="sbox" id="admmeld"><h3>🚩 GEMELDETE NACHRICHTEN</h3>' + m.map(function (x) { return '<div class="kzzeile"><b>' + esc(x.von) + ' → ' + esc(x.an) + '</b><span>„' + esc(x.text || '') + '“</span><span class="leise">' + wann(x.t) + '</span></div>'; }).join('') + '</div>';
         if (vip.length) h += '<div class="sbox" id="admvip"><h3>💎 VIP GEWONNEN</h3>' + vip.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · in Twitch vergeben, nach 1 Monat entfernen</span></div>'; }).join('') + '</div>';
-        h += '<div class="sbox"><h3>🎬 FÜR DEN STREAM</h3><p class="leise">Weihnachtsmann sofort einmal fliegen lassen – nur bei dir, ohne echte Zeni.</p><div class="admfbk2"><button class="vtw" id="santat1">🎅 Normal</button><button class="vtw" id="santat2">✨ Goldener Schlitten</button></div></div>';
+        var streamBox = '<div class="sbox' + (r[5] && r[5].live ? ' admlive' : '') + '" id="admstream"><h3>🎬 FÜR DEN STREAM' + (r[5] && r[5].live ? ' · 🔴 LIVE' : '') + '</h3><p class="leise">Weihnachtsmann sofort einmal fliegen lassen – nur bei dir, ohne echte Zeni.</p><div class="admfbk2"><button class="vtw" id="santat1">🎅 Normal</button><button class="vtw" id="santat2">✨ Goldener Schlitten</button></div></div>';
+        if (r[5] && r[5].live) { var nachZuTun = h.indexOf('</div>', h.indexOf('📋 WAS IST ZU TUN?')); var zuTunEnde = h.indexOf('<div class="sbox', h.indexOf('📋 WAS IST ZU TUN?') + 10); h = zuTunEnde > 0 ? h.slice(0, zuTunEnde) + streamBox + h.slice(zuTunEnde) : streamBox + h; }   // im Stream ganz oben
+        else h += streamBox;
         $('adm').innerHTML = h;
         [['santat1', 'normal'], ['santat2', 'gold']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setTimeout(function () { santaZeigen(x[1]); }, 300); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-feok]'), function (b) { b.onclick = function () { b.disabled = true; rpc('admin_fehler_erledigt', { p_id: Number(b.getAttribute('data-feok')) }).then(function () { adminOeffnen('start'); }).catch(fehler); }; });
         if ($('feallok')) $('feallok').onclick = function () { this.disabled = true; rpc('admin_fehler_erledigt', { p_id: null }).then(function () { adminOeffnen('start'); }).catch(fehler); };
+        if ($('admneualle')) $('admneualle').onclick = function () { var m = $('admneumehr'); m.hidden = !m.hidden; this.textContent = m.hidden ? 'Alle ' + neu.length + ' anzeigen ▾' : 'Weniger anzeigen ▴'; };
         if ($('admgesehen')) $('admgesehen').onclick = function () { try { localStorage.setItem('kz_admin_gesehen', this.getAttribute('data-neuste')); } catch (x) { } var e = $('admneu'); if (e) e.remove(); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-sprung]'), function (b) { b.onclick = function () { var z = b.getAttribute('data-sprung'); if (!z) return; if (z === '#meld' || z === '#vip' || z === '#fehler') { var e = $(z === '#meld' ? 'admmeld' : z === '#fehler' ? 'admfehler' : 'admvip'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } else adminOeffnen(z); }; });
       });
     }
+    if (tab === 'pass') rpc('admin_heute').then(function (x) {
+      $('adm').innerHTML = admPassListe(x);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
+      var ps = $('passsuche'); if (ps) ps.oninput = function () { var q = ps.value.trim().toLowerCase(); Array.prototype.forEach.call(document.querySelectorAll('[data-pname]'), function (z) { z.style.display = !q || z.getAttribute('data-pname').indexOf(q) >= 0 ? '' : 'none'; }); };
+    }).catch(fehler);
     if (tab === 'nutzung') rpc('admin_uebersicht').then(function (u) {
       var h = '<div class="sbox"><div class="plz vier"><div><b>' + zahl(u.heute) + '</b>Aufrufe heute</div><div><b>' + zahl(u.woche) + '</b>7 Tage</div><div><b>' + zahl(u.konten) + '</b>Konten (+' + u.neue7 + ')</div><div><b>' + zahl(u.kaeufe7) + '</b>Käufe 7 T.</div></div>' +
         '<div class="leise" style="margin-top:8px">💰 ' + zahl(u.zeni7) + ' Zeni im Shop ausgegeben (7 Tage) · 🍀 heute ' + u.glueckHeute + '× Glücks-Knopf' + (u.botwartet ? ' · ⏳ <b>' + u.botwartet + ' Buchungen warten auf den Bot</b>' : '') + '</div></div>';
@@ -5999,15 +6022,23 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       // Freigegebene Spiele der Kategorie, nach Stimmen – großer Gewinner-Knopf nur bei Platz 1 (bei Gleichstand bei allen Erstplatzierten)
       var liste = v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === admVoArt; }).sort(function (a, b) { return (Number(b.stimmen) || 0) - (Number(a.stimmen) || 0); });
       var top = liste.length ? (Number(liste[0].stimmen) || 0) : 0, platz = 0, vorher = -1;
-      h += liste.map(function (x, i) {
+      var zeileV = function (x, i) {
         var st = Number(x.stimmen) || 0; if (st !== vorher) { platz = i + 1; vorher = st; }
         var vorn = top > 0 && st === top;
-        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : '#' + platz) + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise"><button class="vlink vowerknopf" data-vwer="' + x.id + '">👥 ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' ▾</button><span class="vowarn" id="vowarn' + x.id + '"></span> · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
-          '<button class="' + (vorn ? 'vtw' : 'vlink') + '" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</span></div><div class="vowerbox" id="vower' + x.id + '" hidden></div>';
-      }).join('');
+        // nur das Wichtigste sichtbar – Seltenes (und Löschen) im „⋯“-Menü, damit man nichts Falsches erwischt
+        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : st ? '#' + platz : '·') + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise">' + (st ? '<button class="vlink vowerknopf" data-vwer="' + x.id + '">👥 ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' ▾</button><span class="vowarn" id="vowarn' + x.id + '"></span>' : 'noch keine Stimme') + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
+          (vorn ? '<button class="vtw" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button>' : '') +
+          '<details class="vomehr"><summary class="vlink" title="Weitere Aktionen">⋯</summary><div class="vomenu">' +
+          (vorn ? '' : '<button class="vlink" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Zum Gewinner machen</button>') +
+          '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">🚫 Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</div></details></span></div><div class="vowerbox" id="vower' + x.id + '" hidden></div>';
+      };
+      var mitSt = liste.filter(function (x) { return (Number(x.stimmen) || 0) > 0; }), ohneSt = liste.filter(function (x) { return !(Number(x.stimmen) || 0); });
+      h += mitSt.map(zeileV).join('');
+      if (ohneSt.length) h += '<details class="voohne"><summary class="vlink">Ohne Stimmen (' + ohneSt.length + ') ▾</summary>' + ohneSt.map(function (x) { return zeileV(x, 0); }).join('') + '</details>';
       if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
       $('adm').innerHTML = h;
       Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('.vomehr'), function (d) { d.addEventListener('toggle', function () { if (d.open) Array.prototype.forEach.call(document.querySelectorAll('.vomehr[open]'), function (o) { if (o !== d) o.open = false; }); }); });   // immer nur ein ⋯-Menü offen
       // 🗳️ Wer hat abgestimmt – direkt am Spiel aufklappbar („👥 X Stimmen ▾“); nur Follower zählen, Kaze kann Konten still ausschließen
       var werDaten = {}, werOffen = {};
       var werLaden = null;
