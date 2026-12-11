@@ -860,6 +860,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .adminreiter { margin: 4px 0 12px !important; justify-content: flex-start; }
   .kzzeile { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rand); font-size: 13px; flex-wrap: wrap; }
   .kzzeile b { min-width: 110px; } .kzzeile span { flex: 1; } .kzzeile .kzknoepfe { flex: none; display: flex; gap: 6px; }
+  .kzzeile .vocov { flex: 0 0 auto; }   /* sonst zieht „.kzzeile span { flex: 1 }“ das Cover riesig breit */
+  .vowerknopf, .vowarnz { white-space: nowrap; }
+  @media (max-width: 600px) { .vozeile { align-items: flex-start; } .vozeile .kzknoepfe { align-self: center; } .vozeile .kzknoepfe .vtw { padding: 8px 10px; } .vowarnz .vowarnlang { display: none; } }
   .vozeile .kztext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .vozeile .kztext b { min-width: 0; } .vozeile .kztext span { flex: none; }
   .shzeile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: inherit; color: var(--hell); background: transparent; border: 0; border-top: 1px solid var(--rand); padding: 8px 2px; cursor: pointer; }
   .shzeile.aus { opacity: .55; }
@@ -6125,7 +6128,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           werDaten = {}; (Array.isArray(l) ? l : []).forEach(function (x) { werDaten[x.id] = x; });
           Object.keys(werDaten).forEach(function (id) {
             var x = werDaten[id], raus = (x.leute || []).filter(function (p) { return !p.zaehlt; }).length, w = $('vowarn' + id);
-            if (w) w.innerHTML = raus ? ' <b class="vowarnz">⚠️ ' + raus + ' zähl' + (raus === 1 ? 't' : 'en') + ' nicht</b>' : '';
+            if (w) w.innerHTML = raus ? ' <b class="vowarnz" title="' + raus + ' Stimme(n) zählen nicht">⚠️ ' + raus + '<span class="vowarnlang"> zähl' + (raus === 1 ? 't' : 'en') + ' nicht</span></b>' : '';
             var kn = document.querySelector('[data-vwer="' + id + '"]'), z = +x.stimmen || 0; if (kn) kn.textContent = '👥 ' + z + (z === 1 ? ' Stimme' : ' Stimmen') + (werOffen[id] ? ' ▴' : ' ▾');   // gezählte Stimmen
             werBox(id);
           });
