@@ -5531,6 +5531,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'pass', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
     var ADM_N = { pass: '🎟️ Saisonpass', wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     admRahmen(tab, ADM_GR, ADM_N);
+    if (!adminOeffnen.akteKlick) { adminOeffnen.akteKlick = true; document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('#adm [data-akte]') : null; if (!t || !t.getAttribute('data-akte')) return; e.preventDefault(); admNutzer = t.getAttribute('data-akte'); adminOeffnen('nutzer'); }); }   // 👤 jeder Name → Akte
     var rpc = function (n, b) { return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); };
     Promise.all([rpc('admin_aufgaben').catch(function () { return {}; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
       var a = r[0] || {}, cl = r[1] && r[1].offen ? r[1].offen.length : 0;
@@ -5615,7 +5616,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (fe.length) {
           var FE_ART = { absturz: '💥 Absturz', server: '🛰️ Server', rauswurf: '🔑 Rauswurf', push: '🔔 Push' };
           h += '<div class="sbox" id="admfehler"><h3>⚠️ PROBLEME AUF DER SEITE · ' + fe.length + '</h3><p class="leise">Meldet die Seite selbst, wenn bei jemandem etwas schiefgeht. Schick mir (Claude) einen Screenshot, dann schaue ich es mir an.</p>' + fe.map(function (x) {
-            return '<div class="kzzeile vozeile"><div class="kztext"><b>' + (FE_ART[x.art] || esc(x.art)) + ' · ' + x.n + '×' + (x.leute ? ' · ' + x.leute + (x.leute === 1 ? ' Person' : ' Personen') : '') + '</b><span>' + esc(x.text) + '</span><span class="leise">' + esc(x.geraet || '') + (x.seite ? ' · ' + esc(x.seite) : '') + ' · zuletzt ' + wann(x.zuletzt) + ((x.logins || []).length ? ' · ' + esc(x.logins.slice(0, 3).join(', ')) : '') + '</span></div><span class="kzknoepfe"><button class="vlink" data-feok="' + x.id + '">✓ Erledigt</button></span></div>';
+            return '<div class="kzzeile vozeile"><div class="kztext"><b>' + (FE_ART[x.art] || esc(x.art)) + ' · ' + x.n + '×' + (x.leute ? ' · ' + x.leute + (x.leute === 1 ? ' Person' : ' Personen') : '') + '</b><span>' + esc(x.text) + '</span><span class="leise">' + esc(x.geraet || '') + (x.seite ? ' · ' + esc(x.seite) : '') + ' · zuletzt ' + wann(x.zuletzt) + ((x.logins || []).length ? ' · ' + x.logins.slice(0, 3).map(function (lg) { return '<span class="admname" data-akte="' + esc(lg) + '">' + esc(lg) + '</span>'; }).join(', ') : '') + '</span></div><span class="kzknoepfe"><button class="vlink" data-feok="' + x.id + '">✓ Erledigt</button></span></div>';
           }).join('') + '<div class="admfbk2"><button class="vlink" id="feallok">✓ Alle als erledigt markieren</button></div></div>';
         }
         if (m.length) h += '<div class="sbox" id="admmeld"><h3>🚩 GEMELDETE NACHRICHTEN</h3>' + m.map(function (x) { return '<div class="kzzeile"><b>' + esc(x.von) + ' → ' + esc(x.an) + '</b><span>„' + esc(x.text || '') + '“</span><span class="leise">' + wann(x.t) + '</span></div>'; }).join('') + '</div>';
@@ -5696,12 +5697,52 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       $('adm').innerHTML = '<div class="sbox"><h3>🔍 NUTZER NACHSCHLAGEN</h3><p class="leise">Für Rückfragen wie „Mein Geschenk ist nicht da“: Zeni, Besitz, Buchungen, Freunde – alles auf einen Blick.</p>' +
         '<div class="admsuche"><input class="admfeld" id="nlin" list="nlliste" placeholder="Twitch-Name, z. B. joe3000" autocomplete="off" autocapitalize="none" value="' + esc(admNutzer) + '"><button class="vtw" id="nlok">Suchen</button></div>' +
         '<datalist id="nlliste">' + Object.keys(namen).sort().map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist></div><div id="nlerg"></div>';
+      // 👤 Akte erweitern: Saisonpass, Quests dieser Woche, Votings, Fehler – damit Rückfragen ohne Datenbank-Suche gehen
+      var akteExtra = function (l) {
+        var box = document.createElement('div'); box.id = 'nlextra'; box.innerHTML = '<div class="sbox"><p class="leise">Lade Saisonpass, Quests & Votings …</p></div>'; $('nlerg').appendChild(box);
+        Promise.all([rpc('admin_nutzer_extra', { p_login: l }).catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; })]).then(function (r) {
+          if (($('nlin').value || '').trim().toLowerCase().replace(/^@/, '') !== l) return;
+          var e = r[0] || {}, ps = r[1] && r[1].pass, h = '';
+          // 🎟️ Saisonpass
+          var pz = ps && (ps.liste || []).filter(function (z) { return String(z.l).toLowerCase() === l; })[0];
+          h += '<div class="sbox"><h3>🎟️ SAISONPASS</h3>';
+          if (!ps) h += '<p class="leise">Gerade läuft kein Saisonpass.</p>';
+          else if (!pz) h += '<p class="leise">Noch nicht im Saisonpass (startet mit der ersten Watchtime in der Saison).</p>';
+          else {
+            var n = pz.naechste, txt = 'Alle Stufen geschafft 🎉', pr = 100;
+            if (n) { var art = ADM_PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = 'Für Stufe ' + (pz.s + 1) + ': ' + (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
+            h += '<div class="plz"><div><b>' + pz.s + '</b>Stufe</div></div><p><span class="admbalken"><i style="width:' + pr + '%"></i></span> ' + esc(txt) + '</p>';
+          }
+          h += '</div>';
+          // 🎯 Quests dieser Woche
+          var Q = daten && daten.quests, meine = Q && Q.pro && Q.pro[l];
+          h += '<div class="sbox"><h3>🎯 QUESTS DIESE WOCHE</h3>';
+          if (!meine || !meine.length) h += '<p class="leise">Diese Woche keine eigenen Quests (bekommt man, sobald man in der Woche im Stream war).</p>';
+          else h += meine.map(function (k, i) {
+            var q = (Q.q || {})[k] || {}, ist = +((Q.fortschritt || {})[l] || [])[i] || 0, ziel = +q.ziel || 0, ok = ziel && ist >= ziel;
+            return '<div class="kzzeile"><b>' + (ok ? '✅ ' : '') + esc(q.text || k) + '</b><span class="leise">' + (ziel ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' / ' + ziel.toLocaleString('de-DE') : '') + (q.lohn ? ' · ' + esc(q.lohn) : '') + '</span></div>';
+          }).join('');
+          var fr = Q && Q.freund && Q.freund.stand && Q.freund.stand[l];
+          if (fr) { var fz = +Q.freund.ziel || 0, fok = fz && fr.v >= fz && fr.pv >= fz; h += '<div class="kzzeile"><b>' + (fok ? '✅ ' : '') + '🤝 ' + esc(Q.freund.text || 'Freundes-Quest') + '</b><span class="leise">mit <span class="admname" data-nf="' + esc(fr.mit || '') + '">' + esc(fr.mit || '?') + '</span> · ' + (+fr.v || 0).toLocaleString('de-DE') + ' / ' + fz + ' und ' + (+fr.pv || 0).toLocaleString('de-DE') + ' / ' + fz + ' ' + esc(Q.freund.einheit || '') + '</span></div>'; }
+          h += '</div>';
+          // 🗳️ Votings
+          var sp = e.spiele || [], um = e.umfragen || [];
+          h += '<div class="sbox"><h3>🗳️ VOTINGS</h3><p class="leise">' + (e.follower_bekannt ? (e.folgt ? '✅ Folgt dir auf Twitch' : '⚠️ Folgt dir nicht – Spiele-Stimmen zählen nicht') : 'Follower-Liste noch nicht da (kommt mit Bot v20.62)') + (e.gesperrt ? ' · 🚫 von dir aus dem Spiele-Voting genommen' : '') + '</p>' +
+            (sp.length ? sp.map(function (x) { return '<div class="kzzeile"><b>🎮 ' + esc(String(x.spiel || '?').trim()) + '</b><span class="leise">' + (x.art === 'fun' ? 'Zwischendurch' : 'Story') + ' · ' + (x.zaehlt ? 'zählt' : 'zählt nicht') + '</span></div>'; }).join('') : '<p class="leise">Keine Spiele-Stimme.</p>') +
+            (um.length ? um.map(function (x) { return '<div class="kzzeile"><b>📊 ' + esc(x.wahl) + '</b><span class="leise">' + esc(x.frage) + '</span></div>'; }).join('') : '') + '</div>';
+          // ⚠️ Fehler
+          var fe = e.fehler || [];
+          if (fe.length) h += '<div class="sbox"><h3>⚠️ PROBLEME DIESER PERSON (7 TAGE)</h3>' + fe.map(function (x) { return '<div class="kzzeile"><b>' + esc(x.art) + (x.erledigt ? ' · erledigt' : '') + '</b><span>' + esc(x.text) + '</span><span class="leise">' + wann(x.zuletzt) + '</span></div>'; }).join('') + '</div>';
+          box.innerHTML = h;
+          Array.prototype.forEach.call(box.querySelectorAll('[data-nf]'), function (b) { b.onclick = function () { $('nlin').value = b.getAttribute('data-nf'); suchen(); $('nlin').scrollIntoView({ behavior: 'smooth' }); }; });
+        });
+      };
       var suchen = function () {
         var l = ($('nlin').value || '').trim().toLowerCase().replace(/^@/, ''); if (!l) return;
         admNutzer = l; $('nlerg').innerHTML = '<p class="leise">Lade …</p>';
         rpc('admin_nutzer', { p_login: l }).then(function (n) {
           var bek = n.zeni !== null || n.mitglied || (n.buchungen || []).length;
-          if (!bek) { $('nlerg').innerHTML = '<div class="sbox"><p class="leise">Zu „' + esc(l) + '“ gibt es keine Daten. Tippfehler?</p></div>'; return; }
+          if (!bek) { $('nlerg').innerHTML = '<div class="sbox"><p class="leise">Zu „' + esc(l) + '“ gibt es keine Zeni, Käufe oder Mitgliedschaft. Tippfehler? Votings & Co. stehen darunter, falls vorhanden.</p></div>'; akteExtra(l); return; }
           var eff = (+n.zeni || 0) - (+n.offen || 0), tr = n.tresor, se = n.serie;
           var trText = !tr ? '–' : tr.status === 'aktiv' ? zahl(tr.betrag) + ' bis ' + wann(tr.faellig) : tr.status === 'abgeholt' ? 'zuletzt ' + zahl(tr.betrag) + (tr.zins !== null ? ' · ' + tr.zins + ' %' : '') : esc(tr.status);
           var h = '<div class="sbox"><h3>👤 ' + esc(prof(l).n || l) + (n.mitglied ? ' · MITGLIED #' + n.mitglied.nr : ' · NICHT ANGEMELDET') + '</h3>' +
@@ -5718,6 +5759,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           h += '<div class="sbox"><h3>👥 FREUNDE (GEGENSEITIG)</h3>' + ((n.freunde || []).length ? '<div class="admchips">' + n.freunde.map(function (f) { return '<span class="admname" data-nf="' + esc(f) + '">' + esc(prof(f).n || f) + '</span>'; }).join('') + '</div>' : '<p class="leise">Keine.</p>') + '</div>';
           $('nlerg').innerHTML = h;
           Array.prototype.forEach.call(document.querySelectorAll('[data-nf]'), function (b) { b.onclick = function () { $('nlin').value = b.getAttribute('data-nf'); suchen(); $('nlin').scrollIntoView({ behavior: 'smooth' }); }; });
+          akteExtra(l);
         }).catch(function (x) { $('nlerg').innerHTML = '<div class="sbox"><p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 55 fehlt noch.' : x.message) + '</p></div>'; });
       };
       $('nlok').onclick = suchen;
@@ -6046,7 +6088,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         var box = $('vower' + id), x = werDaten[id]; if (!box) return;
         box.hidden = !werOffen[id]; if (!werOffen[id]) return;
         box.innerHTML = (x && x.leute && x.leute.length ? '<div class="admwerleute">' + x.leute.map(function (p) {
-          return '<span class="admwer' + (p.zaehlt ? '' : ' raus') + '">' + esc((prof(p.login) || {}).n || p.login || '?') + (p.folgt ? '' : ' <small>folgt nicht</small>') +
+          return '<span class="admwer' + (p.zaehlt ? '' : ' raus') + '"><span class="admname" data-akte="' + esc(p.login || '') + '">' + esc((prof(p.login) || {}).n || p.login || '?') + '</span>' + (p.folgt ? '' : ' <small>folgt nicht</small>') +
             ' <button class="vlink" data-wsperre="' + esc(p.login || '') + '" data-wan="' + (p.gesperrt ? '0' : '1') + '" title="' + (p.gesperrt ? 'Stimme wieder mitzählen' : 'Stimme still nicht mitzählen (z. B. Zweit-Account)') + '">' + (p.gesperrt ? '↺ zählen' : '✕') + '</button></span>';
         }).join('') + '</div><p class="leise">Nur Twitch-Follower zählen · ✕ = Stimme zählt still nicht (das Konto merkt nichts)</p>' : '<p class="leise">Noch keine Stimmen.</p>');
         Array.prototype.forEach.call(box.querySelectorAll('[data-wsperre]'), function (b) { b.onclick = function () {
@@ -6162,7 +6204,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           var d = String(w.woche || '').split('-');
           return '<div class="admwerspiel"><b>Woche ab ' + esc((d[2] || '') + '.' + (d[1] || '') + '.') + '</b>' + (w.clips || []).map(function (c) {
             return '<div class="admwerspiel"><span>🎬 ' + esc(c.titel || c.clip) + ' <span class="leise">von ' + esc(c.von || '?') + ' · ' + c.n + (c.n === 1 ? ' Stimme' : ' Stimmen') + '</span></span><div class="admwerleute">' +
-              (c.leute || []).map(function (l) { return '<span class="admwer">' + esc((prof(l) || {}).n || l) + '</span>'; }).join('') + '</div></div>';
+              (c.leute || []).map(function (l) { return '<span class="admwer"><span class="admname" data-akte="' + esc(l) + '">' + esc((prof(l) || {}).n || l) + '</span></span>'; }).join('') + '</div></div>';
           }).join('') + '</div>';
         }).join('') : '<p class="leise">In den letzten 3 Wochen hat niemand abgestimmt.</p>') + '</details>';
       }).catch(function () { cbox.innerHTML = '<p class="leise">Clip-Stimmen konnten nicht geladen werden.</p>'; });
