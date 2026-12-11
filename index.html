@@ -1511,6 +1511,22 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf.mitbanner > div:nth-child(2) { min-width: 0; padding-bottom: 6px; }
     .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { font-size: 34px; line-height: 1.1; }
   }
+  .pinnbox { margin-top: 6px; }
+  .pinnform textarea { width: 100%; box-sizing: border-box; background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; color: var(--hell); padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical; }
+  .pinnform textarea:focus { outline: none; border-color: var(--rosa); }
+  .pinnfuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .pinnfuss .leise { font-size: 11.5px; }
+  .pinnz { display: flex; gap: 10px; align-items: flex-start; padding: 10px; background: var(--bg); border: 1px solid var(--rand); border-radius: 14px; margin-bottom: 8px; }
+  .pinnz.wartet { border-style: dashed; opacity: .9; }
+  .pinnav .av { width: 38px; height: 38px; font-size: 15px; }
+  .pinnt { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  .pinnk { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 2px; }
+  .pinnk b { font-size: 13.5px; cursor: pointer; }
+  .pinnk .leise { font-size: 11.5px; }
+  .pinnkn { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .pinnwart { border: 1px solid rgba(255,210,122,.4); background: rgba(255,210,122,.06); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+  .pinnwart > b { display: block; font-size: 13px; color: var(--gold); margin-bottom: 8px; }
+  .pinnleer { text-align: center; margin: 10px 0; }
 </style>
 </head>
 <body>
@@ -3869,6 +3885,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += '</div>';
     var vlH = '<details class="stdet vldet" id="vl"><summary><b>📈 VERLAUF</b><span class="stsum">Entwicklung pro Stream</span><span class="stauf">▾</span></summary><div id="vlinhalt"></div></details>';
     h += stempelHtml(sp);
+    h += '<div class="pinnbox" data-pinn="' + esc(login) + '"><h4>📌 PINNWAND</h4><p class="leise">Lädt …</p></div>';
     var uebH = h; h = '';
 
     // Erfolge als Kacheln (gleicher Stil wie Ränge, inkl. nächstem Ziel)
@@ -3906,6 +3923,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += '</div>';
     profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
     freundeListeEvents(login);
+    pinnLaden(login);
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
     if ($('gestalten')) $('gestalten').onclick = function () { designEditor(login); };
     if ($('teilen')) $('teilen').onclick = function () { karteTeilen(login, this); };
@@ -5505,6 +5523,50 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         .then(function () { return meineFreundeLaden(); }).then(function () { oeffentlichLaden(); setTimeout(function () { profilZeigen(login, 'fr'); }, 500); });
     }; });
   }
+  // 📌 Pinnwand: Freunde schreiben (500 Zeni, 1× pro Woche), der Profilbesitzer gibt frei, Melden geht an Kaze
+  function pinnRpc(n, b) { return (sitzung ? sFrisch() : Promise.resolve()).then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); }
+  function pinnLaden(login) {
+    var box = document.querySelector('[data-pinn="' + login + '"]'); if (!box) return;
+    pinnRpc('pinnwand_lesen', { p_l: login }).then(function (d) { pinnZeigen(login, d || {}); })
+      .catch(function () { box.innerHTML = '<h4>📌 PINNWAND</h4><p class="leise">Konnte nicht geladen werden.</p>'; });
+  }
+  function pinnZeigen(login, d) {
+    var box = document.querySelector('[data-pinn="' + login + '"]'); if (!box) return;
+    var me = sitzung && sitzung.name, eigen = me === login, L = d.liste || [], name = esc(prof(login).n || login);
+    var offen = L.filter(function (x) { return x.s === 'offen'; }), frei = L.filter(function (x) { return x.s === 'frei'; });
+    var h = '<h4>📌 PINNWAND</h4>', dz = String(d.darf || '');
+    if (dz === 'ja') h += '<div class="pinnform"><textarea id="pinntext" maxlength="200" rows="2" placeholder="Hinterlass ' + name + ' eine Nachricht …"></textarea><div class="pinnfuss"><span class="leise" id="pinninfo">' + name + ' entscheidet, ob sie erscheint · abgelehnt = Zeni zurück</span><button class="vtw" id="pinnsend">📌 Anheften · 500 Zeni</button></div></div>';
+    else if (dz === 'eigen') h += '<p class="leise">Deine Freunde können dir hier etwas hinterlassen. Du entscheidest, was erscheint.</p>';
+    else if (dz === 'freunde') h += '<p class="leise">Nur Freunde von ' + name + ' können hier schreiben.</p>';
+    else if (dz === 'anmelden') h += '<p class="leise">Melde dich an, um Freunden etwas auf die Pinnwand zu schreiben.</p>';
+    else if (dz.indexOf('woche:') === 0) h += '<p class="leise">Du hast hier diese Woche schon geschrieben – wieder ab ' + esc(dz.slice(6)) + '.</p>';
+    var zeile = function (x) {
+      var knopf = '';
+      if (x.s === 'offen' && eigen) knopf = '<button class="vtw" data-pja="' + x.id + '">✓ Anzeigen</button><button class="vlink" data-pnein="' + x.id + '">✕ Ablehnen</button>';
+      else if (eigen || x.von === me) knopf = '<button class="vlink" data-pweg="' + x.id + '" title="Löschen">🗑️</button>';
+      else if (me) knopf = '<button class="vlink" data-pmeldp="' + x.id + '">🚩</button>';
+      return '<div class="pinnz' + (x.s === 'offen' ? ' wartet' : '') + '"><span class="pinnav"' + dl(x.von) + '>' + bild(x.von) + '</span><div class="pinnt"><div class="pinnk"><b' + fs(x.von) + dl(x.von) + '>' + esc(prof(x.von).n || x.von) + '</b><span class="leise">' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + (x.s === 'offen' && !eigen ? ' · ⏳ wartet auf Freigabe' : '') + '</span></div><div>' + esc(x.x) + '</div></div><div class="pinnkn">' + knopf + '</div></div>';
+    };
+    if (eigen && offen.length) h += '<div class="pinnwart"><b>⏳ ' + offen.length + (offen.length === 1 ? ' Eintrag wartet' : ' Einträge warten') + ' auf deine Freigabe</b>' + offen.map(zeile).join('') + '</div>';
+    if (!eigen) h += offen.map(zeile).join('');
+    h += frei.length ? frei.map(zeile).join('') : (offen.length ? '' : '<p class="leise pinnleer">Noch keine Einträge.</p>');
+    box.innerHTML = h;
+    var neu = function () { pinnLaden(login); };
+    var fehl = function (el) { return function (x) { if (el) { el.disabled = false; } var i = $('pinninfo'); if (i) i.textContent = '❌ ' + x.message; else alertToast(x.message); }; };
+    if ($('pinnsend')) $('pinnsend').onclick = function () {
+      var b = this, t = $('pinntext').value.trim();
+      if (t.length < 3) { $('pinninfo').textContent = 'Bitte etwas schreiben.'; return; }
+      if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = 'Für 500 Zeni anheften?'; return; }
+      b.disabled = true; pinnRpc('pinnwand_schreiben', { p_an: login, p_text: t }).then(neu).catch(fehl(b));
+    };
+    var bind = function (attr, f) { Array.prototype.forEach.call(box.querySelectorAll('[' + attr + ']'), function (b) { b.onclick = function (e) { e.stopPropagation(); f(b, Number(b.getAttribute(attr))); }; }); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-l]'), function (k) { k.onclick = function (e) { e.stopPropagation(); profilZeigen(k.getAttribute('data-l'), 'ueb'); }; });
+    bind('data-pja', function (b, id) { b.disabled = true; pinnRpc('pinnwand_entscheiden', { p_id: id, p_frei: true }).then(neu).catch(fehl(b)); });
+    bind('data-pnein', function (b, id) { b.disabled = true; pinnRpc('pinnwand_entscheiden', { p_id: id, p_frei: false }).then(neu).catch(fehl(b)); });
+    bind('data-pweg', function (b, id) { if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = 'Löschen?'; return; } b.disabled = true; pinnRpc('pinnwand_loeschen', { p_id: id }).then(neu).catch(fehl(b)); });
+    bind('data-pmeldp', function (b, id) { if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = '🚩 Melden?'; return; } b.disabled = true; pinnRpc('pinnwand_melden', { p_id: id }).then(neu).catch(fehl(b)); });
+  }
+  function alertToast(m) { try { console.log(m); } catch (e) { } }
   function freundeFenster(login) { profilZeigen(login, 'fr'); }
   function freundeEvents(login) {
     if (sitzung && !freunde.meine) meineFreundeLaden().then(function () { if ($('kartebg').className.indexOf('offen') >= 0 && location.hash === '#profil=' + encodeURIComponent(login)) profilZeigen(login); });
@@ -5793,7 +5855,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if ((u.werben || []).length) h += '<div class="sbox"><h3>🌱 GEWORBEN</h3>' + u.werben.map(function (w) { return '<div class="kzzeile"><b>' + esc(w.g) + '</b><span>von ' + esc(w.w) + '</span><span class="leise">' + (w.s === 'belohnt' ? '✅' : w.s === 'abgelehnt' ? '✖️' : '⏳ wartet') + '</span></div>'; }).join('') + '</div>';
       var gross = (u.glueck || []).filter(function (g) { return g.g !== 'vip'; });
       if (gross.length) h += '<div class="sbox"><h3>🍀 GROSSE GLÜCKS-GEWINNE</h3>' + gross.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span>' + glueckText(g.g, g.z) + '</span><span class="leise">' + esc(g.d) + '</span></div>'; }).join('') + '</div>';
-      rpc('admin_meldungen').then(function (m) { var el = $('adm'); if (!el || !(m || []).length) return; el.insertAdjacentHTML('afterbegin', '<div class="sbox"><h3>🚩 GEMELDETE NACHRICHTEN</h3>' + m.map(function (x) { return '<div class="kzzeile"><b>' + esc(x.von) + ' → ' + esc(x.an) + '</b><span>„' + esc(x.text || '') + '“</span><span class="leise">' + wann(x.t) + '</span></div>'; }).join('') + '<p class="leise">Gemeldete Nachrichten sieht der Empfänger nicht mehr. Bei Problemen kannst du im Protokoll nachsehen oder die Person ansprechen.</p></div>'); }).catch(function () { });
+      rpc('admin_meldungen').then(function (m) { var el = $('adm'); if (!el || !(m || []).length) return; el.insertAdjacentHTML('afterbegin', '<div class="sbox"><h3>🚩 GEMELDETE NACHRICHTEN</h3>' + m.map(function (x) { return '<div class="kzzeile"><b>' + (x.art === 'pinn' ? '📌 ' : '🎁 ') + esc(x.von) + ' → ' + esc(x.an) + '</b><span>„' + esc(x.text || '') + '“</span><span class="leise">' + wann(x.t) + '</span>' + (x.art === 'pinn' ? '<button class="vtw" data-apinn="' + x.id + '" data-frei="1">↺ Zeigen</button><button class="vlink" data-apinn="' + x.id + '" data-frei="0">🗑️ Löschen</button>' : '') + '</div>'; }).join('') + '<p class="leise">Gemeldete Nachrichten und Pinnwand-Einträge sind ausgeblendet, bis du entscheidest. Geschenk-Nachrichten sieht der Empfänger nicht mehr.</p></div>'); Array.prototype.forEach.call(document.querySelectorAll('[data-apinn]'), function (b) { b.onclick = function () { b.disabled = true; rpc('admin_pinnwand', { p_id: +b.dataset.apinn, p_frei: b.dataset.frei === '1' }).then(function () { b.closest('.kzzeile').remove(); }); }; }); }).catch(function () { });
       $('adm').innerHTML = h;
       [['santat1', 'normal'], ['santat2', 'gold']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setTimeout(function () { santaZeigen(x[1]); }, 300); }; });
       rpc('admin_bereiche').then(function (b) {
