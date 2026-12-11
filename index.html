@@ -1558,6 +1558,22 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vglb { height: 8px; border-radius: 99px; background: var(--lila); overflow: hidden; opacity: .9; }
   .vglb i { display: block; height: 100%; background: var(--rosa2); border-radius: 99px 0 0 99px; }
   .vglfazit { text-align: center; margin: 10px 0 0; font-size: 13.5px; }
+  img.emo { width: 26px; height: 26px; vertical-align: -7px; margin: 0 1px; }
+  .emoleiste { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; padding: 4px 0 2px; margin-top: 4px; }
+  .emoleiste button { flex: 0 0 auto; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 3px; cursor: pointer; line-height: 0; }
+  .emoleiste button:hover { background: var(--flaeche); border-color: var(--rand); }
+  .emoleiste img { width: 28px; height: 28px; }
+  .reak { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+  .reak:empty { display: none; }
+  .reakc, .reakplus { display: inline-flex; align-items: center; gap: 4px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 999px; padding: 2px 8px 2px 4px; font-size: 12px; font-weight: 800; color: var(--hell); cursor: pointer; }
+  .reakc img { width: 20px; height: 20px; }
+  .reakc.an { border-color: var(--rosa); background: color-mix(in srgb, var(--rosa) 18%, var(--flaeche)); }
+  .reakplus { padding: 3px 9px; color: var(--grau); }
+  .reakpick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px; background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; padding: 6px; }
+  .reakpick[hidden] { display: none; }
+  .reakpick button { background: transparent; border: 0; padding: 3px; border-radius: 8px; cursor: pointer; line-height: 0; }
+  .reakpick button:hover { background: var(--flaeche); }
+  .reakpick img { width: 30px; height: 30px; }
 </style>
 </head>
 <body>
@@ -2395,7 +2411,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var t = '';
     karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>💜 Danke sagen</b><div class="kk">an ' + esc(prof(von).n || von) + ' · geht nur einmal</div></div></div>' +
       '<div class="gsvorschl">' + DANKE_VORSCHLAG.map(function (v) { return '<button data-dkv="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>' +
-      '<textarea class="admfeld" id="dktext" maxlength="100" rows="2" placeholder="Schreib ein kurzes Danke …"></textarea><div class="leise" id="dkzahl" style="text-align:right">0/100</div>' +
+      '<textarea class="admfeld" id="dktext" maxlength="100" rows="2" placeholder="Schreib ein kurzes Danke …"></textarea>' + emoLeiste('dktext') + '<div class="leise" id="dkzahl" style="text-align:right">0/100</div>' +
       '<div class="edknoepfe"><button class="vtw" id="dkok">💜 Senden</button><button class="vlink" id="dkab">Abbrechen</button></div><p class="leise" id="dkinfo"></p></div>');
     $('dkab').onclick = posteingangOeffnen;
     $('dktext').oninput = function () { $('dkzahl').textContent = this.value.length + '/100'; };
@@ -2442,7 +2458,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += '<p style="font-size:16px;margin:12px 0 4px">' + (gewaehlt ? '<b>' + esc(a.name) + '</b> an <b>' + esc(prof(gewaehlt).n || gewaehlt) + '</b> für <b>' + zahl(pg) + ' Zeni</b>?' : 'Wähl einen Freund aus.') + '</p>';
     h += '<p class="leise">' + (gsAktiv('geschenk') ? '🎁 <b>Dein Geschenk-Gutschein ist aktiv:</b> kein Aufpreis, du zahlst nur den Shoppreis (' + zahl(pg) + ' Zeni).' : 'Geschenke kosten 25 % mehr als der Shoppreis (' + zahl(preisVon(a)) + ' → ' + zahl(pg) + ' Zeni).') + ' Du kannst <b>1 Geschenk pro Woche</b> machen, an Freunde ab 14 Tagen Freundschaft mit mindestens 10 Std. Watchtime. Zeni selbst kann man nicht verschenken.</p>';
     h += '<h4>NACHRICHT (FREIWILLIG)</h4><div class="gsvorschl">' + GS_VORSCHLAG.map(function (v) { return '<button data-gsv="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>' +
-      '<textarea class="admfeld" id="gstext" maxlength="100" rows="2" placeholder="z. B. Genieß deinen neuen Titel, ich hoffe er gefällt dir :)">' + esc(gsText) + '</textarea><div class="leise" id="gszahl" style="text-align:right">' + gsText.length + '/100</div>';
+      '<textarea class="admfeld" id="gstext" maxlength="100" rows="2" placeholder="z. B. Genieß deinen neuen Titel, ich hoffe er gefällt dir :)">' + esc(gsText) + '</textarea>' + emoLeiste('gstext') + '<div class="leise" id="gszahl" style="text-align:right">' + gsText.length + '/100</div>';
     h += '<p class="gsregel">⚠️ Handel gegen echtes Geld ist verboten und führt zum Ausschluss aus Kazetopia.</p>';
     h += '<div class="edknoepfe"><button class="vtw" id="gsok"' + (gewaehlt ? '' : ' disabled') + '>🎁 Verschenken</button><button class="vlink" id="gsab">Abbrechen</button></div><p class="leise" id="gsinfo"></p></div>';
     karteOeffnen(h);
@@ -3091,6 +3107,49 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (weg && neuste <= weg) return '';
     return '<div class="sbox fbneu" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald etwas Neues umgesetzt wurde">✕</button><h3>✨ NEU DANK EUREM FEEDBACK</h3>' + fbNeu.map(function (x) { return '<div class="z"' + dl(x.l) + '>' + bild(x.l) + '<span class="nm">' + esc(x.x) + '<small class="leise">Idee von ' + esc(prof(x.l).n || x.l) + '</small></span></div>'; }).join('') + '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
+  // 😄 Relaxo-Emotes: als Bild anzeigen, Leiste zum Einfügen, Reaktionen
+  function emoListe() { return ((daten && daten.emotes) || []).filter(function (e) { return /^kazees[A-Za-z0-9_]+$/.test(e.n) && e.b; }); }
+  function emotify(html) {
+    var m = {}; emoListe().forEach(function (e) { m[e.n] = e.b; });
+    return String(html).replace(/\b(kazees[A-Za-z0-9_]+)\b/g, function (w) { return m[w] ? '<img class="emo" src="' + esc(sicher(m[w])) + '" alt="' + w + '" title="' + w + '">' : w; });
+  }
+  function emoLeiste(ziel) {
+    var L = emoListe(); if (!L.length) return '';
+    return '<div class="emoleiste" data-emoziel="' + ziel + '">' + L.map(function (e) { return '<button type="button" data-emo="' + esc(e.n) + '" title="' + esc(e.n) + '"><img loading="lazy" src="' + esc(sicher(e.b)) + '" alt=""></button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.emoleiste [data-emo]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var t = document.getElementById(b.closest('.emoleiste').getAttribute('data-emoziel')); if (!t) return;
+    var w = b.getAttribute('data-emo'), a = t.selectionStart == null ? t.value.length : t.selectionStart, e = t.selectionEnd == null ? a : t.selectionEnd;
+    var vor = t.value.slice(0, a), nach = t.value.slice(e), ein = (vor && !/\s$/.test(vor) ? ' ' : '') + w + ' ';
+    var max = +t.getAttribute('maxlength') || 9999; if ((vor + ein + nach).length > max) return;
+    t.value = vor + ein + nach; var p = (vor + ein).length; t.focus(); try { t.setSelectionRange(p, p); } catch (x) { }
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  }, true);
+  function reakHtml(ziel) { return '<div class="reak" data-reak="' + ziel + '"></div>'; }
+  function reakLaden(root) {
+    var els = root ? root.querySelectorAll('[data-reak]') : []; if (!els.length) return;
+    var z = Array.prototype.map.call(els, function (e) { return e.getAttribute('data-reak'); });
+    pinnRpc('reaktionen', { p_ziele: z }).then(function (d) { Array.prototype.forEach.call(els, function (el) { reakFuellen(el, d || {}); }); }).catch(function () { });
+  }
+  function reakFuellen(el, d) {
+    var z = el.getAttribute('data-reak'), n = (d.n || {})[z] || {}, ich = (d.ich || {})[z], m = {};
+    emoListe().forEach(function (e) { m[e.n] = e.b; });
+    var h = Object.keys(n).filter(function (k) { return m[k]; }).sort(function (a, b) { return n[b] - n[a]; }).map(function (k) { return '<button class="reakc' + (ich === k ? ' an' : '') + '" data-rk="' + esc(k) + '" title="' + esc(k) + '"><img src="' + esc(sicher(m[k])) + '" alt="">' + n[k] + '</button>'; }).join('');
+    if (sitzung && sitzung.name) {
+      var top = emoListe().slice().sort(function (a, b) { return (b.w || 0) - (a.w || 0); }).slice(0, 16);
+      h += '<button class="reakplus" data-rplus title="Mit einem Emote reagieren">＋🙂</button><div class="reakpick" hidden>' + top.map(function (e) { return '<button data-rk="' + esc(e.n) + '" title="' + esc(e.n) + '"><img loading="lazy" src="' + esc(sicher(e.b)) + '" alt=""></button>'; }).join('') + '</div>';
+    }
+    el.innerHTML = h;
+    var p = el.querySelector('[data-rplus]');
+    if (p) p.onclick = function (e) { e.stopPropagation(); var k = el.querySelector('.reakpick'); k.hidden = !k.hidden; };
+    Array.prototype.forEach.call(el.querySelectorAll('[data-rk]'), function (b) { b.onclick = function (e) {
+      e.stopPropagation(); if (!sitzung || !sitzung.name) { einloggenFragen(); return; }
+      b.disabled = true;
+      pinnRpc('reagieren', { p_ziel: z, p_emote: b.getAttribute('data-rk') }).then(function () { return pinnRpc('reaktionen', { p_ziele: [z] }); }).then(function (d2) { reakFuellen(el, d2 || {}); }).catch(function () { b.disabled = false; });
+    }; });
+  }
   // ✨ Neu auf Kazetopia: Kazes eigene Neuigkeiten (Admin → 🔔 Push), 14 Tage sichtbar, wegklickbar bis zur nächsten Neuigkeit
   var kazNeu = null;
   function kazNeuLaden() {
@@ -3101,7 +3160,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!kazNeu || !kazNeu.length) return '';
     var neuste = kazNeu[0].t, weg = ''; try { weg = localStorage.getItem('kz_kazneu_weg') || ''; } catch (e) { }
     if (weg && neuste <= weg) return '';
-    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + esc(x.x) + '<small class="leise">Kaze · ' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small></span></div>'; }).join('') + '</div>';
+    setTimeout(function () { var k = document.querySelector('.fbneu[data-schl="kz_kazneu_weg"]'); if (k) reakLaden(k); }, 0);
+    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + emotify(esc(x.x)) + '<small class="leise">Kaze · ' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small>' + reakHtml('n:' + x.id) + '</span></div>'; }).join('') + '</div>';
   }
   function votingBox(kl) {
     var vt = daten.voting || [];
@@ -5619,7 +5679,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var me = sitzung && sitzung.name, eigen = me === login, L = d.liste || [], name = esc(prof(login).n || login);
     var offen = L.filter(function (x) { return x.s === 'offen'; }), frei = L.filter(function (x) { return x.s === 'frei'; });
     var h = '<h4>📌 PINNWAND</h4>', dz = String(d.darf || ''), gratis = !d.preis;
-    if (dz === 'ja') h += '<div class="pinnform"><textarea id="pinntext" maxlength="200" rows="2" placeholder="Hinterlass ' + name + ' eine Nachricht …"></textarea><div class="pinnfuss"><span class="leise" id="pinninfo">' + name + ' entscheidet, ob sie erscheint' + (gratis ? ' · 1× pro Woche' : ' · abgelehnt = Zeni zurück') + '</span><button class="vtw" id="pinnsend">📌 Anheften · ' + (gratis ? 'kostenlos' : '500 Zeni') + '</button></div></div>';
+    if (dz === 'ja') h += '<div class="pinnform"><textarea id="pinntext" maxlength="200" rows="2" placeholder="Hinterlass ' + name + ' eine Nachricht …"></textarea>' + emoLeiste('pinntext') + '<div class="pinnfuss"><span class="leise" id="pinninfo">' + name + ' entscheidet, ob sie erscheint' + (gratis ? ' · 1× pro Woche' : ' · abgelehnt = Zeni zurück') + '</span><button class="vtw" id="pinnsend">📌 Anheften · ' + (gratis ? 'kostenlos' : '500 Zeni') + '</button></div></div>';
     else if (dz === 'eigen') h += '<p class="leise">' + (gratis ? 'Alle Angemeldeten können dir hier kostenlos etwas hinterlassen (1× pro Woche).' : 'Deine Freunde können dir hier etwas hinterlassen.') + ' Du entscheidest, was erscheint.</p>';
     else if (dz === 'freunde') h += '<p class="leise">Nur Freunde von ' + name + ' können hier schreiben.</p>';
     else if (dz === 'anmelden') h += '<p class="leise">' + (gratis ? 'Melde dich an, um ' + name + ' etwas auf die Pinnwand zu schreiben.' : 'Melde dich an, um Freunden etwas auf die Pinnwand zu schreiben.') + '</p>';
@@ -5629,12 +5689,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (x.s === 'offen' && eigen) knopf = '<button class="vtw" data-pja="' + x.id + '">✓ Anzeigen</button><button class="vlink" data-pnein="' + x.id + '">✕ Ablehnen</button>';
       else if (eigen || x.von === me) knopf = '<button class="vlink" data-pweg="' + x.id + '" title="Löschen">🗑️</button>';
       else if (me) knopf = '<button class="vlink" data-pmeldp="' + x.id + '">🚩</button>';
-      return '<div class="pinnz' + (x.s === 'offen' ? ' wartet' : '') + '"><span class="pinnav"' + dl(x.von) + '>' + bild(x.von) + '</span><div class="pinnt"><div class="pinnk"><b' + fs(x.von) + dl(x.von) + '>' + esc(prof(x.von).n || x.von) + '</b><span class="leise">' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + (x.s === 'offen' && !eigen ? ' · ⏳ wartet auf Freigabe' : '') + '</span></div><div>' + esc(x.x) + '</div></div><div class="pinnkn">' + knopf + '</div></div>';
+      return '<div class="pinnz' + (x.s === 'offen' ? ' wartet' : '') + '"><span class="pinnav"' + dl(x.von) + '>' + bild(x.von) + '</span><div class="pinnt"><div class="pinnk"><b' + fs(x.von) + dl(x.von) + '>' + esc(prof(x.von).n || x.von) + '</b><span class="leise">' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + (x.s === 'offen' && !eigen ? ' · ⏳ wartet auf Freigabe' : '') + '</span></div><div>' + emotify(esc(x.x)) + '</div>' + (x.s === 'frei' ? reakHtml('p:' + x.id) : '') + '</div><div class="pinnkn">' + knopf + '</div></div>';
     };
     if (eigen && offen.length) h += '<div class="pinnwart"><b>⏳ ' + offen.length + (offen.length === 1 ? ' Eintrag wartet' : ' Einträge warten') + ' auf deine Freigabe</b>' + offen.map(zeile).join('') + '</div>';
     if (!eigen) h += offen.map(zeile).join('');
     h += frei.length ? frei.map(zeile).join('') : (offen.length ? '' : '<p class="leise pinnleer">Noch keine Einträge.</p>');
     box.innerHTML = h;
+    reakLaden(box);
     var neu = function () { pinnLaden(login); };
     var fehl = function (el) { return function (x) { if (el) { el.disabled = false; } var i = $('pinninfo'); if (i) i.textContent = '❌ ' + x.message; else alertToast(x.message); }; };
     if ($('pinnsend')) $('pinnsend').onclick = function () {
@@ -6080,7 +6141,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var A = { live: '🔴 Live', update: '📢 Update', tresor: '🔐 Tresor', serie: '🔥 Serie', glueck: '🍀 Glück', rueckblick: '📊 Rückblick', post: '📬 Post', zeitung: '📰 Zeitung' };
       $('adm').innerHTML = '<div class="sbox"><div class="plz vier"><div><b>' + zahl(p.leute) + '</b>Leute</div><div><b>' + zahl(p.geraete) + '</b>Geräte</div><div><b>' + zahl((p.arten || {}).live || 0) + '</b>🔴 Live an</div><div><b>' + zahl((p.arten || {}).update || 0) + '</b>📢 Update an</div></div></div>' +
         '<div class="sbox"><h3>✨ NEUIGKEIT AUF DER STARTSEITE</h3><p class="leise">Erscheint 14 Tage oben auf der Startseite (max. 3 gleichzeitig). Keine Codes hier – die sieht jeder.</p>' +
-        '<textarea class="admfeld" id="neutext" maxlength="120" rows="2" placeholder="z. B. 🎨 Neu im Shop: 4 Winter-Banner"></textarea><label class="leise" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="neupush"> Auch als Push senden</label><div class="admfbk2"><button class="vtw" id="neusend">✨ Veröffentlichen</button><span class="leise" id="neuinfo"></span></div><div id="neuliste"></div></div>' +
+        '<textarea class="admfeld" id="neutext" maxlength="120" rows="2" placeholder="z. B. 🎨 Neu im Shop: 4 Winter-Banner"></textarea>' + emoLeiste('neutext') + '<label class="leise" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="neupush"> Auch als Push senden</label><div class="admfbk2"><button class="vtw" id="neusend">✨ Veröffentlichen</button><span class="leise" id="neuinfo"></span></div><div id="neuliste"></div></div>' +
         '<div class="sbox"><h3>📢 NUR PUSH</h3><p class="leise">Für Codes &amp; Grüße – erscheint nicht auf der Startseite. Geht an alle mit „📢 Neu auf Kazetopia“. Höchstens ein Update-Push pro Tag – nur für echte Neuigkeiten.</p>' +
         '<textarea class="admfeld" id="pushtext" maxlength="120" rows="2" placeholder="z. B. 🔐 Neu: der Zeni-Tresor – schließ Zeni ein und hol dir Zins!"></textarea><div class="admfbk2"><button class="vtw" id="pushsend">📢 Senden</button><span class="leise" id="pushinfo"></span></div></div>' +
         '<div class="sbox"><h3>📜 ZULETZT GESENDET</h3>' + ((p.letzte || []).map(function (x) { return '<div class="admpush"><div class="admpushk"><b>' + (A[x.art] || x.art) + '</b><span class="leise">' + wann(x.t) + (x.ok ? '' : ' ⏳') + '</span></div><div>' + esc(x.text) + '</div></div>'; }).join('') || '<p class="leise">Noch nichts.</p>') + '<p class="leise">🔐 Tresor, 🔥 Serie und 🍀 Glück gehen automatisch an die, die es eingeschaltet haben. Live geht automatisch beim Streamstart.</p></div>';
@@ -7516,11 +7577,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var melden = g.gm ? '<small class="leise"> · 🚩 gemeldet</small>' : ' <button class="vlink pmeld" data-pmeld="' + g.id + '">🚩 Melden</button>';
       if (g.r === 'aus') {
         if (!g.d) return;
-        e.push({ id: 'gd:' + g.id, t: g.t, art: 'danke', an: g.von, text: '💜 <b>' + wer + '</b> sagt Danke für ' + ty + ' <b>' + esc(kosName(g.a)) + '</b>:<span class="pmsg">„' + esc(g.d) + '“' + melden + '</span>' });
+        e.push({ id: 'gd:' + g.id, t: g.t, art: 'danke', an: g.von, text: '💜 <b>' + wer + '</b> sagt Danke für ' + ty + ' <b>' + esc(kosName(g.a)) + '</b>:<span class="pmsg">„' + emotify(esc(g.d)) + '“' + melden + '</span>' });
         return;
       }
-      var txt = '🎁 <b>' + wer + '</b> hat dir ' + ty + ' <b>' + esc(kosName(g.a)) + '</b> geschenkt!' + (g.n ? '<span class="pmsg">„' + esc(g.n) + '“' + melden + '</span>' : '') +
-        (g.d ? '<span class="leise" style="display:block">Du hast Danke gesagt: „' + esc(g.d) + '“</span>' : '<span style="display:block;margin-top:6px"><button class="vtw" data-pdanke="' + g.id + '" data-pvon="' + esc(g.von) + '">💜 Danke sagen</button></span>');
+      var txt = '🎁 <b>' + wer + '</b> hat dir ' + ty + ' <b>' + esc(kosName(g.a)) + '</b> geschenkt!' + (g.n ? '<span class="pmsg">„' + emotify(esc(g.n)) + '“' + melden + '</span>' : '') +
+        (g.d ? '<span class="leise" style="display:block">Du hast Danke gesagt: „' + emotify(esc(g.d)) + '“</span>' : '<span style="display:block;margin-top:6px"><button class="vtw" data-pdanke="' + g.id + '" data-pvon="' + esc(g.von) + '">💜 Danke sagen</button></span>');
       e.push({ id: 'gs:' + g.id, t: g.t, art: 'geschenk', an: g.von, text: txt });
     });
     // 💌 Persönliche Post von Kaze (optional mit Zeni)
@@ -7529,7 +7590,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     });
     // 📌 Pinnwand: neue Einträge bei mir, Freigabe/Ablehnung meiner Einträge
     (post.pinn || []).forEach(function (p) {
-      if (p.ich === 'an' && p.s === 'offen') e.push({ id: 'pw:' + p.id + ':o', t: p.t, art: 'pinn', an: p.an, text: '📌 <b>' + esc(prof(p.von).n || p.von) + '</b> hat dir etwas auf die Pinnwand geschrieben – gib es frei:<span class="pmsg">„' + esc(p.x) + '“</span>' });
+      if (p.ich === 'an' && p.s === 'offen') e.push({ id: 'pw:' + p.id + ':o', t: p.t, art: 'pinn', an: p.an, text: '📌 <b>' + esc(prof(p.von).n || p.von) + '</b> hat dir etwas auf die Pinnwand geschrieben – gib es frei:<span class="pmsg">„' + emotify(esc(p.x)) + '“</span>' });
       if (p.ich === 'von' && p.s === 'frei') e.push({ id: 'pw:' + p.id + ':f', t: p.t, art: 'pinn', an: p.an, text: '📌 <b>' + esc(prof(p.an).n || p.an) + '</b> hat deinen Pinnwand-Eintrag freigegeben' });
       if (p.ich === 'von' && p.s === 'abgelehnt') e.push({ id: 'pw:' + p.id + ':a', t: p.t, an: p.an, text: '📌 <b>' + esc(prof(p.an).n || p.an) + '</b> hat deinen Pinnwand-Eintrag abgelehnt' + (p.an === 'kazenity' ? '' : ' – deine 500 Zeni sind zurück') });
     });
