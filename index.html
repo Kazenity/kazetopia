@@ -1540,6 +1540,24 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .pstb span { color: var(--grau); white-space: nowrap; }
   .pstb b { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
   .pstb img { width: 26px; height: 26px; }
+  .pvgl { margin: 0 0 14px; padding: 12px 16px 14px; }
+  .vglkopf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .vglkopf h4 { margin: 0 !important; text-align: center; }
+  .vglkopf span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .vglkopf span.r { justify-content: flex-end; }
+  .vglkopf .av { width: 34px; height: 34px; font-size: 14px; flex-shrink: 0; }
+  .vglkopf b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .vglz { display: grid; grid-template-columns: minmax(70px, 1fr) 2fr minmax(70px, 1fr); align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--rand); }
+  .vglw { font-weight: 800; font-size: 14px; color: var(--grau); white-space: nowrap; }
+  .vglw.r { text-align: right; }
+  .vglw.sieg { color: var(--hell); }
+  .vglw.sieg::after { content: ' 👑'; font-size: 11px; }
+  .vglw.r.sieg::after { content: ''; }
+  .vglw.r.sieg::before { content: '👑 '; font-size: 11px; }
+  .vglm small { display: block; text-align: center; font-size: 11.5px; color: var(--grau); margin-bottom: 4px; }
+  .vglb { height: 8px; border-radius: 99px; background: var(--lila); overflow: hidden; opacity: .9; }
+  .vglb i { display: block; height: 100%; background: var(--rosa2); border-radius: 99px 0 0 99px; }
+  .vglfazit { text-align: center; margin: 10px 0 0; font-size: 13.5px; }
 </style>
 </head>
 <body>
@@ -3879,7 +3897,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += '<div class="kopf' + (dz.h || bannerStil(login) ? ' design' : '') + (dz.h ? ' bg-' + dz.h : '') + (bannerStil(login) ? ' mitbanner' : '') + '"' + bannerStil(login) + '>' + avatarMitRahmen(login) + '<div><b' + fs(login) + '>' + esc(name) + '</b>' + (dz.t ? '<div class="titel">« ' + esc(dz.t) + ' »</div>' : '') +
       (r ? '<div class="rang">' + r[1] + ' ' + esc(r[2]) + '</div>' : '') + (rolle(login) ? ' <div class="rang rolle">' + ROLLE[rolle(login)][0] + ' ' + ROLLE[rolle(login)][1] + '</div>' : '') + (sp.tier >= 2 ? ' <div class="rang tier t' + sp.tier + '">' + (sp.tier === 3 ? '👑 Tier-3-Sub' : '💜 Tier-2-Sub') + '</div>' : '') +
       '<div class="kk">⚡ Kampfkraft <b>' + zahl(kk) + '</b>' + (kk > 9000 ? ' · über 9000!' : '') + (platz ? ' · Watchtime-Platz ' + platz : '') + (sp.ds ? ' · 🔥 ' + sp.ds + ' am Stück' : '') + (advAktiv() && advBaeume[login] ? ' · 🎄 ' + advBaeume[login] + '/24 Türchen' : '') + '</div>' + rivale(platz, std) +
-      (sitzung && sitzung.name ? '' : '<button class="ichknopf' + (ich === login ? ' ja' : '') + '" id="ichknopf" data-ich="' + esc(login) + '">' + (ich === login ? '✓ Das bist du' : '⭐ Das bin ich') + '</button>') + (eigen ? ' <button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + ' <button class="ichknopf" id="teilen">📤 Als Bild teilen</button>' + freundKnopf(login) + '</div></div>';
+      (sitzung && sitzung.name ? '' : '<button class="ichknopf' + (ich === login ? ' ja' : '') + '" id="ichknopf" data-ich="' + esc(login) + '">' + (ich === login ? '✓ Das bist du' : '⭐ Das bin ich') + '</button>') + (eigen ? ' <button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + ' <button class="ichknopf" id="teilen">📤 Als Bild teilen</button>' + freundKnopf(login) + vglKnopf(login) + '</div></div>';
 
     var kopf = h.replace('<button class="zu" id="zu" aria-label="Schließen">×</button>', ''); h = '';
     var fvor = freundeHtml(login);
@@ -3956,6 +3974,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH, pinnH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
     freundeListeEvents(login);
     pinnLaden(login);
+    if ($('vglknopf')) $('vglknopf').onclick = function (e) { e.stopPropagation(); vglUmschalten(login); };
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
     if ($('gestalten')) $('gestalten').onclick = function () { designEditor(login); };
     if ($('teilen')) $('teilen').onclick = function () { karteTeilen(login, this); };
@@ -5501,6 +5520,39 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function meineFreundeLaden() {
     if (!sitzung) return Promise.resolve(null);
     return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_freunde', { method: 'POST', body: {} }); }).then(function (r) { freunde.meine = r || { ich: [], mich: [] }; return freunde.meine; }).catch(function () { return null; });
+  }
+  // ⚔️ Mit mir vergleichen
+  function vglKnopf(login) {
+    if (!sitzung || !sitzung.name || sitzung.name === login || !(daten.spieler || {})[sitzung.name] || rolle(login) === 'streamer') return '';
+    return ' <button class="ichknopf" id="vglknopf">⚔️ Mit mir vergleichen</button>';
+  }
+  function vglHtml(login) {
+    var ich = sitzung.name, A = (daten.spieler || {})[ich] || {}, B = (daten.spieler || {})[login] || {};
+    var abz = function (sp) { return ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); }).length; };
+    var fr = function (l) { return (freunde.paare[l] || []).length; };
+    var Z = [
+      ['⏱️', 'Watchtime', wertVon(A, 'w'), wertVon(B, 'w'), function (v) { return zahl(Math.round(v)) + ' Std.'; }],
+      ['💬', 'Nachrichten', wertVon(A, 'c'), wertVon(B, 'c'), zahl],
+      ['🌸', 'Follower seit', wertVon(A, 'f'), wertVon(B, 'f'), function (v) { return v > 0 ? dauerText(v) : '–'; }],
+      ['⭐', 'Sub-Monate', wertVon(A, 's'), wertVon(B, 's'), zahl],
+      ['🏅', 'Abzeichen', abz(A), abz(B), zahl],
+      ['🤝', 'Freunde', fr(ich), fr(login), zahl]
+    ];
+    var vorn = 0, hinten = 0;
+    var zeilen = Z.map(function (z) {
+      var a = +z[2] || 0, b = +z[3] || 0, sum = a + b, pa = sum ? Math.round(a / sum * 100) : 50;
+      if (a > b) vorn++; else if (b > a) hinten++;
+      return '<div class="vglz"><div class="vglw' + (a > b ? ' sieg' : '') + '">' + z[4](a) + '</div><div class="vglm"><small>' + z[0] + ' ' + z[1] + '</small><div class="vglb"><i style="width:' + pa + '%"></i></div></div><div class="vglw r' + (b > a ? ' sieg' : '') + '">' + z[4](b) + '</div></div>';
+    }).join('');
+    var nm = esc(prof(login).n || login);
+    var fazit = vorn > hinten ? '🏆 Du liegst in <b>' + vorn + ' von ' + Z.length + '</b> Bereichen vorne' : hinten > vorn ? '⚔️ ' + nm + ' liegt in <b>' + hinten + ' von ' + Z.length + '</b> Bereichen vorne' : '🤝 Gleichstand – ' + vorn + ' zu ' + hinten;
+    return '<div class="psek pvgl" id="pvgl"><div class="vglkopf"><span>' + bild(ich) + '<b' + fs(ich) + '>Du</b></span><h4>⚔️ VERGLEICH</h4><span class="r"><b' + fs(login) + '>' + nm + '</b>' + bild(login) + '</span></div>' + zeilen + '<p class="vglfazit">' + fazit + '</p></div>';
+  }
+  function vglUmschalten(login) {
+    var da = $('pvgl'); if (da) { da.remove(); return; }
+    var k = $('karte'), ziel = k && (k.querySelector('.pgrid') || k.querySelector('.ptabs') || k.querySelector('.psek')); if (!ziel) return;
+    ziel.insertAdjacentHTML('beforebegin', vglHtml(login));
+    var b = $('pvgl'); if (b) $('kartebg').scrollTo({ top: Math.max(0, b.offsetTop - 70), behavior: 'smooth' });
   }
   function freundKnopf(login) {
     if (!sitzung || !sitzung.name || sitzung.name === login) return '';
