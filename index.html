@@ -82,6 +82,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 .admwerspiel { margin-top: 12px; } .admwerleute { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .admwer { background: var(--flaeche2, rgba(255,255,255,.05)); border: 1px solid var(--rand); border-radius: 10px; padding: 4px 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
   .admwer.raus { opacity: .55; text-decoration: line-through; } .admwer.raus button { text-decoration: none; } .admwer small { color: var(--rosa); }
+  .vowerknopf { padding: 0; font-size: inherit; } .vowerbox { margin: -4px 0 10px 54px; } .vowarnz { color: var(--rosa); font-weight: 700; }
   .platz .n[data-ne] { margin-left: auto; margin-right: auto; }   /* Namenseffekte sind fit-content breit – im Podest trotzdem mittig */
   .platz .w { font-size: 13px; color: var(--grau); margin-top: 2px; }
   .platz.p1 .w { color: #ffd9e6; }
@@ -6001,32 +6002,40 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += liste.map(function (x, i) {
         var st = Number(x.stimmen) || 0; if (st !== vorher) { platz = i + 1; vorher = st; }
         var vorn = top > 0 && st === top;
-        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : '#' + platz) + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise">' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
-          '<button class="' + (vorn ? 'vtw' : 'vlink') + '" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</span></div>';
+        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : '#' + platz) + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise"><button class="vlink vowerknopf" data-vwer="' + x.id + '">👥 ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' ▾</button><span class="vowarn" id="vowarn' + x.id + '"></span> · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
+          '<button class="' + (vorn ? 'vtw' : 'vlink') + '" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button><button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</span></div><div class="vowerbox" id="vower' + x.id + '" hidden></div>';
       }).join('');
       if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
       $('adm').innerHTML = h;
       Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
-      // 🗳️ Wer hat abgestimmt – nur Follower zählen, einzelne Konten kann Kaze still ausschließen (merkt das Konto nicht)
-      var wbox = document.createElement('div'); wbox.className = 'sbox'; wbox.id = 'admwer'; $('adm').appendChild(wbox);
-      var werLaden = function () {
-        rpc('admin_voting_stimmen').then(function (l) {
-          l = (Array.isArray(l) ? l : []).filter(function (x) { return (x.art === 'fun' ? 'fun' : 'story') === admVoArt; });
-          var raus = 0; l.forEach(function (x) { (x.leute || []).forEach(function (p) { if (!p.zaehlt) raus++; }); });
-          wbox.innerHTML = '<details' + (raus ? ' open' : '') + '><summary><b>🗳️ WER HAT ABGESTIMMT</b> <span class="leise">· ' + (raus ? raus + ' Stimme' + (raus === 1 ? '' : 'n') + ' zählen nicht' : 'alle Stimmen zählen') + '</span></summary>' +
-            '<p class="leise">Es zählen nur Stimmen von Twitch-Followern. Kommt dir ein Konto komisch vor (z. B. Zweit-Account), tipp auf „Zählt nicht“ – still, das Konto merkt davon nichts.</p>' +
-            (l.length ? l.map(function (x) {
-              return '<div class="admwerspiel"><b>' + esc(x.spiel || '?') + '</b> <span class="leise">· ' + x.stimmen + ' zählen</span><div class="admwerleute">' + (x.leute || []).map(function (p) {
-                return '<span class="admwer' + (p.zaehlt ? '' : ' raus') + '">' + esc(p.login || '?') + (p.folgt ? '' : ' <small>folgt nicht</small>') +
-                  ' <button class="vlink" data-wsperre="' + esc(p.login || '') + '" data-wan="' + (p.gesperrt ? '0' : '1') + '">' + (p.gesperrt ? 'Wieder zählen' : 'Zählt nicht') + '</button></span>';
-              }).join('') + '</div></div>';
-            }).join('') : '<p class="leise">Noch keine Stimmen.</p>') + '</details>';
-          Array.prototype.forEach.call(wbox.querySelectorAll('[data-wsperre]'), function (b) { b.onclick = function () {
-            b.disabled = true;
-            rpc('admin_voting_sperre', { p_login: b.getAttribute('data-wsperre'), p_an: b.getAttribute('data-wan') === '1' }).then(werLaden).catch(function () { b.disabled = false; alert('Ging nicht – bitte nochmal.'); });
-          }; });
-        }).catch(function () { wbox.innerHTML = '<p class="leise">Abstimmende konnten nicht geladen werden.</p>'; });
+      // 🗳️ Wer hat abgestimmt – direkt am Spiel aufklappbar („👥 X Stimmen ▾“); nur Follower zählen, Kaze kann Konten still ausschließen
+      var werDaten = {}, werOffen = {};
+      var werLaden = null;
+      var werBox = function (id) {
+        var box = $('vower' + id), x = werDaten[id]; if (!box) return;
+        box.hidden = !werOffen[id]; if (!werOffen[id]) return;
+        box.innerHTML = (x && x.leute && x.leute.length ? '<div class="admwerleute">' + x.leute.map(function (p) {
+          return '<span class="admwer' + (p.zaehlt ? '' : ' raus') + '">' + esc((prof(p.login) || {}).n || p.login || '?') + (p.folgt ? '' : ' <small>folgt nicht</small>') +
+            ' <button class="vlink" data-wsperre="' + esc(p.login || '') + '" data-wan="' + (p.gesperrt ? '0' : '1') + '" title="' + (p.gesperrt ? 'Stimme wieder mitzählen' : 'Stimme still nicht mitzählen (z. B. Zweit-Account)') + '">' + (p.gesperrt ? '↺ zählen' : '✕') + '</button></span>';
+        }).join('') + '</div><p class="leise">Nur Twitch-Follower zählen · ✕ = Stimme zählt still nicht (das Konto merkt nichts)</p>' : '<p class="leise">Noch keine Stimmen.</p>');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-wsperre]'), function (b) { b.onclick = function () {
+          b.disabled = true;
+          rpc('admin_voting_sperre', { p_login: b.getAttribute('data-wsperre'), p_an: b.getAttribute('data-wan') === '1' }).then(werLaden).catch(function () { b.disabled = false; alert('Ging nicht – bitte nochmal.'); });
+        }; });
       };
+      werLaden = function () {
+        return rpc('admin_voting_stimmen').then(function (l) {
+          werDaten = {}; (Array.isArray(l) ? l : []).forEach(function (x) { werDaten[x.id] = x; });
+          Object.keys(werDaten).forEach(function (id) {
+            var x = werDaten[id], raus = (x.leute || []).filter(function (p) { return !p.zaehlt; }).length, w = $('vowarn' + id);
+            if (w) w.innerHTML = raus ? ' <b class="vowarnz">⚠️ ' + raus + ' zähl' + (raus === 1 ? 't' : 'en') + ' nicht</b>' : '';
+            werBox(id);
+          });
+        }).catch(function () { });
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vwer]'), function (b) { b.onclick = function () {
+        var id = b.getAttribute('data-vwer'); werOffen[id] = !werOffen[id]; b.textContent = b.textContent.replace(/[▾▴]$/, werOffen[id] ? '▴' : '▾'); werBox(id);
+      }; });
       werLaden();
       } catch (fx) { fehler(fx); return; }
       Array.prototype.forEach.call(document.querySelectorAll('[data-vakt]'), function (b) { b.onclick = function () {
@@ -6115,7 +6124,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (fe.length) h += '<div class="sbox"><h3>🗂️ ZULETZT ENTSCHIEDEN</h3>' + fe.map(function (x) { return zeile(x, false); }).join('') + '</div>';
       $('adm').innerHTML = h;
       // 🗳️ Clip-Voting: wer hat für welchen Clip gestimmt (letzte 3 Wochen, nur für Kaze)
-      var cbox = document.createElement('div'); cbox.className = 'sbox'; $('adm').appendChild(cbox);
+      var cbox = document.createElement('div'); cbox.className = 'sbox'; $('adm').insertBefore(cbox, $('adm').firstChild);   // oben, aufklappbar – kein Runterscrollen
       rpc('admin_clip_stimmen').then(function (W) {
         W = Array.isArray(W) ? W : [];
         cbox.innerHTML = '<details><summary><b>🗳️ CLIP-VOTING – WER HAT GESTIMMT</b> <span class="leise">· letzte 3 Wochen</span></summary>' + (W.length ? W.map(function (w) {
