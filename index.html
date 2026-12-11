@@ -3346,7 +3346,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   var appPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); appPrompt = e; if (reiter === 'start' && !$('appkarte') && appZeigen()) zeigen(); });
   window.addEventListener('appinstalled', function () { appPrompt = null; try { localStorage.setItem('kz_app', 'drin'); } catch (x) { } var el = $('appkarte'); if (el) el.remove(); });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') try { navigator.serviceWorker.register('sw.js'); } catch (x) { }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') try { var swr = navigator.serviceWorker.register('sw.js'); if (swr && swr.catch) swr.catch(function () { }); } catch (x) { }   // manche Handy-Browser blockieren Service Worker – dann eben ohne (kein Fehler)
   function istApp() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
   // 🔄 In der Homescreen-App gibt es keinen Neu-laden-Knopf: (1) ganz oben nach unten ziehen = neu laden,
   //    (2) nach über 10 Min. im Hintergrund lädt die App beim Zurückkommen selbst neu – außer man tippt gerade etwas
