@@ -1452,7 +1452,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .ptabs::-webkit-scrollbar { display: none; }
   .ptab i { font-style: normal; margin-right: 5px; }
   .ptab { flex: 0 0 auto; background: var(--flaeche); border: 1px solid var(--rand); color: var(--grau); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
-  .ptab.an { background: linear-gradient(135deg, var(--rosa2), var(--lila)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px var(--glow); }
+  .ptab.an { background: var(--rosa2); border-color: var(--rosa2); color: #fff; }
   .psek { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 18px; padding: 4px 16px 16px; }
   .psek > h4:first-child, .psek > :first-child h4 { margin-top: 14px; }
   .psek > .symbole:first-child, .psek > .fbox:first-child, .psek > .fziel:first-child, .psek > .stdet:first-child { margin-top: 14px; }
@@ -1499,7 +1499,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   /* Profilkopf: Banner läuft weich in die Seite aus */
   @media (max-width: 759px) { .profilseite .karte { --pbh: calc((100vw - 32px) * .33 + 70px); } }
   .profilseite .karte .kopf.mitbanner { position: relative; overflow: visible; background-size: 0 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 18px 18px 0 0; padding: calc(var(--pbh) - 120px) 4px 6px 12px !important; margin: 4px 0 6px !important; }
-  .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--pbh); background-image: inherit; background-size: cover; background-position: center 40%; background-repeat: no-repeat; z-index: 0; pointer-events: none; border-radius: 18px 18px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); }
+  .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: min(var(--pbh), 100%); background-image: inherit; background-size: cover; background-position: center 40%; background-repeat: no-repeat; z-index: 0; pointer-events: none; border-radius: 18px 18px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); }
   .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
   .profilseite .karte .kopf.mitbanner .kk, .profilseite .karte .kopf.mitbanner .titel { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8) !important; }
   .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { font-size: 26px; text-shadow: 0 2px 12px rgba(0,0,0,.8) !important; }
@@ -3903,7 +3903,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       });
       h += '</div></div>';
     }
-    h += '</div></div>';
+    h += '</div>';
     profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]], '<h4>🪪 STECKBRIEF</h4>' + seiteH);
     freundeListeEvents(login);
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
