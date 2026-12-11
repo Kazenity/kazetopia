@@ -1451,6 +1451,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .profilseite .karte .kopf.mitbanner { background-size: 100% auto !important; padding-top: max(92px, calc((min(880px, 100vw) - 32px) * .33 - 44px)) !important; border-radius: 18px; }
   .ptabs { position: sticky !important; top: calc(57px + env(safe-area-inset-top)); z-index: 5 !important; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 12px; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .ptabs::-webkit-scrollbar { display: none; }
+  .ptab i { font-style: normal; margin-right: 5px; }
   .ptab { flex: 0 0 auto; background: var(--flaeche); border: 1px solid var(--rand); color: var(--grau); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
   .ptab.an { background: linear-gradient(135deg, var(--rosa2), var(--lila)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px var(--glow); }
   .psek { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 18px; padding: 4px 16px 16px; }
@@ -1458,6 +1459,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .psek > .symbole:first-child, .psek > .fbox:first-child, .psek > .fziel:first-child, .psek > .stdet:first-child { margin-top: 14px; }
   .psek .vldet > summary { pointer-events: none; }
   .psek .vldet > summary .stauf { display: none; }
+  @media (max-width: 600px) {
+    .ptabs { gap: 4px; overflow: visible; }
+    .ptab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px 6px; border-radius: 14px; font-size: 10.5px; letter-spacing: -.1px; }
+    .ptab i { margin: 0; font-size: 17px; line-height: 1.1; }
+    .ptab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
   @media (min-width: 760px) {
     .profilseite .karte { padding: 0 24px 10px; }
     .ptop, .ptabs { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
@@ -1465,7 +1472,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf > div:last-child > b:first-child { font-size: 24px; }
     .psek { padding: 6px 22px 20px; }
     .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); }
-    .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start; padding: calc((min(880px, 100vw) - 40px) * .33 - 72px) 20px 18px 36px !important; }
+    .profilseite .karte { max-width: 1200px; --pbh: min(calc((min(1200px, 100vw) - 56px) * .33), 300px); }
+    .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start; background-size: 0 0 !important; overflow: hidden; padding: calc(var(--pbh) - 72px) 20px 18px 36px !important; }
+    .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--pbh); background-image: inherit; background-color: transparent; background-size: cover !important; background-position: center 40% !important; background-repeat: no-repeat !important; z-index: 0; pointer-events: none; }
+    .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
     .profilseite .karte .kopf.mitbanner > .av, .profilseite .karte .kopf.mitbanner > .rwrap { margin: 0 0 0 4px !important; }
     .profilseite .karte .kopf.mitbanner > div:last-child { padding-top: 86px; min-width: 0; }
   }
@@ -3736,7 +3746,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var tab = profilAkt.l === login && reiter.some(function (x) { return x[0] === profilAkt.tab; }) ? profilAkt.tab : (reiter[0] || ['ueb'])[0];
     profilAkt = { l: login, tab: tab };
     var h = (dz.h ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
-    if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '"><i>' + x[1].split(' ')[0] + '</i><span>' + x[1].split(' ').slice(1).join(' ') + '</span></button>'; }).join('') + '</div>';
     h += reiter.map(function (x) { return '<section class="psek" data-psek="' + x[0] + '"' + (x[0] === tab ? '' : ' hidden') + '>' + x[2] + '</section>'; }).join('');
     karteOeffnen(h);
     $('kartebg').className = 'karte-bg offen profilseite'; $('kartebg').scrollTop = 0;
