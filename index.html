@@ -3062,7 +3062,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!kazNeu || !kazNeu.length) return '';
     var neuste = kazNeu[0].t, weg = ''; try { weg = localStorage.getItem('kz_kazneu_weg') || ''; } catch (e) { }
     if (weg && neuste <= weg) return '';
-    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + esc(x.x) + '<small class="leise">' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small></span></div>'; }).join('') + '</div>';
+    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + esc(x.x) + '<small class="leise">Kaze · ' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small></span></div>'; }).join('') + '</div>';
   }
   function votingBox(kl) {
     var vt = daten.voting || [];
@@ -7383,7 +7383,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     }; });
   }
   // 📬 Posteingang: Freundschaftsanfragen, angenommene Anfragen, neue Erfolge, Einladungen, Wunsch leistbar, Glücks-Knopf
-  var post = { werbung: null, feedback: null, geschenke: null, kaze: null, zeit: 0 };
+  var post = { werbung: null, feedback: null, geschenke: null, kaze: null, pinn: null, zeit: 0 };
   function postGelesen() { try { return JSON.parse(localStorage.getItem('kz_post_' + sitzung.name) || '{}'); } catch (x) { return {}; } }
   function postMerken(g) { try { var k = Object.keys(g); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete g[x]; }); localStorage.setItem('kz_post_' + sitzung.name, JSON.stringify(g)); } catch (x) { } }
   function erfolgeFuer(l) {
@@ -7436,6 +7436,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     (post.kaze || []).forEach(function (k) {
       e.push({ id: 'kp:' + k.id, t: k.t, text: '💌 <b>Post von Kaze:</b><span class="pmsg">„' + esc(k.x) + '“</span>' + ((+k.z || 0) > 0 ? '<span style="display:block;margin-top:4px"><b>+' + zahl(k.z) + ' Zeni</b></span>' : '') });
     });
+    // 📌 Pinnwand: neue Einträge bei mir, Freigabe/Ablehnung meiner Einträge
+    (post.pinn || []).forEach(function (p) {
+      if (p.ich === 'an' && p.s === 'offen') e.push({ id: 'pw:' + p.id + ':o', t: p.t, art: 'pinn', an: p.an, text: '📌 <b>' + esc(prof(p.von).n || p.von) + '</b> hat dir etwas auf die Pinnwand geschrieben – gib es frei:<span class="pmsg">„' + esc(p.x) + '“</span>' });
+      if (p.ich === 'von' && p.s === 'frei') e.push({ id: 'pw:' + p.id + ':f', t: p.t, art: 'pinn', an: p.an, text: '📌 <b>' + esc(prof(p.an).n || p.an) + '</b> hat deinen Pinnwand-Eintrag freigegeben' });
+      if (p.ich === 'von' && p.s === 'abgelehnt') e.push({ id: 'pw:' + p.id + ':a', t: p.t, an: p.an, text: '📌 <b>' + esc(prof(p.an).n || p.an) + '</b> hat deinen Pinnwand-Eintrag abgelehnt' + (p.an === 'kazenity' ? '' : ' – deine 500 Zeni sind zurück') });
+    });
     (post.werbung || []).forEach(function (w) {
       e.push({ id: 'wk:' + w.l, t: w.t, an: w.l, text: '🌱 <b>' + esc(prof(w.l).n || w.l) + '</b> ist über deinen Einladungslink gekommen' + (w.s === 'wartet' ? ' – nach 5 Std. und 20 Nachrichten bekommst du 10.000 Zeni' : '') });
       if (w.s === 'belohnt') e.push({ id: 'wb:' + w.l, t: w.b || w.t, an: w.l, text: '🎉 <b>' + esc(prof(w.l).n || w.l) + '</b> hat das Ziel erreicht – du bekommst <b>10.000 Zeni</b>' });
@@ -7463,8 +7469,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var c = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_feedbacks', { method: 'POST', body: {} }); }).then(function (r) { post.feedback = r || []; }).catch(function () { });
     var d = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_geschenke', { method: 'POST', body: {} }); }).then(function (r) { post.geschenke = r || []; }).catch(function () { });
     var dk = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_kaze_post', { method: 'POST', body: {} }); }).then(function (r) { post.kaze = r || []; }).catch(function () { });
+    var dp = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_pinnwand_post', { method: 'POST', body: {} }); }).then(function (r) { post.pinn = r || []; }).catch(function () { });
     var w = wuenscheLaden(); umfragenLaden();
-    Promise.all([a, b, c, d, dk, w]).then(fertig);
+    Promise.all([a, b, c, d, dk, dp, w]).then(fertig);
   }
   function posteingangOeffnen() {
     if (!sitzung) { einloggenFragen(); return; }
@@ -7473,7 +7480,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     function wann(t) { if (!t) return ''; var d = new Date(t), m = Math.round((Date.now() - d) / 60000); return m < 60 ? 'vor ' + Math.max(1, m) + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); }
     var h = '<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>📬 Posteingang</b><div class="kk">Was es Neues für dich gibt</div></div></div>' +
       (e.length ? e.map(function (x) { return '<div class="posteintrag' + (g[x.id] ? ' gelesen' : '') + '"><button class="pweg" data-pweg="' + esc(x.id) + '" aria-label="Löschen" title="Löschen">×</button><div class="pt">' + x.text + '<span class="leise">' + wann(x.t) + '</span></div>' +
-        (x.art === 'anfrage' ? '<div class="pk"><button class="vtw" data-pa="' + esc(x.an) + '">Annehmen</button><button class="vlink" data-pab="' + esc(x.an) + '">Ablehnen</button></div>' : x.art === 'shop' ? '<div class="pk"><button class="vtw" data-pgeh="shop">Zum Shop</button></div>' : x.art === 'glueck' ? '<div class="pk"><button class="vtw" data-pgeh="start">Drücken</button></div>' : x.art === 'geschenk' ? '<div class="pk"><button class="vtw" data-panl>Jetzt anlegen</button><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : x.an ? '<div class="pk"><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : '') + '</div>'; }).join('')
+        (x.art === 'anfrage' ? '<div class="pk"><button class="vtw" data-pa="' + esc(x.an) + '">Annehmen</button><button class="vlink" data-pab="' + esc(x.an) + '">Ablehnen</button></div>' : x.art === 'shop' ? '<div class="pk"><button class="vtw" data-pgeh="shop">Zum Shop</button></div>' : x.art === 'glueck' ? '<div class="pk"><button class="vtw" data-pgeh="start">Drücken</button></div>' : x.art === 'pinn' ? '<div class="pk"><button class="vtw" data-ppinn="' + esc(x.an) + '">Zur Pinnwand</button></div>' : x.art === 'geschenk' ? '<div class="pk"><button class="vtw" data-panl>Jetzt anlegen</button><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : x.an ? '<div class="pk"><button class="vlink" data-pprof="' + esc(x.an) + '">Profil</button></div>' : '') + '</div>'; }).join('')
         : '<p class="leise">Gerade nichts Neues. Hier landen Freundschaftsanfragen, neue Erfolge und Neuigkeiten zu deinen Einladungen.</p>') + '</div>';
     h = h.replace(/<\/div>$/, '<div class="pallweg">' + (e.length ? '<button class="vlink" id="pallweg">🗑️ Alle löschen</button>' : '') + '<button class="vlink" id="pverlauf">🔔 Zuletzt gesendete Pushes</button></div></div>');
     karteOeffnen(h);
@@ -7484,6 +7491,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     Array.prototype.forEach.call(document.querySelectorAll('[data-pa]'), function (b) { b.onclick = function () { b.disabled = true; sFrisch().then(function () { return sbFetch('/rest/v1/rpc/freund_setzen', { method: 'POST', body: { p_an: b.getAttribute('data-pa'), p_an_aus: true } }); }).then(neuLaden).catch(function (x) { b.textContent = '❌'; }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pab]'), function (b) { b.onclick = function () { b.disabled = true; sFrisch().then(function () { return sbFetch('/rest/v1/rpc/freund_ablehnen', { method: 'POST', body: { p_von: b.getAttribute('data-pab') } }); }).then(neuLaden).catch(function (x) { b.textContent = '❌'; }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pgeh]'), function (b) { b.onclick = function () { profilZu(); geheZu(b.getAttribute('data-pgeh')); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ppinn]'), function (b) { b.onclick = function () { var wer = b.getAttribute('data-ppinn'); profilZeigen(wer, 'ueb'); setTimeout(function () { var p = document.querySelector('[data-pinn="' + wer + '"]'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-panl]'), function (b) { b.onclick = function () { designEditor(sitzung.name); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pprof]'), function (b) { b.onclick = function () { profilZeigen(b.getAttribute('data-pprof')); }; });
     if ($('pverlauf')) $('pverlauf').onclick = function () { pushVerlaufDialog(true); };
