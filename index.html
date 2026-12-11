@@ -5716,7 +5716,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           else {
             var n = pz.naechste, txt = 'Alle Stufen geschafft 🎉', pr = 100;
             if (n) { var art = ADM_PASS_ART[n.art] || [n.art, 0], ist = +n.ist || 0, ziel = +n.ziel || 0; pr = ziel ? Math.min(100, Math.round(ist / ziel * 100)) : 100; txt = 'Für Stufe ' + (pz.s + 1) + ': ' + (art[1] ? ist.toLocaleString('de-DE', { maximumFractionDigits: 1 }) : Math.floor(ist)) + ' / ' + ziel + ' ' + art[0]; }
-            h += '<div class="plz"><div><b>' + pz.s + '</b>Stufe</div></div><p><span class="admbalken"><i style="width:' + pr + '%"></i></span> ' + esc(txt) + '</p>';
+            h += '<div class="plz"><div><b>' + pz.s + '</b>Stufe</div></div><p><span class="admbalken" style="display:inline-block;width:140px;vertical-align:middle;margin-right:8px"><i style="width:' + pr + '%"></i></span>' + esc(txt) + '</p>';
           }
           h += '</div>';
           // 🎯 Quests dieser Woche
