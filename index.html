@@ -79,6 +79,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .platz { margin-top: 12px; }
   .platz .n { font-weight: 800; font-size: 15px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .platz.p1 .n { font-size: 17px; }
+.admwerspiel { margin-top: 12px; } .admwerleute { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .admwer { background: var(--flaeche2, rgba(255,255,255,.05)); border: 1px solid var(--rand); border-radius: 10px; padding: 4px 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .admwer.raus { opacity: .55; text-decoration: line-through; } .admwer.raus button { text-decoration: none; } .admwer small { color: var(--rosa); }
   .platz .n[data-ne] { margin-left: auto; margin-right: auto; }   /* Namenseffekte sind fit-content breit – im Podest trotzdem mittig */
   .platz .w { font-size: 13px; color: var(--grau); margin-top: 2px; }
   .platz.p1 .w { color: #ffd9e6; }
@@ -1650,7 +1653,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       ]);
       var b = s ? Promise.all([
         sbFetch('/rest/v1/stimmen?select=vorschlag,art').then(function (r) { vote.meine = {}; (r || []).forEach(function (x) { vote.meine[x.art || 'story'] = x.vorschlag; }); }),
-        sbFetch('/rest/v1/vorschlaege?select=id,spiel,art&freigegeben=eq.false').then(function (r) { vote.offen = r || []; })
+        sbFetch('/rest/v1/vorschlaege?select=id,spiel,art&freigegeben=eq.false').then(function (r) { vote.offen = r || []; }),
+        sbFetch('/rest/v1/rpc/mein_voting_status', { method: 'POST', body: {} }).then(function (r) { vote.folgt = r && r.folgt; }).catch(function () { vote.folgt = null; })
       ]) : Promise.resolve();
       return Promise.all([a, b]);
     }).catch(function (e) { vote.fehler = e.message || 'Voting gerade nicht erreichbar.'; if (!vote.ergebnis) vote.ergebnis = []; });
@@ -1739,6 +1743,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var e = (fun ? vote.ergebnisFun : vote.ergebnis) || [], max = 1; e.forEach(function (x) { if (x.stimmen > max) max = x.stimmen; });
     if (sitzung) {   // Suche oben (Idee von gojynku)
       h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Fun-, Indie- oder Partyspiel suchen …' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
+      if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Aktualisiert sich innerhalb einer Stunde.)</div>';
       if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎉' : ''); }).join(', ') + '</div>';
     }
     h += '<div class="liste">';
@@ -6002,6 +6007,27 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
       $('adm').innerHTML = h;
       Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
+      // 🗳️ Wer hat abgestimmt – nur Follower zählen, einzelne Konten kann Kaze still ausschließen (merkt das Konto nicht)
+      var wbox = document.createElement('div'); wbox.className = 'sbox'; wbox.id = 'admwer'; $('adm').appendChild(wbox);
+      var werLaden = function () {
+        rpc('admin_voting_stimmen').then(function (l) {
+          l = (Array.isArray(l) ? l : []).filter(function (x) { return (x.art === 'fun' ? 'fun' : 'story') === admVoArt; });
+          var raus = 0; l.forEach(function (x) { (x.leute || []).forEach(function (p) { if (!p.zaehlt) raus++; }); });
+          wbox.innerHTML = '<details' + (raus ? ' open' : '') + '><summary><b>🗳️ WER HAT ABGESTIMMT</b> <span class="leise">· ' + (raus ? raus + ' Stimme' + (raus === 1 ? '' : 'n') + ' zählen nicht' : 'alle Stimmen zählen') + '</span></summary>' +
+            '<p class="leise">Es zählen nur Stimmen von Twitch-Followern. Kommt dir ein Konto komisch vor (z. B. Zweit-Account), tipp auf „Zählt nicht“ – still, das Konto merkt davon nichts.</p>' +
+            (l.length ? l.map(function (x) {
+              return '<div class="admwerspiel"><b>' + esc(x.spiel || '?') + '</b> <span class="leise">· ' + x.stimmen + ' zählen</span><div class="admwerleute">' + (x.leute || []).map(function (p) {
+                return '<span class="admwer' + (p.zaehlt ? '' : ' raus') + '">' + esc(p.login || '?') + (p.folgt ? '' : ' <small>folgt nicht</small>') +
+                  ' <button class="vlink" data-wsperre="' + esc(p.login || '') + '" data-wan="' + (p.gesperrt ? '0' : '1') + '">' + (p.gesperrt ? 'Wieder zählen' : 'Zählt nicht') + '</button></span>';
+              }).join('') + '</div></div>';
+            }).join('') : '<p class="leise">Noch keine Stimmen.</p>') + '</details>';
+          Array.prototype.forEach.call(wbox.querySelectorAll('[data-wsperre]'), function (b) { b.onclick = function () {
+            b.disabled = true;
+            rpc('admin_voting_sperre', { p_login: b.getAttribute('data-wsperre'), p_an: b.getAttribute('data-wan') === '1' }).then(werLaden).catch(function () { b.disabled = false; alert('Ging nicht – bitte nochmal.'); });
+          }; });
+        }).catch(function () { wbox.innerHTML = '<p class="leise">Abstimmende konnten nicht geladen werden.</p>'; });
+      };
+      werLaden();
       } catch (fx) { fehler(fx); return; }
       Array.prototype.forEach.call(document.querySelectorAll('[data-vakt]'), function (b) { b.onclick = function () {
         var a = b.getAttribute('data-vakt');
