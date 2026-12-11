@@ -1465,6 +1465,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .profilseite .karte .kopf > div:last-child > b:first-child { font-size: 24px; }
     .psek { padding: 6px 22px 20px; }
     .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); }
+    .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start; padding: calc((min(880px, 100vw) - 40px) * .33 - 72px) 20px 18px 36px !important; }
+    .profilseite .karte .kopf.mitbanner > .av, .profilseite .karte .kopf.mitbanner > .rwrap { margin: 0 0 0 4px !important; }
+    .profilseite .karte .kopf.mitbanner > div:last-child { padding-top: 86px; min-width: 0; }
   }
 </style>
 </head>
