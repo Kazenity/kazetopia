@@ -5840,7 +5840,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       $('admmenuzu').onclick = function () { el.classList.remove('menuauf'); };
       $('admklapp').onclick = function () { $('admselten').classList.toggle('auf'); $('admklapp').classList.toggle('auf'); };
     }
-    $('admneu').onclick = function () { adminOeffnen(tab); };
+    if ($('admneu')) $('admneu').onclick = function () { adminOeffnen(tab); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-adm]'), function (b) { b.classList.toggle('aktiv', b.getAttribute('data-adm') === tab); });
     if (el.querySelector('#admselten [data-adm="' + tab + '"]')) { $('admselten').classList.add('auf'); $('admklapp').classList.add('auf'); }
     var akt = el.querySelector('[data-adm].aktiv'); if (akt && akt.scrollIntoView && window.innerWidth < 900) akt.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -5996,7 +5996,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (neu.length) {
           var neuste = neu.reduce(function (q, x) { return x.t > q ? x.t : q; }, '');
           var neuR = neu.slice().reverse();
-          h += '<div class="sbox admneu" id="admneu"><h3>🔔 NEU SEIT DEINEM LETZTEN BESUCH · ' + neu.length + '</h3><div class="mldbox admneubox">' + neuR.slice(0, 5).map(mldZeile).join('') + (neuR.length > 5 ? '<div id="admneumehr" hidden>' + neuR.slice(5).map(mldZeile).join('') + '</div>' : '') + '</div>' +
+          h += '<div class="sbox admneu" id="admneuseit"><h3>🔔 NEU SEIT DEINEM LETZTEN BESUCH · ' + neu.length + '</h3><div class="mldbox admneubox">' + neuR.slice(0, 5).map(mldZeile).join('') + (neuR.length > 5 ? '<div id="admneumehr" hidden>' + neuR.slice(5).map(mldZeile).join('') + '</div>' : '') + '</div>' +
             (neuR.length > 5 ? '<button class="vlink" id="admneualle">Alle ' + neuR.length + ' anzeigen ▾</button>' : '') +
             '<div class="admfbk2"><button class="vtw" id="admgesehen" data-neuste="' + esc(neuste) + '">✓ Alles gesehen</button></div></div>';
         }
@@ -6023,7 +6023,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         Array.prototype.forEach.call(document.querySelectorAll('[data-feok]'), function (b) { b.onclick = function () { b.disabled = true; rpc('admin_fehler_erledigt', { p_id: Number(b.getAttribute('data-feok')) }).then(function () { adminOeffnen('start'); }).catch(fehler); }; });
         if ($('feallok')) $('feallok').onclick = function () { this.disabled = true; rpc('admin_fehler_erledigt', { p_id: null }).then(function () { adminOeffnen('start'); }).catch(fehler); };
         if ($('admneualle')) $('admneualle').onclick = function () { var m = $('admneumehr'); m.hidden = !m.hidden; this.textContent = m.hidden ? 'Alle ' + neu.length + ' anzeigen ▾' : 'Weniger anzeigen ▴'; };
-        if ($('admgesehen')) $('admgesehen').onclick = function () { var t = this.getAttribute('data-neuste'); try { localStorage.setItem('kz_admin_gesehen', t); } catch (x) { } rpc('admin_gesehen_setzen', { p_t: t }).catch(function () { }); var e = $('admneu'); if (e) e.remove(); };
+        if ($('admgesehen')) $('admgesehen').onclick = function () { var t = this.getAttribute('data-neuste'); try { localStorage.setItem('kz_admin_gesehen', t); } catch (x) { } rpc('admin_gesehen_setzen', { p_t: t }).catch(function () { }); var e = $('admneuseit'); if (e) e.remove(); };
         Array.prototype.forEach.call(document.querySelectorAll('[data-pl]'), function (b) { b.onclick = function () { admNutzer = b.getAttribute('data-pl'); adminOeffnen('nutzer'); }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-sprung]'), function (b) { b.onclick = function () { var z = b.getAttribute('data-sprung'); if (!z) return; if (z === '#meld' || z === '#vip' || z === '#fehler') { var e = $(z === '#meld' ? 'admmeld' : z === '#fehler' ? 'admfehler' : 'admvip'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } else adminOeffnen(z); }; });
       });
