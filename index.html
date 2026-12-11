@@ -2837,7 +2837,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-fbweg]'); if (!b) return;
     e.stopPropagation(); var k = b.closest('.fbneu');
-    try { localStorage.setItem('kz_fbneu_weg', k.getAttribute('data-neuste') || ''); } catch (x) { }
+    try { localStorage.setItem(k.getAttribute('data-schl') || 'kz_fbneu_weg', k.getAttribute('data-neuste') || ''); } catch (x) { }
     if (k) k.remove();
   });
   document.addEventListener('click', function (e) {
@@ -2960,6 +2960,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (weg && neuste <= weg) return '';
     return '<div class="sbox fbneu" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald etwas Neues umgesetzt wurde">✕</button><h3>✨ NEU DANK EUREM FEEDBACK</h3>' + fbNeu.map(function (x) { return '<div class="z"' + dl(x.l) + '>' + bild(x.l) + '<span class="nm">' + esc(x.x) + '<small class="leise">Idee von ' + esc(prof(x.l).n || x.l) + '</small></span></div>'; }).join('') + '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
+  // ✨ Neu auf Kazetopia: Kazes eigene Neuigkeiten (Admin → 🔔 Push), 14 Tage sichtbar, wegklickbar bis zur nächsten Neuigkeit
+  var kazNeu = null;
+  function kazNeuLaden() {
+    fetch(SB_URL + '/rest/v1/rpc/neuigkeiten', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (r) { kazNeu = r || []; if (kazNeu.length && reiter === 'start') zeigen(); }).catch(function () { kazNeu = []; });
+  }
+  function kazNeuKarte() {
+    if (!kazNeu || !kazNeu.length) return '';
+    var neuste = kazNeu[0].t, weg = ''; try { weg = localStorage.getItem('kz_kazneu_weg') || ''; } catch (e) { }
+    if (weg && neuste <= weg) return '';
+    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + esc(x.x) + '<small class="leise">' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small></span></div>'; }).join('') + '</div>';
+  }
   function votingBox(kl) {
     var vt = daten.voting || [];
     return '<div class="sbox voting-box klick' + (kl ? ' ' + kl : '') + '" data-geh="spiele"><h3>🎮 WAS SPIELEN WIR ALS NÄCHSTES?</h3>' + (vt.length ? vt.map(function (x, i) { var c = sicher((daten.spielcover || {})[x.spiel_id]); return '<div class="vz">' + (c ? '<img alt="" loading="lazy" src="' + esc(c) + '">' : '<span class="vz-ph">🎮</span>') + '<span class="nm">' + (i === 0 ? '👑 ' : '') + esc(x.spiel) + '</span><b>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + '</b></div>'; }).join('') : '<div class="leise">Noch keine Vorschläge – sei der Erste!</div>') + '<div class="vt-btn">Jetzt abstimmen ›</div></div>';
@@ -2974,6 +2986,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += jubKarte();
     h += besuchKarte();
     h += umfrageKarte();
+    h += kazNeuKarte();
     h += advKarte();
     h += zeitungKarte(true);
     // Countdown ganz nach oben, wenn Kaze live ist oder niemand angemeldet ist (dann zählen Glück & Quests noch nicht)
@@ -5797,9 +5810,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (tab === 'push') rpc('admin_push_info').then(function (p) {
       var A = { live: '🔴 Live', update: '📢 Update', tresor: '🔐 Tresor', serie: '🔥 Serie', glueck: '🍀 Glück', rueckblick: '📊 Rückblick', post: '📬 Post', zeitung: '📰 Zeitung' };
       $('adm').innerHTML = '<div class="sbox"><div class="plz vier"><div><b>' + zahl(p.leute) + '</b>Leute</div><div><b>' + zahl(p.geraete) + '</b>Geräte</div><div><b>' + zahl((p.arten || {}).live || 0) + '</b>🔴 Live an</div><div><b>' + zahl((p.arten || {}).update || 0) + '</b>📢 Update an</div></div></div>' +
-        '<div class="sbox"><h3>📢 NEU AUF KAZETOPIA</h3><p class="leise">Geht an alle mit „📢 Neu auf Kazetopia“. Höchstens ein Update-Push pro Tag – nur für echte Neuigkeiten.</p>' +
+        '<div class="sbox"><h3>✨ NEUIGKEIT AUF DER STARTSEITE</h3><p class="leise">Erscheint 14 Tage oben auf der Startseite (max. 3 gleichzeitig). Keine Codes hier – die sieht jeder.</p>' +
+        '<textarea class="admfeld" id="neutext" maxlength="120" rows="2" placeholder="z. B. 🎨 Neu im Shop: 4 Winter-Banner"></textarea><label class="leise" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="neupush"> Auch als Push senden</label><div class="admfbk2"><button class="vtw" id="neusend">✨ Veröffentlichen</button><span class="leise" id="neuinfo"></span></div><div id="neuliste"></div></div>' +
+        '<div class="sbox"><h3>📢 NUR PUSH</h3><p class="leise">Für Codes &amp; Grüße – erscheint nicht auf der Startseite. Geht an alle mit „📢 Neu auf Kazetopia“. Höchstens ein Update-Push pro Tag – nur für echte Neuigkeiten.</p>' +
         '<textarea class="admfeld" id="pushtext" maxlength="120" rows="2" placeholder="z. B. 🔐 Neu: der Zeni-Tresor – schließ Zeni ein und hol dir Zins!"></textarea><div class="admfbk2"><button class="vtw" id="pushsend">📢 Senden</button><span class="leise" id="pushinfo"></span></div></div>' +
         '<div class="sbox"><h3>📜 ZULETZT GESENDET</h3>' + ((p.letzte || []).map(function (x) { return '<div class="admpush"><div class="admpushk"><b>' + (A[x.art] || x.art) + '</b><span class="leise">' + wann(x.t) + (x.ok ? '' : ' ⏳') + '</span></div><div>' + esc(x.text) + '</div></div>'; }).join('') || '<p class="leise">Noch nichts.</p>') + '<p class="leise">🔐 Tresor, 🔥 Serie und 🍀 Glück gehen automatisch an die, die es eingeschaltet haben. Live geht automatisch beim Streamstart.</p></div>';
+      var neuListe = function () { rpc('admin_neu_liste').then(function (l) { var el = $('neuliste'); if (!el) return; el.innerHTML = (l || []).map(function (x) { var alt = Date.now() - new Date(x.t) > 14 * 864e5; return '<div class="admpush"' + (alt ? ' style="opacity:.5"' : '') + '><div class="admpushk"><b>' + wann(x.t) + (alt ? ' · abgelaufen' : ' · sichtbar') + '</b><button class="vtw" data-neuweg="' + x.id + '">✕</button></div><div>' + esc(x.x) + '</div></div>'; }).join(''); Array.prototype.forEach.call(el.querySelectorAll('[data-neuweg]'), function (k) { k.onclick = function () { k.disabled = true; rpc('admin_neu_loeschen', { p_id: +k.dataset.neuweg }).then(function () { neuListe(); kazNeuLaden(); }); }; }); }).catch(function () { }); };
+      neuListe();
+      $('neusend').onclick = function () {
+        var t = $('neutext').value.trim(), b = this, pu = $('neupush').checked;
+        if (t.length < 5) { $('neuinfo').textContent = 'Bitte einen Text eingeben.'; return; }
+        b.disabled = true;
+        rpc('admin_neu', { p_text: t, p_push: pu }).then(function (r) { $('neuinfo').textContent = '✓ Auf der Startseite' + (pu ? (r.push ? ' + Push an ' + r.empfaenger + ' Geräte' : ' – Push heute schon verbraucht') : ''); $('neutext').value = ''; b.disabled = false; neuListe(); kazNeuLaden(); })
+          .catch(function (x) { b.disabled = false; $('neuinfo').textContent = '❌ ' + x.message; });
+      };
       $('pushsend').onclick = function () {
         var t = $('pushtext').value.trim(), b = this;
         if (t.length < 5) { $('pushinfo').textContent = 'Bitte einen Text eingeben.'; return; }
@@ -7513,6 +7537,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // Anonymer Aufrufzähler: nur eine Zahl pro Tag, nichts wird im Browser gespeichert
   try { fetch(SB_URL + '/rest/v1/rpc/aufruf', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}', keepalive: true }).catch(function () { }); } catch (x) { }
   fbNeuLaden();
+  kazNeuLaden();
   datenLaden().then(function (d) {
     daten = d;
     liveMischen(); setTimeout(liveLaden, 300);
