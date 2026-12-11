@@ -1441,8 +1441,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .karte-bg.profilseite { background: var(--bg); backdrop-filter: none; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); display: block; }
   .profilseite .karte { max-width: 880px; margin: 0 auto; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0 16px 10px; isolation: isolate; }
   .profilseite .karte > :not(.phg) { position: relative; z-index: 1; }
-  .phg { position: absolute !important; z-index: 0 !important; inset: 0 0 auto 0; height: 560px; opacity: .45; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
-  .ptop { position: sticky !important; top: 0; z-index: 6 !important; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rand); }
+  .phg { position: absolute !important; z-index: 0 !important; inset: 70px 16px auto 16px; border-radius: 18px; height: 520px; opacity: .45; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+  .ptop { position: sticky !important; top: 0; z-index: 6 !important; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--bg); border-bottom: 1px solid var(--rand); }
   .ptop > b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
   .pzurueck { justify-self: start; background: var(--flaeche); border: 1px solid var(--rand); color: var(--hell); font-weight: 800; font-size: 15px; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
   .pzurueck:hover { border-color: var(--rosa); color: var(--rosa); }
@@ -1559,10 +1559,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vglb i { display: block; height: 100%; background: var(--rosa2); border-radius: 99px 0 0 99px; }
   .vglfazit { text-align: center; margin: 10px 0 0; font-size: 13.5px; }
   img.emo { width: 26px; height: 26px; vertical-align: -7px; margin: 0 1px; }
-  .emoleiste { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; padding: 4px 0 2px; margin-top: 4px; }
-  .emoleiste button { flex: 0 0 auto; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 3px; cursor: pointer; line-height: 0; }
-  .emoleiste button:hover { background: var(--flaeche); border-color: var(--rand); }
-  .emoleiste img { width: 28px; height: 28px; }
+  .emowahl { margin-top: 6px; }
+  .emoauf { display: inline-flex; align-items: center; gap: 6px; background: var(--flaeche); border: 1px solid var(--rand); color: var(--grau); border-radius: 999px; padding: 4px 12px 4px 6px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .emoauf img { width: 22px; height: 22px; }
+  .emoauf span { transition: transform .2s; }
+  .emoauf.auf, .emoauf:hover { color: var(--hell); border-color: var(--rosa); }
+  .emoauf.auf span { transform: rotate(180deg); }
+  .emoleiste { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; max-height: 196px; overflow-y: auto; margin-top: 6px; padding: 8px; background: var(--bg); border: 1px solid var(--rand); border-radius: 14px; scrollbar-width: thin; scrollbar-color: var(--rand) transparent; }
+  .emoleiste[hidden] { display: none; }
+  .emoleiste button { background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; line-height: 0; display: flex; justify-content: center; transition: transform .12s; }
+  .emoleiste button:hover { background: var(--flaeche); border-color: var(--rand); transform: scale(1.12); }
+  .emoleiste img { width: 32px; height: 32px; }
   .reak { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
   .reak:empty { display: none; }
   .reakc, .reakplus { display: inline-flex; align-items: center; gap: 4px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 999px; padding: 2px 8px 2px 4px; font-size: 12px; font-weight: 800; color: var(--hell); cursor: pointer; }
@@ -3115,9 +3122,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function emoLeiste(ziel) {
     var L = emoListe(); if (!L.length) return '';
-    return '<div class="emoleiste" data-emoziel="' + ziel + '">' + L.map(function (e) { return '<button type="button" data-emo="' + esc(e.n) + '" title="' + esc(e.n) + '"><img loading="lazy" src="' + esc(sicher(e.b)) + '" alt=""></button>'; }).join('') + '</div>';
+    L = L.slice().sort(function (a, b) { return (b.w || 0) - (a.w || 0); });
+    return '<div class="emowahl"><button type="button" class="emoauf" data-emoauf><img src="' + esc(sicher(L[0].b)) + '" alt=""> Emote einfügen <span>▾</span></button><div class="emoleiste" data-emoziel="' + ziel + '" hidden>' + L.map(function (e) { return '<button type="button" data-emo="' + esc(e.n) + '" title="' + esc(e.n) + '"><img loading="lazy" src="' + esc(sicher(e.b)) + '" alt=""></button>'; }).join('') + '</div></div>';
   }
   document.addEventListener('click', function (ev) {
+    var au = ev.target.closest && ev.target.closest('[data-emoauf]');
+    if (au) { ev.preventDefault(); ev.stopPropagation(); var l = au.parentNode.querySelector('.emoleiste'); l.hidden = !l.hidden; au.classList.toggle('auf', !l.hidden); return; }
     var b = ev.target.closest && ev.target.closest('.emoleiste [data-emo]'); if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
     var t = document.getElementById(b.closest('.emoleiste').getAttribute('data-emoziel')); if (!t) return;
@@ -3908,7 +3918,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     reiter = reiter.filter(function (x) { return x[2]; });
     var tab = profilAkt.l === login && reiter.some(function (x) { return x[0] === profilAkt.tab; }) ? profilAkt.tab : (reiter[0] || ['ueb'])[0];
     profilAkt = { l: login, tab: tab, gef: profilAkt.gef };
-    var h = (dz.h ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
+    var h = (dz.h && kopf.indexOf('mitbanner') < 0 ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
     if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '"><i>' + x[1].split(' ')[0] + '</i><span>' + x[1].split(' ').slice(1).join(' ') + '</span></button>'; }).join('') + '</div>';
     var fe = profilFeier(login); if (fe) h = h.replace('<span></span></div>', '<span></span></div><div class="pfeier ' + fe.art + '">' + fe.t + '</div>');
     var sek = reiter.map(function (x) { var hid = x[0] === tab ? '' : ' hidden'; return '<section class="psek" data-psek="' + x[0] + '"' + hid + '>' + x[2] + '</section>' + (x[3] ? '<section class="psek pextra" data-psek="' + x[0] + '"' + hid + '>' + x[3] + '</section>' : ''); }).join('');
