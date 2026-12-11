@@ -1529,6 +1529,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .pinnwart { border: 1px solid rgba(255,210,122,.4); background: rgba(255,210,122,.06); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
   .pinnwart > b { display: block; font-size: 13px; color: var(--gold); margin-bottom: 8px; }
   .pinnleer { text-align: center; margin: 10px 0; }
+  .pvit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
+  .pvitk { background: var(--bg); border: 1px solid var(--rand); border-radius: 14px; padding: 10px 6px; text-align: center; min-width: 0; }
+  .pvitk i { font-style: normal; display: block; font-size: 28px; line-height: 1.2; }
+  .pvitk b { display: block; font-size: 12.5px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pvitk small { display: block; font-size: 10.5px; color: var(--grau); }
+  .pvithin { font-size: 12px; margin: 12px 0 6px; }
+  .pstb { display: grid; gap: 6px; margin: 8px 0 12px; }
+  .pstb > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+  .pstb span { color: var(--grau); white-space: nowrap; }
+  .pstb b { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .pstb img { width: 26px; height: 26px; }
 </style>
 </head>
 <body>
@@ -1908,6 +1919,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         if (/^[a-z0-9_]{1,30}$/.test(x.rahmen || '')) d.r = x.rahmen;
         if (/^[a-z0-9_]{1,30}$/.test(x.banner || '')) d.b = x.banner;
         if (/^[a-z0-9_]{1,30}$/.test(x.effekt || '')) d.e = x.effekt;
+        if (x.spiel && String(x.spiel).length <= 80) d.sp = x.spiel;
+        if (/^[A-Za-z0-9_]{2,40}$/.test(x.emote || '')) d.em = x.emote;
         ds[l] = d;
       });
     }
@@ -2537,6 +2550,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (d.t && erlaubteTitel(sp, l).indexOf(d.t) >= 0) r.t = d.t;
     if (d.v && d.v.length) r.v = d.v.filter(function (id) { return ABZEICHEN.some(function (a) { return a.id === id; }) && hatAbzeichen(sp, id); }).slice(0, 3);
     if (d.e && /^[a-z0-9_]{1,30}$/.test(d.e) && (ro || besitzt(l, 'effekt_' + d.e))) r.e = d.e;
+    if (d.sp && (daten.spiele || []).some(function (x) { return x.n === d.sp; })) r.sp = d.sp;
+    if (d.em && (daten.emotes || []).some(function (x) { return x.n === d.em; })) r.em = d.em;
     if (d.h && HG[d.h]) { var g = GROSS.filter(function (x) { return x.k === d.h; })[0]; if (ro || (HG_KAUF.indexOf(d.h) >= 0 ? besitzt(l, 'hintergrund_' + d.h) : d.h === 'x' ? passSchnee(l) : (g && leiterInfo(g.leiter, wertVon(sp, g.k), g.weiter).akt))) r.h = d.h; }
     return r;
   }
@@ -2549,7 +2564,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var h = '<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>✏️ Profil gestalten</b><div class="kk">' + (ro ? ROLLE[ro][0] + ' Als ' + ROLLE[ro][1] + ' ist alles für dich freigeschaltet' : 'Nur Auswahl – freigeschaltet durch deine Ränge') + '</div></div></div><div id="ededaten" class="leise">Lade …</div></div>';
     karteOeffnen(h);
     sFrisch().then(function () { return bestellungenLaden(); }).then(function () { return sbFetch('/rest/v1/profil?select=*'); }).then(function (r) {
-      var d = (r && r[0]) || {}, wahl = { farbe: d.farbe || '', titel: d.titel || '', vitrine: d.vitrine || [], hintergrund: d.hintergrund || '', effekt: d.effekt || '' };
+      var d = (r && r[0]) || {}, wahl = { farbe: d.farbe || '', titel: d.titel || '', vitrine: d.vitrine || [], hintergrund: d.hintergrund || '', effekt: d.effekt || '', spiel: d.spiel || '', emote: d.emote || '' };
       var e = '';
       e += '<h4>🎨 NAMENSFARBE</h4>' + (farbeFrei ? '<div class="edfarben">' + '<button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button>' + FARBEN_W.map(function (f) { return '<button data-f="' + f + '" class="edf' + (wahl.farbe.toLowerCase() === f ? ' an' : '') + '" style="background:' + f + '"></button>'; }).join('') + '<input type="color" id="edeigen" value="' + (wahl.farbe || '#ff9ebf') + '" title="Eigene Farbe"></div>'
         : passEisblau(login) ? '<div class="edfarben"><button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button><button data-f="#9be7ff" class="edf' + (wahl.farbe.toLowerCase() === '#9be7ff' ? ' an' : '') + '" style="background:#9be7ff" title="Eisblau"></button></div><p class="leise">❄️ „Eisblau“ aus dem Saisonpass – bis Saisonende. Freie Farbwahl ab 100 Std. Watchtime.</p>'
@@ -2557,7 +2572,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       e += '<h4>🏷️ TITEL</h4><select id="edtitel" class="edsel"><option value="">Kein Titel</option>' + titel.map(function (t) { return '<option' + (wahl.titel === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
       var effInv = kosInventar(login).effekt;
       e += '<h4>✨ NAMENSEFFEKT</h4>' + (effInv.length ? '<select id="edeffekt" class="edsel"><option value="">Kein Effekt</option>' + effInv.map(function (k) { return '<option value="' + esc(k) + '"' + (wahl.effekt === k ? ' selected' : '') + '>' + esc(kosName('effekt_' + k)) + '</option>'; }).join('') + '</select><p class="leise">Vorschau: <b class="neffvor"' + (farbe(login) ? ' style="color:' + farbe(login) + '"' : '') + ' data-ne="' + esc(wahl.effekt) + '" id="edeffvor">' + esc(prof(login).n || login) + '</b></p>' : '<p class="leise">Namenseffekte gibt es im Zeni-Shop unter „✨ Namenseffekte“.</p>');
-      e += '<h4>🏅 VITRINE <span class="leise">(bis zu 3 Abzeichen zuerst zeigen)</span></h4>' + (hat.length ? '<div class="edvit">' + hat.map(function (a) { return '<label><input type="checkbox" value="' + a.id + '"' + (wahl.vitrine.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + a.icon + ' ' + esc(a.name) + '</label>'; }).join('') + '</div>' : '<p class="leise">Noch keine Abzeichen.</p>');
+      var spL = (daten.spiele || []).map(function (x) { return x.n; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+      var emL = (daten.emotes || []).map(function (x) { return x.n; }).filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+      e += '<h4>🪪 STECKBRIEF</h4><label class="leise" for="edspiel">🎮 Lieblingsspiel</label><select id="edspiel" class="edsel"><option value="">– keins –</option>' + spL.map(function (n) { return '<option' + (wahl.spiel === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+        '<label class="leise" for="edemote" style="display:block;margin-top:8px">😄 Lieblings-Emote</label><select id="edemote" class="edsel"><option value="">– keins –</option>' + emL.map(function (n) { return '<option' + (wahl.emote === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
+      e += '<h4>🏅 VITRINE <span class="leise">(bis zu 3 Abzeichen groß im Profil zeigen)</span></h4>' + (hat.length ? '<div class="edvit">' + hat.map(function (a) { return '<label><input type="checkbox" value="' + a.id + '"' + (wahl.vitrine.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + a.icon + ' ' + esc(a.name) + '</label>'; }).join('') + '</div>' : '<p class="leise">Noch keine Abzeichen.</p>');
       var inv = kosInventar(login), akt = kosmetik(login);
       wahl.rahmen = akt.rahmen || (inv.rahmen.length ? 'aus' : ''); wahl.banner = akt.banner || (inv.banner.length ? 'aus' : '');
       function slot(typ, titel) {
@@ -2609,10 +2628,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         wahl.titel = $('edtitel').value;
         if ($('edeffekt')) wahl.effekt = $('edeffekt').value;
         wahl.vitrine = Array.prototype.map.call(document.querySelectorAll('.edvit input:checked'), function (c) { return c.value; });
-        var body = { nutzer: sitzung.id, farbe: wahl.farbe || null, titel: wahl.titel || null, vitrine: wahl.vitrine.length ? wahl.vitrine : null, hintergrund: wahl.hintergrund || null, rahmen: wahl.rahmen || null, banner: wahl.banner || null, effekt: wahl.effekt || null };
+        if ($('edspiel')) wahl.spiel = $('edspiel').value;
+        if ($('edemote')) wahl.emote = $('edemote').value;
+        var body = { nutzer: sitzung.id, farbe: wahl.farbe || null, titel: wahl.titel || null, vitrine: wahl.vitrine.length ? wahl.vitrine.slice(0, 3) : null, hintergrund: wahl.hintergrund || null, rahmen: wahl.rahmen || null, banner: wahl.banner || null, effekt: wahl.effekt || null, spiel: wahl.spiel || null, emote: wahl.emote || null };
         this.disabled = true;
         sFrisch().then(function () { return sbFetch('/rest/v1/profil?on_conflict=nutzer', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: body }); })
-          .then(function () { eigenesDesign = { f: body.farbe, t: body.titel, v: body.vitrine, h: body.hintergrund, r: body.rahmen, b: body.banner, e: body.effekt }; farbCache = {}; profilZeigen(login); zeigen(); })
+          .then(function () { eigenesDesign = { f: body.farbe, t: body.titel, v: body.vitrine, h: body.hintergrund, r: body.rahmen, b: body.banner, e: body.effekt, sp: body.spiel, em: body.emote }; farbCache = {}; profilZeigen(login); zeigen(); })
           .catch(function (x) { $('edinfo').textContent = 'Fehler: ' + x.message; $('edsave').disabled = false; });
       };
       $('edreset').onclick = function () {
@@ -3864,7 +3885,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var fvor = freundeHtml(login);
     // Abzeichen (nur freigeschaltete, als Symbole)
     var hat = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); });
-    if (dz.v && dz.v.length) hat.sort(function (a, b) { var ia = dz.v.indexOf(a.id), ib = dz.v.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+    var vit = (dz.v || []).map(function (id) { return hat.filter(function (a) { return a.id === id; })[0]; }).filter(Boolean);
+    if (vit.length) {
+      h += '<div class="pvit">' + vit.map(function (a) { return '<div class="pvitk" title="' + esc(abzText(a, sp)) + '"><i>' + a.icon + '</i><b>' + esc(a.name) + '</b><small>' + esc(abzAnteil(a)) + '</small></div>'; }).join('') + '</div>';
+      hat = hat.filter(function (a) { return vit.indexOf(a) < 0; });
+    } else if (sitzung && sitzung.name === login && hat.length) h += '<p class="leise pvithin">🏅 Tipp: Unter ✏️ Profil gestalten wählst du bis zu 3 Abzeichen für deine Vitrine.</p>';
+    var stb = [];
+    if (dz.sp) stb.push('<span>🎮 Lieblingsspiel</span><b>' + esc(dz.sp) + '</b>');
+    if (dz.em) { var emo = (daten.emotes || []).filter(function (x) { return x.n === dz.em; })[0]; stb.push('<span>😄 Lieblings-Emote</span><b>' + (emo && emo.b ? '<img src="' + esc(sicher(emo.b)) + '" alt=""> ' : '') + esc(dz.em) + '</b>'); }
+    if (stb.length) h += '<div class="pstb">' + stb.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>';
     var ev = []; EVENT_GRUPPEN.forEach(function (g) { var c = eventStufe(sp, g); if (c) ev.push({ g: g, c: c }); });
     ev.reverse();   // neueste zuerst
     if (hat.length || ev.length) {
