@@ -1437,6 +1437,35 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .sfilter { padding: 8px; }
     .planwoche { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
   }
+  /* 👤 Profil als eigene Seite */
+  .karte-bg.profilseite { background: var(--bg); backdrop-filter: none; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); display: block; }
+  .profilseite .karte { max-width: 880px; margin: 0 auto; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0 16px 10px; isolation: isolate; }
+  .profilseite .karte > :not(.phg) { position: relative; z-index: 1; }
+  .phg { position: absolute !important; z-index: 0 !important; inset: 0 0 auto 0; height: 560px; opacity: .45; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+  .ptop { position: sticky !important; top: 0; z-index: 6 !important; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rand); }
+  .ptop > b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+  .pzurueck { justify-self: start; background: var(--flaeche); border: 1px solid var(--rand); color: var(--hell); font-weight: 800; font-size: 15px; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+  .pzurueck:hover { border-color: var(--rosa); color: var(--rosa); }
+  .pzurueck span { font-size: 13px; }
+  .profilseite .karte .kopf { margin-top: 4px; }
+  .profilseite .karte .kopf.mitbanner { background-size: 100% auto !important; padding-top: max(92px, calc((min(880px, 100vw) - 32px) * .33 - 44px)) !important; border-radius: 18px; }
+  .ptabs { position: sticky !important; top: calc(57px + env(safe-area-inset-top)); z-index: 5 !important; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 12px; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .ptabs::-webkit-scrollbar { display: none; }
+  .ptab { flex: 0 0 auto; background: var(--flaeche); border: 1px solid var(--rand); color: var(--grau); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .ptab.an { background: linear-gradient(135deg, var(--rosa2), var(--lila)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px var(--glow); }
+  .psek { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 18px; padding: 4px 16px 16px; }
+  .psek > h4:first-child, .psek > :first-child h4 { margin-top: 14px; }
+  .psek > .symbole:first-child, .psek > .fbox:first-child, .psek > .fziel:first-child, .psek > .stdet:first-child { margin-top: 14px; }
+  .psek .vldet > summary { pointer-events: none; }
+  .psek .vldet > summary .stauf { display: none; }
+  @media (min-width: 760px) {
+    .profilseite .karte { padding: 0 24px 10px; }
+    .ptop, .ptabs { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+    .profilseite .karte .kopf .av { width: 96px; height: 96px; }
+    .profilseite .karte .kopf > div:last-child > b:first-child { font-size: 24px; }
+    .psek { padding: 6px 22px 20px; }
+    .psek .kacheln4 { grid-template-columns: repeat(4, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -3696,8 +3725,32 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       (ki.farbe ? '<div class="un selten">📊 ' + kleinAnteil(e, ki.farbe) + ' haben ' + ki.farbe[1] + ' oder höher</div>' : '') + '</div>';
   }
 
-  function profilZeigen(login) {
+  // 👤 Profil als eigene Seite mit Reitern (Übersicht · Erfolge · Freunde · Sammlung · Verlauf)
+  var profilAkt = { l: '', tab: 'ueb' };
+  function profilSeite(login, kopf, reiter) {
+    var name = prof(login).n || login, dz = designGueltig(login) || {};
+    reiter = reiter.filter(function (x) { return x[2]; });
+    var tab = profilAkt.l === login && reiter.some(function (x) { return x[0] === profilAkt.tab; }) ? profilAkt.tab : (reiter[0] || ['ueb'])[0];
+    profilAkt = { l: login, tab: tab };
+    var h = (dz.h ? '<div class="phg bg-' + dz.h + '"></div>' : '') + '<div class="ptop"><button class="pzurueck" id="zu" aria-label="Zurück">←<span> Zurück</span></button><b' + fs(login) + '>' + esc(name) + '</b><span></span></div>' + kopf;
+    if (reiter.length > 1) h += '<div class="ptabs" role="tablist">' + reiter.map(function (x) { return '<button role="tab" class="ptab' + (x[0] === tab ? ' an' : '') + '" data-ptab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    h += reiter.map(function (x) { return '<section class="psek" data-psek="' + x[0] + '"' + (x[0] === tab ? '' : ' hidden') + '>' + x[2] + '</section>'; }).join('');
+    karteOeffnen(h);
+    $('kartebg').className = 'karte-bg offen profilseite'; $('kartebg').scrollTop = 0;
+    Array.prototype.forEach.call($('karte').querySelectorAll('[data-ptab]'), function (b) { b.onclick = function () { profilReiter(b.getAttribute('data-ptab')); }; });
+    profilReiter(tab, true);
+  }
+  function profilReiter(tab, still) {
+    var k = $('karte'); if (!k || !k.querySelector('[data-psek="' + tab + '"]')) return;
+    profilAkt.tab = tab;
+    Array.prototype.forEach.call(k.querySelectorAll('[data-ptab]'), function (b) { var an = b.getAttribute('data-ptab') === tab; b.classList.toggle('an', an); if (an && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2; });
+    Array.prototype.forEach.call(k.querySelectorAll('[data-psek]'), function (s) { s.hidden = s.getAttribute('data-psek') !== tab; });
+    if (tab === 'vl') { var d = $('vl'); if (d && !d.open) d.open = true; }
+    if (!still) { var t = k.querySelector('.ptabs'), bg = $('kartebg'); if (t && bg.scrollTop > t.offsetTop) bg.scrollTop = t.offsetTop - 50; }
+  }
+  function profilZeigen(login, tab) {
     if (!daten) return;
+    if (tab) profilAkt = { l: login, tab: tab };
     if (sitzung && sitzung.name) { if (login === sitzung.name) geheimZaehler('eigen', 25, 'narziss'); else geheimMenge('profile', login, 20, 'neugierig'); }
     var sp = (daten.spieler || {})[login];
     var p = prof(login), name = p.n || login;
@@ -3706,14 +3759,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var dz0 = designGueltig(login) || {}, ro0 = ROLLE[rolle(login)], eig0 = sitzung && sitzung.name === login;
       h += '<div class="kopf' + (dz0.h || bannerStil(login) ? ' design' : '') + (dz0.h ? ' bg-' + dz0.h : '') + (bannerStil(login) ? ' mitbanner' : '') + '"' + bannerStil(login) + '>' + avatarMitRahmen(login) + '<div><b' + fs(login) + '>' + esc(name) + '</b>' + (dz0.t ? '<div class="titel">« ' + esc(dz0.t) + ' »</div>' : '') +
         '<div class="rang">' + ro0[0] + ' ' + ro0[1] + '</div>' + (eig0 ? '<button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + '</div></div>';
-      h += sammlungHtml(login);
-      karteOeffnen(h);
+      profilSeite(login, h.replace('<button class="zu" id="zu" aria-label="Schließen">×</button>', ''), [['sam', '🎒 Sammlung', sammlungHtml(login)]]);
       if ($('gestalten')) $('gestalten').onclick = function () { designEditor(login); };
       return;
     }
     if (!sp) {
-      h += '<div class="kopf">' + bild(login, true) + '<div><b>' + esc(name) + '</b><div class="kk">Noch keine Erfolge – einfach im Stream vorbeischauen 🌸</div></div></div>';
-      return karteOeffnen(h);
+      return profilSeite(login, '<div class="kopf">' + bild(login, true) + '<div><b>' + esc(name) + '</b><div class="kk">Noch keine Erfolge – einfach im Stream vorbeischauen 🌸</div></div></div>', []);
     }
     try { history.replaceState(null, '', '#profil=' + encodeURIComponent(login)); } catch (x) { }
     var std = sp.w || 0, r = leiterInfo(WT, std, 0).akt, kk = Math.floor(std * 10);
@@ -3725,7 +3776,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       '<div class="kk">⚡ Kampfkraft <b>' + zahl(kk) + '</b>' + (kk > 9000 ? ' · über 9000!' : '') + (platz ? ' · Watchtime-Platz ' + platz : '') + (sp.ds ? ' · 🔥 ' + sp.ds + ' am Stück' : '') + (advAktiv() && advBaeume[login] ? ' · 🎄 ' + advBaeume[login] + '/24 Türchen' : '') + '</div>' + rivale(platz, std) +
       (sitzung && sitzung.name ? '' : '<button class="ichknopf' + (ich === login ? ' ja' : '') + '" id="ichknopf" data-ich="' + esc(login) + '">' + (ich === login ? '✓ Das bist du' : '⭐ Das bin ich') + '</button>') + (eigen ? ' <button class="ichknopf" id="gestalten">✏️ Profil gestalten</button>' : '') + ' <button class="ichknopf" id="teilen">📤 Als Bild teilen</button>' + freundKnopf(login) + '</div></div>';
 
-    h += freundeHtml(login);
+    var kopf = h.replace('<button class="zu" id="zu" aria-label="Schließen">×</button>', ''); h = '';
+    var fvor = freundeHtml(login);
     // Abzeichen (nur freigeschaltete, als Symbole)
     var hat = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); });
     if (dz.v && dz.v.length) hat.sort(function (a, b) { var ia = dz.v.indexOf(a.id), ib = dz.v.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
@@ -3744,12 +3796,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 
     if (sp && sp.gr && sp.gr.x) h += '<div class="gruss">💜 „' + esc(sp.gr.x) + '“<span>– Kaze' + (sp.gr.t ? ' · ' + esc(String(sp.gr.t).split('-').reverse().join('.')) : '') + '</span></div>';
     h += wochenAbzeichen(login, sp);
+    h += fvor;
     // Ränge als 2×2-Kacheln (Details unter „Alle Erfolge anzeigen“)
     h += '<h4>🏅 RÄNGE</h4><div class="kacheln4">';
     GROSS.forEach(function (g) { if (wertVon(sp, g.k) > 0) h += grossKachel(g, sp); });
     h += '</div>';
-    h += '<details class="stdet vldet" id="vl"><summary><b>📈 VERLAUF</b><span class="stsum">Entwicklung pro Stream</span><span class="stauf">▾</span></summary><div id="vlinhalt"></div></details>';
+    var vlH = '<details class="stdet vldet" id="vl"><summary><b>📈 VERLAUF</b><span class="stsum">Entwicklung pro Stream</span><span class="stauf">▾</span></summary><div id="vlinhalt"></div></details>';
     h += stempelHtml(sp);
+    var uebH = h; h = '';
 
     // Erfolge als Kacheln (gleicher Stil wie Ränge, inkl. nächstem Ziel)
     var ek = '';
@@ -3762,7 +3816,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<div class="kn">' + zahl(v) + ' ' + e.einheit + ' · noch ' + zahl(ki.ziel - v) + ' bis ' + ki.nxFarbe[0] + '</div></div>';
     });
     if (ek) h += '<h4>🎨 ERFOLGE</h4><div class="kacheln4">' + ek + '</div>';
-    h += sammlungHtml(login);
+    var samH = sammlungHtml(login);
     h += geheimHtml(login);
 
     // Alle Erfolge (aufklappbar)
@@ -3784,7 +3838,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += '</div></div>';
     }
     h += '</div></div>';
-    karteOeffnen(h);
+    profilSeite(login, kopf, [['ueb', '🏠 Übersicht', uebH], ['erf', '🎨 Erfolge', h], ['fr', '🤝 Freunde', freundeListeHtml(login)], ['sam', '🎒 Sammlung', samH], ['vl', '📈 Verlauf', vlH]]);
+    freundeListeEvents(login);
     $('aufklapp').onclick = function () { var a = $('alle'); var zu = a.style.display === 'none'; a.style.display = zu ? '' : 'none'; this.textContent = zu ? 'Weniger anzeigen ▴' : 'Alle Erfolge anzeigen ▾'; };
     if ($('gestalten')) $('gestalten').onclick = function () { designEditor(login); };
     if ($('teilen')) $('teilen').onclick = function () { karteTeilen(login, this); };
@@ -5356,12 +5411,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += '<div class="fwerb leise">⏳ Anfrage gesendet – ihr steht als Freunde auf euren Karten, sobald ' + esc(prof(login).n || login) + ' sie annimmt.</div>';
     return h;
   }
-  // 🤝 Eigenes Fenster mit allen Freunden (aus dem Profil heraus, mit „Zurück“)
-  function freundeFenster(login) {
-    var liste = (freunde.paare[login] || []).slice(), eigen = sitzung && sitzung.name === login, name = prof(login).n || login;
+  // 🤝 Alle Freunde (Reiter „Freunde“ im Profil)
+  function freundeListeHtml(login) {
+    var liste = (freunde.paare[login] || []).slice(), eigen = sitzung && sitzung.name === login, name = prof(login).n || login, h = '';
     liste.sort(function (a, b) { return (((daten.spieler || {})[b] || {}).w || 0) - (((daten.spieler || {})[a] || {}).w || 0); });
-    var h = '<button class="zu" id="zu" aria-label="Schließen">×</button><button class="fzurueck" id="fzurueck">← Zurück zum Profil</button>' +
-      '<div class="kopf"><div><b>🤝 ' + (eigen ? 'Deine Freunde' : 'Freunde von ' + esc(name)) + '</b><div class="kk">Nur gegenseitige Freundschaften · Tippe auf jemanden für sein Profil</div></div></div>';
     if (eigen && login !== 'kazenity') {
       var echte = liste.filter(function (f) { return f !== 'kazenity'; }).length, ST = [[3, 'Gesellig'], [8, 'Gut vernetzt'], [15, 'Bekanntes Gesicht']], nx = null, vor = 0;
       ST.forEach(function (x) { if (!nx && echte < x[0]) nx = x; else if (!nx) vor = x[0]; });
@@ -5371,19 +5424,22 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var offen = freunde.meine.mich.filter(function (x) { return freunde.meine.ich.indexOf(x) < 0; });
       if (offen.length) h += '<div class="fziel"><b>📨 Freundschaftsanfragen</b>' + offen.map(function (x) { return '<div class="fanfrage"><span' + dl(x) + '>' + bild(x) + ' <i' + fs(x) + '>' + esc(prof(x).n || x) + '</i></span><button class="vtw" data-fannehmen="' + esc(x) + '">Annehmen</button></div>'; }).join('') + '</div>';
     }
+    h += '<h4>🤝 ' + (liste.length ? liste.length + (liste.length === 1 ? ' FREUND' : ' FREUNDE') : 'FREUNDE') + '<span class="leise" style="font-weight:600;letter-spacing:0"> · nur gegenseitige</span></h4>';
     h += liste.length ? '<div class="fgitter">' + liste.map(function (f) {
       var r = leiterInfo(WT, (((daten.spieler || {})[f]) || {}).w || 0, 0).akt;
       return '<div class="fkarte"' + dl(f) + '>' + bild(f) + '<div><b' + fs(f) + '>' + esc(prof(f).n || f) + '</b><small>' + (rolle(f) === 'streamer' ? '👑 Streamer' : r ? r[1] + ' ' + esc(r[2]) : '🌱 Neu dabei') + '</small></div></div>';
     }).join('') + '</div>' : '<p class="leise" style="text-align:center;margin:18px 0">' + (eigen ? 'Noch keine Freunde. Öffne das Profil von jemandem und tippe auf „🤝 Als Freund markieren“ – sobald er zurück markiert, steht ihr hier.' : esc(name) + ' hat noch keine gegenseitigen Freunde.') + '</p>';
-    karteOeffnen(h);
-    $('fzurueck').onclick = function () { profilZeigen(login); };
-    Array.prototype.forEach.call($('karte').querySelectorAll('.fkarte[data-l], .fanfrage [data-l]'), function (k) { k.onclick = function () { profilZeigen(k.getAttribute('data-l')); }; });
+    return h;
+  }
+  function freundeListeEvents(login) {
+    Array.prototype.forEach.call($('karte').querySelectorAll('.fkarte[data-l], .fanfrage [data-l]'), function (k) { k.onclick = function (e) { e.stopPropagation(); profilZeigen(k.getAttribute('data-l'), 'ueb'); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-fannehmen]'), function (k) { k.onclick = function (e) {
       e.stopPropagation(); k.disabled = true; var wer = k.getAttribute('data-fannehmen');
       sFrisch().then(function () { return sbFetch('/rest/v1/rpc/freund_setzen', { method: 'POST', body: { p_an: wer, p_an_aus: true } }); })
-        .then(function () { return meineFreundeLaden(); }).then(function () { oeffentlichLaden(); setTimeout(function () { freundeFenster(login); }, 500); });
+        .then(function () { return meineFreundeLaden(); }).then(function () { oeffentlichLaden(); setTimeout(function () { profilZeigen(login, 'fr'); }, 500); });
     }; });
   }
+  function freundeFenster(login) { profilZeigen(login, 'fr'); }
   function freundeEvents(login) {
     if (sitzung && !freunde.meine) meineFreundeLaden().then(function () { if ($('kartebg').className.indexOf('offen') >= 0 && location.hash === '#profil=' + encodeURIComponent(login)) profilZeigen(login); });
     var b = $('freundknopf');
@@ -5394,8 +5450,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         .catch(function (x) { b.textContent = '❌ ' + (/404|PGRST202/.test(x.message) ? 'kommt gleich' : x.message); });
     };
     Array.prototype.forEach.call(document.querySelectorAll('[data-freundeliste]'), function (k) {
-      k.onclick = function (e) { e.stopPropagation(); freundeFenster(login); };
-      k.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); freundeFenster(login); } };
+      k.onclick = function (e) { e.stopPropagation(); profilReiter('fr'); };
+      k.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); profilReiter('fr'); } };
     });
   }
 
@@ -7054,7 +7110,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   $('dslink').onclick = function (e) { e.preventDefault(); datenschutz(); };
 
   function profilZu() { $('kartebg').className = 'karte-bg'; try { if (location.hash && !/^#admin/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
-  $('kartebg').onclick = function (e) { if (e.target === this) profilZu(); };
+  $('kartebg').onclick = function (e) { if (e.target === this && this.className.indexOf('profilseite') < 0) profilZu(); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') profilZu(); });
   document.addEventListener('click', function (e) {
     if (e.target.closest('#infoknopf')) { uebersicht(); return; }
