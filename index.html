@@ -5535,6 +5535,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'pass', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
     var ADM_N = { pass: '🎟️ Saisonpass', wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     admRahmen(tab, ADM_GR, ADM_N);
+    if (!adminOeffnen.menueZu) {   // ⋯-Menüs schließen, sobald man irgendwo daneben tippt (oder Esc drückt)
+      adminOeffnen.menueZu = true;
+      var alleZu = function (ausser) { Array.prototype.forEach.call(document.querySelectorAll('.vomehr[open]'), function (o) { if (o !== ausser) o.open = false; }); };
+      document.addEventListener('click', function (e) { var m = e.target && e.target.closest ? e.target.closest('.vomehr') : null; alleZu(m); }, true);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') alleZu(null); });
+    }
     if (!adminOeffnen.akteKlick) { adminOeffnen.akteKlick = true; document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('#adm [data-akte]') : null; if (!t || !t.getAttribute('data-akte')) return; e.preventDefault(); admNutzer = t.getAttribute('data-akte'); adminOeffnen('nutzer'); }); }   // 👤 jeder Name → Akte
     var rpc = function (n, b) { return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/' + n, { method: 'POST', body: b || {} }); }); };
     Promise.all([rpc('admin_aufgaben').catch(function () { return {}; }), rpc('admin_clips').catch(function () { return null; })]).then(function (r) {
