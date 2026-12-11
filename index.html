@@ -5491,7 +5491,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var p = x && x.pass;
     if (!p || !p.liste || !p.liste.length) return '<div class="sbox"><p class="leise">Gerade läuft kein Saisonpass.</p></div>';
     var jetzt = new Date(x.jetzt || Date.now()), tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-    return '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · ' + p.liste.length + ' Leute dabei · Name antippen = alles zu dieser Person</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+    return '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · Name antippen = alles zu dieser Person</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
       '<div class="admsuche"><input class="admfeld" id="passsuche" placeholder="Name suchen …" autocomplete="off" autocapitalize="none"></div>' +
       '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
       p.liste.map(function (z) {
@@ -5519,7 +5519,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var p = x.pass;
     if (p && p.liste && p.liste.length) {   // 🎟️ nur kurz – die ganze Liste steht unter Zahlen → Saisonpass
       var tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · ' + p.liste.length + ' Leute dabei · so viele stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+      h += '<div class="sbox"><h3>🎟️ SAISONPASS · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · so viele stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
         '<div class="admfbk2"><button class="vlink" data-sprung="pass">Alle ansehen – wer steht wo und was fehlt ›</button></div></div>';
     }
     return h;
@@ -5699,7 +5699,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         '<datalist id="nlliste">' + Object.keys(namen).sort().map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist></div><div id="nlerg"></div>';
       // 👤 Akte erweitern: Saisonpass, Quests dieser Woche, Votings, Fehler – damit Rückfragen ohne Datenbank-Suche gehen
       var akteExtra = function (l) {
-        var box = document.createElement('div'); box.id = 'nlextra'; box.innerHTML = '<div class="sbox"><p class="leise">Lade Saisonpass, Quests & Votings …</p></div>'; $('nlerg').appendChild(box);
+        var box = document.createElement('div'); box.id = 'nlextra'; box.innerHTML = '<div class="sbox"><p class="leise">Lade Saisonpass, Quests & Votings …</p></div>';
+        var erg = $('nlerg'), kopf = erg.querySelector('.sbox'); erg.insertBefore(box, kopf ? kopf.nextSibling : null);   // wichtig für Rückfragen → direkt unter den Kopf
         Promise.all([rpc('admin_nutzer_extra', { p_login: l }).catch(function () { return null; }), rpc('admin_heute').catch(function () { return null; })]).then(function (r) {
           if (($('nlin').value || '').trim().toLowerCase().replace(/^@/, '') !== l) return;
           var e = r[0] || {}, ps = r[1] && r[1].pass, h = '';
@@ -5751,10 +5752,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
             '<div><b>🔥 ' + (se ? se.tage : 0) + '</b><span>Serie (Rekord ' + (se ? se.beste : 0) + ')</span></div>' +
             '<div><b>' + (n.besitz || []).length + '</b><span>Shop-Teile</span></div></div>' +
             '<p class="leise">🔐 Tresor: ' + trText + ' · 👥 ' + (n.freunde || []).length + ' Freunde · 🔒 ' + (n.geheim || 0) + ' Geheimnisse · 💡 ' + (n.feedback || 0) + ' Feedbacks</p></div>';
-          h += '<div class="sbox"><h3>🧾 LETZTE BUCHUNGEN</h3>' + ((n.buchungen || []).map(function (x) {
+          var buchZeile = function (x) {
             var pl = x.v === l ? -(+x.p || 0) : 0, betr = pl ? (pl > 0 ? '+' : '−') + zahl(Math.abs(pl)) : '';
             return '<div class="admpush"><div class="admpushk"><b>' + esc(admBuchText(x.a, x.v, l)) + '</b><span class="leise">' + wann(x.t) + '</span></div><div class="leise">' + (betr ? '<b class="' + (pl > 0 ? 'admup' : 'admdn') + '">' + betr + ' Zeni</b> · ' : '') + (x.s === 'bezahlt' ? '⏳ wartet auf den Bot' : x.s === 'gebucht' ? '✓ gebucht' : esc(x.s)) + (x.n ? ' · „' + esc(x.n) + '“' : '') + '</div></div>';
-          }).join('') || '<p class="leise">Keine Buchungen.</p>') + '</div>';
+          };
+          var bu = n.buchungen || [];
+          h += '<div class="sbox"><h3>🧾 LETZTE BUCHUNGEN</h3>' + (bu.length ? bu.slice(0, 6).map(buchZeile).join('') + (bu.length > 6 ? '<details><summary class="vlink">Alle ' + bu.length + ' Buchungen anzeigen ▾</summary>' + bu.slice(6).map(buchZeile).join('') + '</details>' : '') : '<p class="leise">Keine Buchungen.</p>') + '</div>';
           h += '<div class="sbox"><h3>🎒 BESITZ</h3>' + ((n.besitz || []).length ? '<div class="admchips">' + n.besitz.map(function (id) { var k = kosArtikel(id); return '<span>' + esc(k ? k.name : id) + '</span>'; }).join('') + '</div>' : '<p class="leise">Noch nichts.</p>') + '</div>';
           h += '<div class="sbox"><h3>👥 FREUNDE (GEGENSEITIG)</h3>' + ((n.freunde || []).length ? '<div class="admchips">' + n.freunde.map(function (f) { return '<span class="admname" data-nf="' + esc(f) + '">' + esc(prof(f).n || f) + '</span>'; }).join('') + '</div>' : '<p class="leise">Keine.</p>') + '</div>';
           $('nlerg').innerHTML = h;
@@ -6102,6 +6105,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           Object.keys(werDaten).forEach(function (id) {
             var x = werDaten[id], raus = (x.leute || []).filter(function (p) { return !p.zaehlt; }).length, w = $('vowarn' + id);
             if (w) w.innerHTML = raus ? ' <b class="vowarnz">⚠️ ' + raus + ' zähl' + (raus === 1 ? 't' : 'en') + ' nicht</b>' : '';
+            var kn = document.querySelector('[data-vwer="' + id + '"]'), z = +x.stimmen || 0; if (kn) kn.textContent = '👥 ' + z + (z === 1 ? ' Stimme' : ' Stimmen') + (werOffen[id] ? ' ▴' : ' ▾');   // gezählte Stimmen
             werBox(id);
           });
         }).catch(function () { });
