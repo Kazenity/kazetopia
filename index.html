@@ -6515,13 +6515,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         l = (Array.isArray(l) ? l : []).filter(function (x) { return (x.art === 'fun' ? 'fun' : 'story') === admVoArt; });
         var wz = l.filter(function (x) { return x.von && x.nach; }).length;
         var nm = function (x) { return '<span class="admname" data-akte="' + esc(x.login || '') + '">' + esc((prof(x.login) || {}).n || x.login || '?') + '</span>'; };
-        el.insertAdjacentHTML('beforeend', '<details class="sbox" id="admvoverlauf"' + (wz ? ' open' : '') + '><summary><h3 style="display:inline">🔁 STIMMEN-VERLAUF</h3> <span class="leise">· ' + wz + (wz === 1 ? ' Wechsel' : ' Wechsel') + ' in 30 Tagen</span></summary>' +
-          (l.length ? l.map(function (x) {
+        if (!l.length) return;   // erst zeigen, wenn es wirklich etwas gibt
+        el.insertAdjacentHTML('beforeend', '<details class="voohne" id="admvoverlauf"' + (wz ? ' open' : '') + '><summary class="vlink">Stimmen-Verlauf (' + (wz ? wz + ' Wechsel · ' : '') + l.length + (l.length === 1 ? ' Änderung' : ' Änderungen') + ') ▾</summary>' +
+          (l.map(function (x) {
             var txt = x.von && x.nach ? '🔁 ' + nm(x) + ' · ' + esc(x.von || '?') + ' → <b>' + esc(x.nach || '?') + '</b>'
               : x.nach ? '➕ ' + nm(x) + ' stimmt für <b>' + esc(x.nach || '?') + '</b>'
               : '✕ ' + nm(x) + ' zieht die Stimme von ' + esc(x.von || '?') + ' zurück';
             return '<div class="kzzeile"' + (x.von && x.nach ? '' : ' style="opacity:.6"') + '><span>' + txt + '</span><span class="leise">' + wann(x.t) + '</span></div>';
-          }).join('') : '<p class="leise">Noch keine Änderungen – der Verlauf läuft seit dem 13.12.2026.</p>') + '</details>');
+          }).join('')) + '</details>');
       }).catch(function () { });
       Array.prototype.forEach.call(document.querySelectorAll('.vomehr'), function (d) { d.addEventListener('toggle', function () { if (d.open) Array.prototype.forEach.call(document.querySelectorAll('.vomehr[open]'), function (o) { if (o !== d) o.open = false; }); }); });   // immer nur ein ⋯-Menü offen
       // 🗳️ Wer hat abgestimmt – direkt am Spiel aufklappbar („👥 X Stimmen ▾“); nur Follower zählen, Kaze kann Konten still ausschließen
