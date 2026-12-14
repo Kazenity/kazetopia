@@ -3336,6 +3336,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (neu && !ich && !sitzung && !ilAn) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
     function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
     h += wrKarte();
+    h += vipWahlKarte();
     h += gebKarte();
     h += jubKarte();
     h += besuchKarte();
@@ -3667,6 +3668,59 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   var GLUECK_TAB = [['60 %', '100 Zeni'], ['22 %', '200 Zeni'], ['10 %', '400 Zeni'], ['5 %', '750 Zeni'], ['2 %', '1.500 Zeni'], ['0,7 %', '3.000 Zeni'], ['0,15 %', '🎉 10.000 Zeni'], ['0,1 %', '🏷️ Titel „Glückspilz“'], ['0,05 %', '💎 1 Monat VIP']];
   function glueckText(g, z) { return g === 'titel' ? '🏷️ Titel „Glückspilz“' : g === 'vip' ? '💎 1 Monat VIP' : (g === 'jackpot' ? '🎉 ' : '') + zahl(z || 0) + ' Zeni'; }
   function bisMorgen() { var n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); var min = Math.max(1, Math.ceil((m - n) / 60000)); return (min >= 60 ? Math.floor(min / 60) + ' Std. ' : '') + (min % 60) + ' Min.'; }
+  // 💎 VIP beim Glücks-Knopf: wer schon VIP/Mod ist, wählt 10.000 Zeni oder verschenkt den VIP-Monat (Supabase: vip_waehlen)
+  var vipWahlen = {};
+  function vipAdminZeile(g) {
+    var w = vipWahlen[g.l + '|' + g.d], schon = !!rolle(g.l), txt, knopf = '';
+    if (w && w.wahl === 'zeni') txt = '💰 hat 10.000 Zeni zusätzlich gewählt (dazu 5.000 automatisch) · nichts zu tun';
+    else if (w && w.wahl === 'schenken') { txt = '🎁 verschenkt den VIP-Monat an <b>' + esc(w.an) + '</b> · in Twitch an ' + esc(w.an) + ' vergeben, nach 1 Monat entfernen'; if (!w.erledigt) knopf = '<button class="vtw" data-viperl="' + esc(g.l) + '|' + esc(g.d) + '">✓ Vergeben</button>'; else txt += ' · ✓ erledigt'; }
+    else if (schon) txt = 'ist schon ' + (rolle(g.l) === 'mod' ? 'Mod' : 'VIP') + ' · hat 5.000 Zeni bekommen und wählt noch: 10.000 Zeni dazu oder VIP verschenken';
+    else txt = 'in Twitch vergeben, nach 1 Monat entfernen';
+    return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · ' + txt + '</span>' + knopf + '</div>';
+  }
+  function vipAdminLaden(vip) {
+    if (!vip || !vip.length) return;
+    rpc('admin_vip_wahlen').then(function (l) {
+      vipWahlen = {}; (l || []).forEach(function (w) { vipWahlen[w.l + '|' + w.d] = w; });
+      Array.prototype.forEach.call(document.querySelectorAll('.admvipbox'), function (b) { b.innerHTML = '<h3>💎 VIP GEWONNEN</h3>' + vip.map(vipAdminZeile).join(''); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-viperl]'), function (k) { k.onclick = function () {
+        var t = k.getAttribute('data-viperl').split('|'); k.disabled = true;
+        rpc('admin_vip_erledigt', { p_login: t[0], p_tag: t[1] }).then(function () { vipWahlen[t[0] + '|' + t[1]].erledigt = true; vipAdminLaden(vip); }).catch(function () { k.disabled = false; });
+      }; });
+    }).catch(function () { });
+  }
+  var vipOffen = null;
+  function vipWahlKarte() {
+    var l = sitzung && sitzung.name; if (!l || l === 'kazenity' || !rolle(l)) return '';
+    if (vipOffen === null) {
+      vipOffen = [];
+      pinnRpc('mein_vip_offen', {}).then(function (r) { vipOffen = r || []; if (vipOffen.length && reiter === 'start') zeigen(); }).catch(function () { });
+      return '';
+    }
+    if (!vipOffen.length) return '';
+    var namen = Object.keys(daten.spieler || {}).filter(function (k) { return k !== l && k !== 'kazenity'; }).sort().slice(0, 600);
+    return '<div class="sbox vipwahl" id="vipwahl"><h3>💎 DEIN VIP-GEWINN</h3><p>Du hast beim Glücks-Knopf <b>1 Monat VIP</b> gewonnen – bist aber schon ' + (rolle(l) === 'mod' ? 'Mod' : 'VIP') + '. Die 5.000 Zeni dafür hast du schon bekommen. Such dir jetzt noch etwas aus:</p>' +
+      '<div class="gebknoepfe"><button class="gebbtn" data-vipw="zeni">💰 10.000 Zeni dazu</button><button class="gebbtn2" data-vipw="schenken">🎁 VIP-Monat verschenken</button></div>' +
+      '<div id="vipschenk" hidden style="margin-top:12px"><label class="leise" for="vipan">An wen? (Twitch-Name)</label><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input id="vipan" class="edsel" list="vipliste" maxlength="25" autocomplete="off" placeholder="z. B. joe3000" style="flex:1 1 180px"><button class="vtw" id="vipok">🎁 Verschenken</button></div>' +
+      '<datalist id="vipliste">' + namen.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist><p class="leise" style="margin-top:6px">Kaze vergibt den VIP dann für einen Monat in Twitch.</p></div><div class="leise" id="vipfehler" style="margin-top:8px"></div></div>';
+  }
+  function vipWaehlen(wahl, an) {
+    var f = $('vipfehler'); if (f) f.textContent = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#vipwahl button'), function (b) { b.disabled = true; });
+    pinnRpc('vip_waehlen', { p_tag: vipOffen[0], p_wahl: wahl, p_an: an || null }).then(function (r) {
+      vipOffen.shift(); if (r && typeof r.rest === 'number') liveZeni = r.rest;
+      gebKonfetti(40);
+      var k = $('vipwahl'); if (k) k.innerHTML = '<h3>💎 DEIN VIP-GEWINN</h3><p>' + (wahl === 'zeni' ? '💰 <b>10.000 Zeni</b> sind unterwegs auf dein Konto – viel Spaß im Shop!' : '🎁 Du verschenkst den VIP-Monat an <b>' + esc((prof(r.an).n) || r.an) + '</b>. Kaze vergibt ihn in Twitch – richtig stark von dir! 💜') + '</p>';
+    }).catch(function (x) {
+      Array.prototype.forEach.call(document.querySelectorAll('#vipwahl button'), function (b) { b.disabled = false; });
+      if (f) f.textContent = (x && x.message) || 'Ging nicht – bitte nochmal.';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-vipw]');
+    if (b) { e.preventDefault(); if (b.getAttribute('data-vipw') === 'zeni') { if (confirm('10.000 Zeni nehmen? Das lässt sich nicht mehr ändern.')) vipWaehlen('zeni'); } else { var s2 = $('vipschenk'); if (s2) { s2.hidden = false; var i = $('vipan'); if (i) i.focus(); } } return; }
+    if (e.target.id === 'vipok') { e.preventDefault(); var n = ($('vipan') || {}).value || ''; n = n.trim().replace(/^@/, '').toLowerCase(); if (!/^[a-z0-9_]{2,25}$/.test(n)) { var f = $('vipfehler'); if (f) f.textContent = 'Bitte einen gültigen Twitch-Namen eingeben.'; return; } if (confirm('Den VIP-Monat an „' + n + '“ verschenken?')) vipWaehlen('schenken', n); }
+  });
   function glueckKarte() {
     var chancen = '<details class="gl-chancen"><summary>Chancen ansehen</summary><div class="tab">' + GLUECK_TAB.map(function (x) { return '<div><span>' + x[1] + '</span><span>' + x[0] + '</span></div>'; }).join('') + '</div><p class="leise">Kostenlos, ohne Einsatz, einmal pro Tag (neuer Tag ab 0 Uhr). Nur für Konten, die schon Zeni aus dem Stream haben. Wer den Titel schon hat, bekommt 3.000 Zeni, VIPs und Mods statt VIP 5.000 Zeni. Zeni haben keinen Geldwert.</p></details>';
     var h = '<div class="sbox glueck" id="glueck"><h3>🍀 TÄGLICHER GLÜCKS-KNOPF</h3>';
@@ -3683,7 +3737,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var st = glueck.stand || {};
     if (st.heute) {
       var extra = '';
-      if (st.neu && st.gewinn === 'vip') extra = rolle(sitzung.name) ? 'Du bist schon VIP oder Mod – dafür bekommst du 5.000 Zeni.' : 'Kaze vergibt dir den VIP im nächsten Stream. 💜';
+      if (st.neu && st.gewinn === 'vip') extra = rolle(sitzung.name) ? 'Du bist schon VIP oder Mod – dafür bekommst du 5.000 Zeni, und oben darfst du dir noch etwas aussuchen 💎' : 'Kaze vergibt dir den VIP im nächsten Stream. 💜';
       else if (st.neu && st.gewinn === 'titel') extra = 'Leg ihn unter ✏️ Profil gestalten an.';
       else if (st.neu) extra = 'Die Zeni kannst du sofort im Shop ausgeben.';
       h += '<div class="gl-zeile"><div class="gl-erg' + (st.neu ? ' neu' : '') + '">' + (st.neu ? (st.gewinn === 'jackpot' ? 'JACKPOT! ' : '🎉 ') + 'Du hast <b>' + glueckText(st.gewinn, st.zeni) + '</b> gewonnen!' : 'Heute gewonnen: <b>' + glueckText(st.gewinn, st.zeni) + '</b>') + (extra ? '<div class="leise">' + extra + '</div>' : '') + '</div><span class="leise">Nächster Versuch in ' + bisMorgen() + '</span></div>';
@@ -3710,6 +3764,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           glueck.stand = { heute: true, gewinn: r.gewinn, zeni: r.zeni, neu: !!r.ok }; glueckMerken();
           if (typeof r.rest === 'number') liveZeni = r.rest;
           if (r.ok && r.gewinn === 'titel') sofortBesitz['titel_glueckspilz'] = true;
+          if (r.ok && r.gewinn === 'vip') { vipOffen = null; setTimeout(function () { if (reiter === 'start') zeigen(); }, 400); }
         } else if (r.grund === 'neu') glueck.stand = { heute: false, neuKonto: true };
         var el = $('glueck'); if (el) { el.outerHTML = glueckKarte() || '<div id="glueck"></div>'; glueckEvents(); }
       }, Math.max(0, 1700 - (Date.now() - start)));
@@ -6135,7 +6190,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
           }).join('') + '<div class="admfbk2"><button class="vlink" id="feallok">✓ Alle als erledigt markieren</button></div></div>';
         }
         if (m.length) h += '<div class="sbox" id="admmeld"><h3>🚩 GEMELDETE NACHRICHTEN</h3>' + m.map(function (x) { return '<div class="kzzeile"><b>' + esc(x.von) + ' → ' + esc(x.an) + '</b><span>„' + esc(x.text || '') + '“</span><span class="leise">' + wann(x.t) + '</span></div>'; }).join('') + '</div>';
-        if (vip.length) h += '<div class="sbox" id="admvip"><h3>💎 VIP GEWONNEN</h3>' + vip.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · in Twitch vergeben, nach 1 Monat entfernen</span></div>'; }).join('') + '</div>';
+        if (vip.length) { h += '<div class="sbox admvipbox" id="admvip"><h3>💎 VIP GEWONNEN</h3>' + vip.map(vipAdminZeile).join('') + '</div>'; setTimeout(function () { vipAdminLaden(vip); }, 300); }
         var streamBox = '<div class="sbox' + (r[5] && r[5].live ? ' admlive' : '') + '" id="admstream"><h3>🎬 FÜR DEN STREAM' + (r[5] && r[5].live ? ' · 🔴 LIVE' : '') + '</h3><p class="leise">Weihnachtsmann sofort einmal fliegen lassen – nur bei dir, ohne echte Zeni.</p><div class="admfbk2"><button class="vtw" id="santat1">🎅 Normal</button><button class="vtw" id="santat2">✨ Goldener Schlitten</button></div></div>';
         if (r[5] && r[5].live) { var nachZuTun = h.indexOf('</div>', h.indexOf('📋 WAS IST ZU TUN?')); var zuTunEnde = h.indexOf('<div class="sbox', h.indexOf('📋 WAS IST ZU TUN?') + 10); h = zuTunEnde > 0 ? h.slice(0, zuTunEnde) + streamBox + h.slice(zuTunEnde) : streamBox + h; }   // im Stream ganz oben
         else h += streamBox;
@@ -6158,7 +6213,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var h = '<div class="sbox"><div class="plz vier"><div><b>' + zahl(u.heute) + '</b>Aufrufe heute</div><div><b>' + zahl(u.woche) + '</b>7 Tage</div><div><b>' + zahl(u.konten) + '</b>Konten (+' + u.neue7 + ')</div><div><b>' + zahl(u.kaeufe7) + '</b>Käufe 7 T.</div></div>' +
         '<div class="leise" style="margin-top:8px">💰 ' + zahl(u.zeni7) + ' Zeni im Shop ausgegeben (7 Tage) · 🍀 heute ' + u.glueckHeute + '× Glücks-Knopf' + (u.botwartet ? ' · ⏳ <b>' + u.botwartet + ' Buchungen warten auf den Bot</b>' : '') + '</div></div>';
       var vip = (u.glueck || []).filter(function (g) { return g.g === 'vip'; });
-      if (vip.length) h += '<div class="sbox"><h3>💎 VIP GEWONNEN</h3>' + vip.map(function (g) { return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · in Twitch vergeben, nach 1 Monat entfernen</span></div>'; }).join('') + '</div>';
+      if (vip.length) { h += '<div class="sbox admvipbox"><h3>💎 VIP GEWONNEN</h3>' + vip.map(vipAdminZeile).join('') + '</div>'; setTimeout(function () { vipAdminLaden(vip); }, 300); }
       h += '<p class="leise" style="margin:4px 2px 12px">Einzelne Käufe & Buchungen: <b>Protokoll → 🛍️ Käufe</b> oder in der <b>Nutzer-Akte</b> (Namen antippen).</p>';
       if ((u.werben || []).length) h += '<div class="sbox"><h3>🌱 GEWORBEN</h3>' + u.werben.map(function (w) { return '<div class="kzzeile"><b>' + esc(w.g) + '</b><span>von ' + esc(w.w) + '</span><span class="leise">' + (w.s === 'belohnt' ? '✅' : w.s === 'abgelehnt' ? '✖️' : '⏳ wartet') + '</span></div>'; }).join('') + '</div>';
       var gross = (u.glueck || []).filter(function (g) { return g.g !== 'vip'; });
