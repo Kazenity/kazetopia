@@ -552,6 +552,31 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .plankarte .cdzeit { font-size: 24px; color: var(--rosa); line-height: 1.15; } .plankarte .cdspiel { font-weight: 700; font-size: 13.5px; }
   .plivebtn { display: inline-block; margin-top: 8px; background: #ff4d6d; color: #fff; font-weight: 800; font-size: 13px; padding: 7px 14px; border-radius: 10px; text-decoration: none; }
   .plankarte.istlive { border-color: #ff4d6d; animation: livepuls 2s ease-in-out infinite; }
+  /* 📺 Live-Vorschau */
+  .livebild { position: relative; display: block; aspect-ratio: 16 / 9; margin: -2px 0 14px; border-radius: 14px; overflow: hidden; background: #12060f; isolation: isolate; text-decoration: none; color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,77,109,.55), 0 10px 34px rgba(255,40,80,.28); z-index: 1; }
+  .livebild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.01); transition: transform 6s ease, filter .3s; }
+  .livebild:hover img { transform: scale(1.06); filter: brightness(1.08) saturate(1.1); }
+  .livebild.ohne img { display: none; }
+  .livebild.ohne { background: radial-gradient(circle at 30% 30%, rgba(255,77,109,.35), transparent 60%), #1a0a16; }
+  .lbschleier { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 28%, transparent 48%, rgba(10,0,8,.88) 100%); }
+  .lbscan { position: absolute; inset: 0; pointer-events: none; opacity: .18; background: repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+  .lbtag { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 9px; border-radius: 6px; background: #e91916; font-weight: 800; font-size: 13px; letter-spacing: .12em; box-shadow: 0 4px 14px rgba(233,25,22,.5); }
+  .lbtag i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: lbblink 1.2s ease-in-out infinite; }
+  @keyframes lbblink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+  .lbtw { position: absolute; top: 12px; right: 12px; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .lbplay { position: absolute; left: 50%; top: 46%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 0 0 rgba(255,77,109,.55); animation: lbring 2.2s ease-out infinite; transition: transform .2s, background .2s; }
+  .lbplay svg { width: 34px; height: 34px; fill: #fff; margin-left: 4px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  .livebild:hover .lbplay { transform: scale(1.1); background: rgba(255,77,109,.85); }
+  @keyframes lbring { 0% { box-shadow: 0 0 0 0 rgba(255,77,109,.55); } 100% { box-shadow: 0 0 0 22px rgba(255,77,109,0); } }
+  .lbunten { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 3px; }
+  .lbunten b { font-size: 17px; line-height: 1.3; text-shadow: 0 2px 8px rgba(0,0,0,.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lbunten b img { height: 1.2em; vertical-align: -.25em; }
+  .lbunten small { font-size: 13px; opacity: .9; }
+  .lbunten em { font-style: normal; font-weight: 800; font-size: 13px; color: #ff8fa3; margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .lbtag i, .lbplay { animation: none; } .livebild img { transition: none; } }
+  @media (max-width: 560px) { .lbplay { top: 36%; width: 54px; height: 54px; margin: -27px 0 0 -27px; } .lbplay svg { width: 24px; height: 24px; } .lbunten { bottom: 9px; gap: 1px; } .lbunten b { font-size: 14px; -webkit-line-clamp: 1; } .lbunten small, .lbunten em { font-size: 12px; } .lbtw { display: none; } }
   .plankarte.istlive .cdzeit { color: #ff6b85; }
   @keyframes livepuls { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,109,.0); } 50% { box-shadow: 0 0 0 3px rgba(255,77,109,.45); } }
   .planwoche { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
@@ -3434,13 +3459,25 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     ((planQuelle() && planQuelle().termine) || []).forEach(function (t) { if (!c && t.cover && String(t.spiel || '').toLowerCase().trim() === n) c = sicher(t.cover); });
     return c;
   }
+  // 📺 Live-Vorschau: aktuelles Standbild aus dem Stream (Twitch erneuert es alle paar Minuten) – Klick führt zu Twitch, damit Watchtime & Zeni zählen
+  function liveVorschauUrl() { return 'https://static-cdn.jtvnw.net/previews-ttv/live_user_kazenity-1280x720.jpg?t=' + Math.floor(Date.now() / 60000); }
+  function liveBild() {
+    var l = daten.live || {};
+    return '<a class="livebild" href="https://www.twitch.tv/kazenity" target="_blank" rel="noopener" aria-label="Jetzt live auf Twitch zuschauen">' +
+      '<img id="liveprev" alt="" src="' + liveVorschauUrl() + '" onerror="this.parentNode.classList.add(\'ohne\')">' +
+      '<span class="lbschleier"></span><span class="lbscan"></span>' +
+      '<span class="lbtag"><i></i>LIVE</span><span class="lbtw">twitch.tv/kazenity</span>' +
+      '<span class="lbplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>' +
+      '<span class="lbunten">' + (l.titel ? '<b>' + emotify(esc(l.titel)) + '</b>' : '') + (l.spiel ? '<small>🎮 ' + esc(l.spiel) + '</small>' : '') + '<em>Jetzt einschalten ›</em></span></a>';
+  }
+  setInterval(function () { var i = $('liveprev'); if (i && daten && daten.live && daten.live.an) { var n = new Image(); n.onload = function () { i.src = n.src; }; n.src = liveVorschauUrl(); } }, 60000);
   function planKarte() {
     var sp = planQuelle(), tt = planTermine(), live = daten.live && daten.live.an;
     if (!live && (!sp || !tt.length)) return '';
     var jetzt = Date.now(), naechster = tt.filter(function (x) { return x.d.getTime() > jetzt - 15 * 60000; })[0];
     var spiel = live ? daten.live.spiel : (naechster ? naechster.t.spiel : ''), cov = coverFuer(spiel);
     if (!cov && live) { var heuteT = tt.filter(function (x) { return x.d.toDateString() === new Date().toDateString(); })[0]; if (heuteT) cov = sicher(heuteT.t.cover) || coverFuer(heuteT.t.spiel); }
-    var h = '<div class="sbox plankarte' + (live ? ' istlive' : '') + '">' + (cov ? '<div class="pbg" style="background-image:url(' + esc(cov) + ')"></div>' : '') +
+    var h = '<div class="sbox plankarte' + (live ? ' istlive' : '') + '">' + (cov ? '<div class="pbg" style="background-image:url(' + esc(cov) + ')"></div>' : '') + (live ? liveBild() : '') +
       '<div class="pinhalt">' + (cov ? '<img class="pcover" alt="" loading="lazy" src="' + esc(cov) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="pcover ph">🎮</span>') +
       '<div class="ptext"><h3>' + (live ? '🔴 LIVE' : '⏳ NÄCHSTER STREAM') + '</h3><div class="cd" id="countdown">' + countdownText() + '</div>' +
       (live ? '<a class="plivebtn" href="https://www.twitch.tv/kazenity" target="_blank" rel="noopener">Zuschauen ›</a>' : '') + '</div></div>';
