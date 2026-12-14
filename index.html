@@ -3680,12 +3680,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function vipAdminLaden(vip) {
     if (!vip || !vip.length) return;
-    rpc('admin_vip_wahlen').then(function (l) {
+    pinnRpc('admin_vip_wahlen', {}).then(function (l) {
       vipWahlen = {}; (l || []).forEach(function (w) { vipWahlen[w.l + '|' + w.d] = w; });
       Array.prototype.forEach.call(document.querySelectorAll('.admvipbox'), function (b) { b.innerHTML = '<h3>💎 VIP GEWONNEN</h3>' + vip.map(vipAdminZeile).join(''); });
       Array.prototype.forEach.call(document.querySelectorAll('[data-viperl]'), function (k) { k.onclick = function () {
         var t = k.getAttribute('data-viperl').split('|'); k.disabled = true;
-        rpc('admin_vip_erledigt', { p_login: t[0], p_tag: t[1] }).then(function () { vipWahlen[t[0] + '|' + t[1]].erledigt = true; vipAdminLaden(vip); }).catch(function () { k.disabled = false; });
+        pinnRpc('admin_vip_erledigt', { p_login: t[0], p_tag: t[1] }).then(function () { vipWahlen[t[0] + '|' + t[1]].erledigt = true; vipAdminLaden(vip); }).catch(function () { k.disabled = false; });
       }; });
     }).catch(function () { });
   }
