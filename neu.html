@@ -1768,34 +1768,47 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .plz b { font-size: 22px; line-height: 1.1; display: block; margin-bottom: 2px; }
   @media (min-width: 900px) { .plankarte:not(.istlive) { min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px; } .pcover { width: 112px; height: 150px; } }
 
-  /* ---------- Bento-Raster auf der Startseite ---------- */
+  /* ---------- Startseite: Reihenfolge (Handy & PC gleich) + Bento-Raster am PC ---------- */
   body.istart #liste > .sbox, body.istart #liste > .onboard, body.istart #liste > details, body.istart #liste .startgrid > .sbox, body.istart #liste > div > .sbox { margin: 0; }
   body.istart #liste { display: flex; flex-direction: column; gap: 16px; }
-  body.istart #liste > .plankarte { order: -10; }
   body.istart #liste > .startgrid { display: contents; }
+  body.istart #liste > * { order: 4; }
+  body.istart #liste > .plankarte { order: 1; }
+  body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 2; }
+  body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 3; }
+  body.istart #liste > .meinbox { order: 5; }
+  body.istart #liste > .glueck { order: 6; }
+  body.istart #liste > .questkarte { order: 7; }
+  body.istart #liste > .kwoche { order: 8; }
+  body.istart #liste > .ztgkarte:not(.neu), body.istart #liste > .fbneu:not(.oben) { order: 8; }
+  body.istart #liste > .wochekarte { order: 9; }
+  body.istart #liste .startgrid > .voting-box { order: 9; }
+  body.istart #liste .startgrid > .sbox:not(.voting-box) { order: 10; }
+  body.istart #liste > .topclip { order: 10; }
+  body.istart #liste > .app, body.istart #liste > .appkarte { order: 11; }
+  .kwclip { display: none !important; }
   @media (min-width: 1100px) {
     .layout:has(.seite.frei) { grid-template-columns: minmax(0, 1fr); }
     .seite.frei { display: none; }
     body.istart #liste .nur-schmal { display: block; }
     body.istart #liste .nur-breit { display: none; }
     body.istart #liste { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-    body.istart #liste > * { grid-column: span 12; order: 3; }
-    body.istart #liste > .plankarte { order: 1; }
-    body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 2; }
-    body.istart #liste > .fbneu, body.istart #liste > .ztgkarte.neu { order: 4; }
-    body.istart #liste > .meinbox { order: 5; }
-    body.istart #liste > .glueck { order: 6; grid-column: span 5; }
-    body.istart #liste:has(> .glueck) > .meinbox { grid-column: span 7; }
-    body.istart #liste > .questkarte { order: 7; }
-    body.istart #liste > .kwoche { order: 8; }
-    body.istart #liste > .ztgkarte:not(.neu) { order: 8; }
-    body.istart #liste .startgrid > .sbox { order: 9; grid-column: span 7; }
-    body.istart #liste .startgrid > .voting-box { order: 9; grid-column: span 5; }
-    body.istart #liste > .wochekarte { order: 10; grid-column: span 7; }
-    body.istart #liste > .topclip { order: 10; grid-column: span 5; }
-    body.istart #liste:not(:has(> .topclip)) > .wochekarte { grid-column: span 12; }
-    body.istart #liste > .fbneu ~ .fbneu { order: 8; }
+    body.istart #liste > * { grid-column: span 12; }
+    /* Dein Bereich links, Glücks-Knopf + Quests rechts gestapelt */
+    body.istart #liste:has(> .meinbox) > .glueck, body.istart #liste:has(> .meinbox) > .questkarte { grid-column: span 5; }
+    body.istart #liste:has(> .meinbox) > .meinbox { grid-column: span 7; }
+    body.istart #liste:has(> .meinbox):has(> .glueck):has(> .questkarte) > .meinbox { grid-row: span 2; }
+    body.istart #liste > .wochekarte { grid-column: span 7; }
+    body.istart #liste .startgrid > .voting-box { grid-column: span 5; }
+    body.istart #liste .startgrid > .sbox:not(.voting-box) { grid-column: span 7; }
+    body.istart #liste > .topclip { grid-column: span 5; }
+    body.istart #liste:not(:has(.voting-box)) > .wochekarte, body.istart #liste:not(:has(> .topclip)) .startgrid > .sbox:not(.voting-box) { grid-column: span 12; }
   }
+  /* Stream-Bereich kompakt, wenn heute kein Stream ist */
+  .plankarte.fern { min-height: 0 !important; padding: 20px 22px !important; }
+  .plankarte.fern .cdzeit { font-size: clamp(26px, 3.4vw, 36px); }
+  .plankarte.fern .pcover { width: 66px; height: 88px; }
+  .plankarte.fern .planwoche { margin-top: 14px; }
   /* Top-Clip groß und mit Play-Knopf */
   .topclip .clip { position: relative; display: block; border-radius: var(--r-tile); overflow: hidden; }
   .topclip .clip img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
@@ -1818,6 +1831,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vt-btn, .mehr-link.vt-btn { border-radius: 999px; padding: 9px 16px; }
   @media (max-width: 700px) { .plankarte:not(.istlive) .pcover { display: none; } details.questkarte > summary .qsum { font-size: 11.5px; } .sbox { padding: 16px; border-radius: 18px; } .sbox h3, details.sbox > summary h3 { font-size: 16px; } .plankarte { border-radius: 22px; padding: 18px; } }
   @media (prefers-reduced-motion: reduce) { body::before { animation: none; } .sbox, .meinbox { transition: none !important; } }
+  @media (min-width: 1100px) { body.istart .voting-box { display: flex; flex-direction: column; } body.istart .voting-box .vt-btn { margin-top: auto; align-self: flex-start; } }
 </style>
 </head>
 <body>
@@ -8386,7 +8400,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var n = h.firstChild; if (!n || n.nodeType !== 3) return;
       var m = n.nodeValue.match(RE), rest = m ? n.nodeValue.slice(m[0].length) : n.nodeValue;
       // Titeltext bis zum ersten „·“ schön schreiben, Rest (z. B. „· DEZEMBER“) ebenso
-      n.nodeValue = rest.split(' · ').map(schoen).join(' · ');
+      n.nodeValue = h.closest('.wochekarte') && /^\s*DIESE WOCHE\s*$/.test(rest) ? 'Rangliste der Woche ' : rest.split(' · ').map(schoen).join(' · ');
       if (!m) return;
       var e = m[1].replace('️', ''), p = IC[e]; if (!p) { n.nodeValue = m[0] + n.nodeValue; return; }
       var sp = document.createElement('span'); sp.className = 'hico' + (e === '🔴' ? ' live' : ''); sp.innerHTML = svg(p);
@@ -8418,8 +8432,19 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         b.textContent = t.replace(m[0], v.toLocaleString('de-DE')); if (k < 1) requestAnimationFrame(f); })(t0);
     });
   }
+  function hero() {
+    var k = document.querySelector('#liste > .plankarte'); if (!k) return;
+    var z = k.querySelector('.cdzeit'), t = z ? z.textContent : '';
+    var heute = k.classList.contains('istlive') || (!!z && !/Tag/.test(t));
+    if (k.classList.contains('fern') === heute) k.classList.toggle('fern', !heute);
+    var fb = document.querySelector('#liste > .fbneu'), mb = document.querySelector('#liste > .meinbox');
+    if (fb) { var ob = !!(mb && (fb.compareDocumentPosition(mb) & 4)); if (fb.classList.contains('oben') !== ob) fb.classList.toggle('oben', ob); }
+    var q = document.querySelector('#liste > .questkarte');
+    if (q && mq.matches && mb && !q.hasAttribute('data-auf')) { q.setAttribute('data-auf', '1'); q.open = true; }
+    var mm = mb && mb.querySelector('details.mmehr'); if (mm && mq.matches && !mm.hasAttribute('data-auf')) { mm.setAttribute('data-auf', '1'); mm.open = true; }
+  }
   var lauf = false;
-  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); zaehlen(); } finally { lauf = false; } }
+  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); zaehlen(); } finally { lauf = false; } }
   new MutationObserver(alles).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   alles();
 })();
