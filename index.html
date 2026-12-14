@@ -1541,7 +1541,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .profilseite .karte .kopf.mitbanner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: min(var(--pbh), 100%); background-image: inherit; background-size: cover; background-position: center 40%; background-repeat: no-repeat; z-index: 0; pointer-events: none; border-radius: 18px 18px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); }
   .profilseite .karte .kopf.mitbanner > * { position: relative; z-index: 1; }
   .profilseite .karte .kopf.mitbanner .kk, .profilseite .karte .kopf.mitbanner .titel { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8) !important; }
-  .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child { line-height: 1.3; padding-bottom: .12em; font-size: 26px; text-shadow: 0 2px 12px rgba(0,0,0,.8) !important; }
+  .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b:first-child:not([data-ne]) { line-height: 1.3; padding-bottom: .12em; font-size: 26px; text-shadow: 0 2px 12px rgba(0,0,0,.8) !important; }
+  /* Namenseffekte im Profilkopf: kein dunkler text-shadow (scheint durch den durchsichtigen Verlauf und dunkelt ab) – Lesbarkeit per drop-shadow */
+  .profilseite .karte .kopf.mitbanner > div:nth-child(2) > b[data-ne]:first-child { line-height: 1.3; padding-bottom: .12em; font-size: 26px; text-shadow: none !important; }
+  .kopf.mitbanner b[data-ne] { text-shadow: none !important; }
+  .kopf.mitbanner b[data-ne="sakura"], .kopf.mitbanner b[data-ne="regenbogen"], .kopf.mitbanner b[data-ne="zweiton"], .kopf.mitbanner b[data-ne="blitz"] { filter: drop-shadow(0 2px 6px rgba(0,0,0,.75)); }
+  .kopf.mitbanner b[data-ne="neon"] { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor, 0 2px 8px rgba(0,0,0,.8) !important; }
+  .kopf.mitbanner b[data-ne="schatten"] { text-shadow: 2px 2px 0 color-mix(in srgb, currentColor 45%, transparent), 4px 4px 0 color-mix(in srgb, currentColor 20%, transparent), 0 1px 2px rgba(0,0,0,.85) !important; }
   @media (min-width: 760px) {
     .profilseite .karte .kopf.mitbanner { display: grid !important; grid-template-columns: auto 1fr; column-gap: 34px; align-items: end; padding: calc(var(--pbh) - 200px) 20px 18px 44px !important; margin-bottom: 16px !important; }
     .profilseite .karte .kopf.mitbanner > .av { margin: 0 !important; }
@@ -3314,7 +3320,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var h = ichLinkKarte(), ilAn = !!h;
     var neu = false; try { neu = !localStorage.getItem('kz_onboarding'); } catch (x) { }
     if (neu && !ich && !sitzung && !ilAn) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
-    function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"' + fs(x.n) + '>' + esc(prof(x.n).n) + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
+    function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
     h += wrKarte();
     h += gebKarte();
     h += jubKarte();
@@ -3346,7 +3352,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var gleich = function (l, f) { if (l.length <= 3) return ''; var w3 = l[2].w, n = l.slice(3).filter(function (x) { return x.w === w3; }).length; return n ? '<div class="leise" style="margin-top:6px">+ ' + n + ' weitere mit ' + f(w3) + '</div>' : ''; };
     var stxt = function (w) { return w + (w === 1 ? ' Stream' : ' Streams'); };
     if (wW.length || wC.length || wT.length || al.length) {
-      var reihe = function (l, f) { return l.slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"' + fs(x.n) + '>' + esc(prof(x.n).n) + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten diese Woche.</div>'; };
+      var reihe = function (l, f) { return l.slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten diese Woche.</div>'; };
       var tabs = [];
       if (al.length) tabs.push(['auf', 'Aufsteiger', al.slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.l) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.l) + '<span class="nm"' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</span><b class="hoch">▲ ' + (x.pv - x.pn) + '</b></div>'; }).join('') + '<div class="leise" style="margin-top:6px">Plätze gutgemacht in der Watchtime-Rangliste</div>']);
       tabs.push(['w', 'Watchtime', reihe(wW, function (w) { return zahl(w) + ' Std.'; })]);
@@ -3832,7 +3838,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function seiteZeigen() {
     if (!daten) return;
     function platzIn(l) { var p = 0; (l || []).forEach(function (x, i) { if (String(x.n).toLowerCase() === ich) p = i + 1; }); return p ? '#' + p : '–'; }
-    function mini(l, f) { return (l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"' + fs(x.n) + '>' + esc(prof(x.n).n) + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>'; }
+    function mini(l, f) { return (l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>'; }
     var h = '';
     if (reiter === 'start' || reiter === 'ich') { }   // Start: eigene Karte · Ich: Profil steht schon groß in der Mitte
     else if (ich) {
