@@ -531,7 +531,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vt-btn { display: inline-block; background: var(--rosa); color: var(--dunkel); border-radius: 999px; padding: 7px 14px; margin-top: 10px; }
   .vz { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13.5px; font-weight: 700; border-bottom: 1px solid var(--rand); }
   .vz:last-of-type { border-bottom: 0; } .vz img, .vz-ph { width: 30px; height: 40px; border-radius: 5px; object-fit: cover; background: var(--bg); display: inline-flex; align-items: center; justify-content: center; }
-  .vz b { margin-left: auto; color: var(--rosa); font-size: 12.5px; white-space: nowrap; } .vz .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vz b { margin-left: auto; color: var(--rosa); font-size: 16px; line-height: 1; text-align: right; white-space: nowrap; flex: 0 0 auto; } .vz b small { display: block; font-size: 10.5px; font-weight: 700; color: var(--grau); margin-top: 3px; }
+  .vz .vzt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .vz .vzt .nm { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+  .vzb { display: block; height: 5px; border-radius: 99px; background: var(--rand); overflow: hidden; } .vzb i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--rosa2), var(--rosa)); }
+  .vz.vzerst .vzb i { background: linear-gradient(90deg, #f0c060, var(--gold, #ffd166)); }
   .z.nf .nm { white-space: normal; font-weight: 600; font-size: 12.5px; line-height: 1.35; } .z.nf .nm i { font-style: normal; font-weight: 800; } .z.nf .nm span { color: var(--grau); }
   .onboard { position: relative; background: linear-gradient(135deg, var(--glow), rgba(0,0,0,0) 90%); border: 1px solid var(--rosa); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; font-size: 13.5px; }
   .onboard ol { margin: 8px 0 0 18px; padding: 0; line-height: 1.6; } .zu-klein { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--grau); font-size: 20px; cursor: pointer; }
@@ -675,9 +679,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   details.questkarte > summary .qsum { font-size: 12.5px; font-weight: 700; color: var(--grau); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   details.questkarte > summary .qsum::after { content: '▾'; font-size: 14px; color: var(--rosa); transition: transform .2s; }
   details.questkarte[open] > summary .qsum::after { transform: rotate(180deg); }
+  details.questkarte > summary { position: relative; } .qbar { position: absolute; left: 0; right: 0; bottom: -10px; height: 4px; border-radius: 99px; background: var(--rand); overflow: hidden; }
+  .qbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--rosa2), var(--rosa)); box-shadow: 0 0 8px rgba(255,143,177,.6); } details.questkarte[open] .qbar { display: none; }
   details.questkarte[open] > summary { margin-bottom: 10px; }
   .kzeni { position: absolute; left: 0; top: -8px; z-index: 30; height: 36px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--hell); background: var(--flaeche); border: 1px solid var(--rand); border-radius: 999px; padding: 0 12px; cursor: pointer; }
-  .kzeni:hover { background: var(--hover); }
+  .kzeni:hover { background: var(--hover); } .kzeni[hidden] { display: none; }
   @media (max-width: 560px) { .kzeni { top: -18px; height: 34px; font-size: 12px; padding: 0 10px; } }
   .questkarte .qrest { color: var(--grau); letter-spacing: .05em; font-weight: 700; }
   .qe { background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
@@ -731,6 +737,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .umfzeile { font-size: 13px; margin-top: 8px; } .umfzeile input { font-family: inherit; background: var(--bg); color: var(--hell); border: 1px solid var(--rand); border-radius: 10px; padding: 7px 10px; margin-left: 6px; color-scheme: dark; }
   .umfst { display: grid; grid-template-columns: minmax(80px, 34%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
   .kwoche .kwz { font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--rand); } .kwoche .kwz:first-of-type { border-top: 0; }
+  .kwgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 4px; }
+  .kwk { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(145deg, rgba(255,143,177,.13), rgba(255,143,177,.03)); border: 1px solid var(--rand); }
+  .kwk .kwi { position: absolute; right: 8px; top: 6px; font-size: 26px; opacity: .22; }
+  .kwk b { font-size: 28px; line-height: 1.05; color: var(--rosa); font-weight: 800; }
+  .kwk span { font-size: 12.5px; font-weight: 700; line-height: 1.3; } .kwk small { font-size: 11.5px; color: var(--grau); }
+  .kwclip { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--rand); color: inherit; text-decoration: none; }
+  .kwclip .kwi { font-size: 22px; } .kwclip > span:nth-child(2) { flex: 1; min-width: 0; } .kwclip small { display: block; font-size: 11.5px; color: var(--grau); }
+  .kwclip b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kwclip em { font-style: normal; font-weight: 800; color: var(--rosa); font-size: 18px; }
+  a.kwclip[href]:hover { border-color: var(--rosa); }
+  @media (max-width: 560px) { .kwgrid { grid-template-columns: 1fr 1fr; } .kwk:last-child:nth-child(odd) { grid-column: 1 / -1; } .kwk b { font-size: 24px; } }
   .qe.fertig { border-color: #3fae6a; }
   .qkopf { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13.5px; }
   .qkopf span { font-size: 12px; color: var(--grau); font-weight: 700; white-space: nowrap; }
@@ -1444,13 +1460,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   .wslw { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rand); font-size: 13px; line-height: 1.6; }
   .wslw b { font-size: 12px; letter-spacing: 1px; color: var(--gold, #ffd166); } .wslw .wsn { font-weight: 700; cursor: pointer; }
-  .wslw .leise { font-size: 11.5px; margin-top: 2px; }
+  .wslw .leise { font-size: 11.5px; margin-top: 6px; }
+  .wsz { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rand); }
+  .wsz .wsk { font-size: 12px; color: var(--grau); font-weight: 700; } .wsz .wsn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wsz .wsv { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .wsz.wsauf { grid-template-columns: 92px minmax(0, 1fr); align-items: start; } .wsnl { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .wsa { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wsabz { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 2px; }
   .wschip { background: linear-gradient(120deg, rgba(255,209,102,.25), rgba(255,126,176,.2)); border: 1px solid rgba(255,209,102,.5); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
   .wsabz .leise { font-size: 12px; }
   .wochenkopf { margin: 18px 2px -2px; font-size: 12px; font-weight: 800; letter-spacing: 2px; color: var(--rosa); }
   .wochenkopf .leise { letter-spacing: 0; font-weight: 600; margin-left: 4px; }
-  .seite .aufkarte { margin-top: 0; } .seite .aufreihe { grid-template-columns: 1fr; gap: 6px; } .seite .aufp { padding: 8px 10px; }
+  .seite .aufkarte { margin-top: 0; } .seite .aufreihe { grid-template-columns: 1fr; gap: 0; } .seite .aufp { padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--rand); border-radius: 0; }
+  .seite .aufp .av { width: 34px; height: 34px; } .seite .aufp > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+  .seite .aufp b.nm { grid-column: 1; } .seite .aufp .hoch { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; } .seite .aufp .leise { grid-column: 1; }
   .seite.frei { position: static; }
   @media (min-width: 1100px) { .startgrid { grid-template-columns: 1fr; } }
   .nfmehr summary { cursor: pointer; color: var(--rosa); font-weight: 700; font-size: 13px; padding: 8px 0 2px; list-style: none; }
@@ -3114,11 +3135,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function letzteWocheZeile() {
     var w = daten.wochenSieger; if (!w) return '';
     var t = [];
-    (w.auf || []).forEach(function (x, i) { t.push(['🥇', '🥈', '🥉'][i] + ' <span' + dl(x.l) + fs(x.l) + ' class="wsn">' + esc(prof(x.l).n || x.l) + '</span>'); });
+    (w.auf || []).forEach(function (x, i) { t.push('<span class="wsa">' + ['🥇', '🥈', '🥉'][i] + ' <span' + dl(x.l) + fs(x.l) + ' class="wsn">' + esc(prof(x.l).n || x.l) + '</span></span>'); });
     var h = '<div class="wslw"><b>🏆 Letzte Woche</b>';
-    if (t.length) h += '<div>📈 Aufsteiger: ' + t.join(' · ') + '</div>';
-    if (w.w) h += '<div>⏱️ Wochensieger Watchtime: <span' + dl(w.w.l) + fs(w.w.l) + ' class="wsn">' + esc(prof(w.w.l).n || w.w.l) + '</span> (' + zahl(w.w.v) + ' Std.)</div>';
-    if (w.c) h += '<div>💬 Wochensieger Chat: <span' + dl(w.c.l) + fs(w.c.l) + ' class="wsn">' + esc(prof(w.c.l).n || w.c.l) + '</span> (' + Number(w.c.v).toLocaleString('de-DE') + ' Nachr.)</div>';
+    if (w.w) h += '<div class="wsz"><span class="wsk">⏱️ Watchtime</span><span' + dl(w.w.l) + fs(w.w.l) + ' class="wsn">' + esc(prof(w.w.l).n || w.w.l) + '</span><span class="wsv">' + zahl(w.w.v) + ' Std.</span></div>';
+    if (w.c) h += '<div class="wsz"><span class="wsk">💬 Chat</span><span' + dl(w.c.l) + fs(w.c.l) + ' class="wsn">' + esc(prof(w.c.l).n || w.c.l) + '</span><span class="wsv">' + Number(w.c.v).toLocaleString('de-DE') + ' Nachr.</span></div>';
+    if (t.length) h += '<div class="wsz wsauf"><span class="wsk">📈 Aufsteiger</span><span class="wsnl">' + t.join(' ') + '</span></div>';
     return h + '<div class="leise">Belohnung: Aufsteiger 5.000 / 3.000 / 1.500 Zeni · Wochensieger je 3.000 Zeni</div></div>';
   }
   function wochenAbzeichen(login, sp) {
@@ -3332,8 +3353,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
   function votingBox(kl) {
-    var vt = daten.voting || [];
-    return '<div class="sbox voting-box klick' + (kl ? ' ' + kl : '') + '" data-geh="spiele"><h3>🎮 WAS SPIELEN WIR ALS NÄCHSTES?</h3>' + (vt.length ? vt.map(function (x, i) { var c = sicher((daten.spielcover || {})[x.spiel_id]); return '<div class="vz">' + (c ? '<img alt="" loading="lazy" src="' + esc(c) + '">' : '<span class="vz-ph">🎮</span>') + '<span class="nm">' + (i === 0 ? '👑 ' : '') + esc(x.spiel) + '</span><b>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + '</b></div>'; }).join('') : '<div class="leise">Noch keine Vorschläge – sei der Erste!</div>') + '<div class="vt-btn">Jetzt abstimmen ›</div></div>';
+    var vt = daten.voting || [], vmax = Math.max.apply(null, [1].concat(vt.map(function (x) { return x.stimmen || 0; })));
+    return '<div class="sbox voting-box klick' + (kl ? ' ' + kl : '') + '" data-geh="spiele"><h3>🎮 WAS SPIELEN WIR ALS NÄCHSTES?</h3>' + (vt.length ? vt.map(function (x, i) { var c = sicher((daten.spielcover || {})[x.spiel_id]); return '<div class="vz' + (i === 0 && x.stimmen > 0 ? ' vzerst' : '') + '">' + (c ? '<img alt="" loading="lazy" src="' + esc(c) + '">' : '<span class="vz-ph">🎮</span>') + '<span class="vzt"><span class="nm">' + (i === 0 && x.stimmen > 0 ? '👑 ' : '') + esc(x.spiel) + '</span><span class="vzb"><i style="width:' + Math.max(4, x.stimmen / vmax * 100) + '%"></i></span></span><b>' + x.stimmen + '<small>' + (x.stimmen === 1 ? 'Stimme' : 'Stimmen') + '</small></b></div>'; }).join('') : '<div class="leise">Noch keine Vorschläge – sei der Erste!</div>') + '<div class="vt-btn">Jetzt abstimmen ›</div></div>';
   }
   function ichLinkKarte() {
     if (!ichLink || (sitzung && sitzung.name)) return '';
@@ -3510,14 +3531,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var sh = daten.shop || {}, kaeufe = (sh.letzte || []).filter(function (x) { return new Date(x.t).getTime() >= so && kosArtikel(x.a); });
     var geschenke = kaeufe.filter(function (x) { return x.g; }), gekauft = kaeufe.filter(function (x) { return !x.g; });
     var q = daten.quests || {}, z = [];
-    if (gekauft.length) z.push('🛍️ <b>' + gekauft.length + '</b> ' + (gekauft.length === 1 ? 'Kauf' : 'Käufe') + ' im Shop · zuletzt <b>' + esc(kosName(gekauft[0].a)) + '</b>');
-    if (geschenke.length) z.push('🎁 <b>' + geschenke.length + '</b> ' + (geschenke.length === 1 ? 'Geschenk' : 'Geschenke') + ' unter Freunden');
-    if (q.erledigtN) z.push('🎯 <b>' + q.erledigtN + '</b> Wochen-Quests geschafft');
-    if (q.freund && q.freund.duos) z.push('🤝 <b>' + q.freund.duos + '</b> ' + (q.freund.duos === 1 ? 'Freundes-Duo hat' : 'Freundes-Duos haben') + ' ihre Quest geschafft');
+    function kachel(ico, n, txt, sub) { return '<div class="kwk"><span class="kwi">' + ico + '</span><b>' + zahl(n) + '</b><span>' + txt + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+    if (q.erledigtN) z.push(kachel('🎯', q.erledigtN, 'Wochen-Quests geschafft'));
+    if (q.freund && q.freund.duos) z.push(kachel('🤝', q.freund.duos, q.freund.duos === 1 ? 'Freundes-Duo erfolgreich' : 'Freundes-Duos erfolgreich'));
+    if (gekauft.length) z.push(kachel('🛍️', gekauft.length, gekauft.length === 1 ? 'Kauf im Shop' : 'Käufe im Shop', 'zuletzt ' + esc(kosName(gekauft[0].a))));
+    if (geschenke.length) z.push(kachel('🎁', geschenke.length, geschenke.length === 1 ? 'Geschenk unter Freunden' : 'Geschenke unter Freunden'));
     var cw = daten.clips && (daten.clips.wocheTop || [])[0];
-    if (cw) z.push('🎬 Meistgesehener Clip: <b>' + esc(cw.titel || 'Clip') + '</b>');
-    if (z.length < 2) return '';
-    return '<div class="sbox kwoche"><h3>📰 DIESE WOCHE IN KAZETOPIA <span class="leise">seit Sonntag</span></h3>' + z.map(function (x) { return '<div class="kwz">' + x + '</div>'; }).join('') + '</div>';
+    var clip = cw ? '<a class="kwclip"' + (cw.url ? ' href="' + esc(cw.url) + '" target="_blank" rel="noopener"' : '') + '><span class="kwi">🎬</span><span><small>Meistgesehener Clip</small><b>' + esc(cw.titel || 'Clip') + '</b></span>' + (cw.url ? '<em>›</em>' : '') + '</a>' : '';
+    if (z.length + (clip ? 1 : 0) < 2) return '';
+    return '<div class="sbox kwoche"><h3>📰 DIESE WOCHE IN KAZETOPIA <span class="leise">seit Sonntag</span></h3><div class="kwgrid">' + z.join('') + '</div>' + clip + '</div>';
   }
   function questKarte() {
     var q = daten.quests; if (!q) return '';
@@ -3537,7 +3559,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (f) sum.push((nFertig + (fFertig ? 1 : 0)) + '/' + (meine.length + (fq ? 1 : 0)) + ' ✓');
     if (q.gemeinsam) sum.push('👥 ' + Math.min(100, Math.floor(q.gemeinsam.stand / Math.max(1, q.gemeinsam.ziel) * 100)) + ' %');
     sum.push(rest <= 1 ? 'neu morgen' : 'neu in ' + rest + ' T.');
-    var h = '<details class="sbox questkarte" id="questkarte"' + (auf ? ' open' : '') + '><summary><h3>🎯 WOCHEN-QUESTS</h3><span class="qsum">' + sum.join(' · ') + '</span></summary>';
+    var qbar = q.gemeinsam ? '<span class="qbar" title="Gemeinschafts-Quest"><i style="width:' + Math.min(100, q.gemeinsam.stand / Math.max(1, q.gemeinsam.ziel) * 100) + '%"></i></span>' : '';
+    var h = '<details class="sbox questkarte" id="questkarte"' + (auf ? ' open' : '') + '><summary><h3>🎯 WOCHEN-QUESTS</h3><span class="qsum">' + sum.join(' · ') + '</span>' + qbar + '</summary>';
     if (q.gemeinsam) {
       var g = q.gemeinsam, gp = Math.min(100, g.stand / Math.max(1, g.ziel) * 100), gf = g.stand >= g.ziel;
       h += '<div class="qe qg' + (gf ? ' fertig' : '') + '"><div class="qkopf"><b>' + (gf ? '✅ ' : '👥 ') + esc(g.text) + '</b><span>' + zahl(Math.min(g.stand, g.ziel)) + ' / ' + zahl(g.ziel) + (g.einheit ? ' ' + esc(g.einheit) : '') + '</span></div><div class="qbar"><i style="width:' + gp + '%"></i></div><div class="qlohn">🎁 ' + esc(g.lohn) + ' für alle, die diese Woche dabei waren' + (gf ? ' · wird am Sonntag ausgezahlt' : '') + '</div></div>';
