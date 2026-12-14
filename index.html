@@ -3285,12 +3285,26 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     fetch(SB_URL + '/rest/v1/rpc/neuigkeiten', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
       .then(function (r) { return r.ok ? r.json() : []; }).then(function (r) { kazNeu = r || []; if (kazNeu.length && reiter === 'start') zeigen(); }).catch(function () { kazNeu = []; });
   }
-  function kazNeuKarte() {
-    if (!kazNeu || !kazNeu.length) return '';
-    var neuste = kazNeu[0].t, weg = ''; try { weg = localStorage.getItem('kz_kazneu_weg') || ''; } catch (e) { }
+  function kazNeuKarte() { return ''; }   // ersetzt durch neuKarte()
+  // ✨ Neu auf Kazetopia: Kazes Neuigkeiten + umgesetztes Feedback in EINER Liste, mit Reaktionen auf beides
+  function neuKarte() {
+    var L = [];
+    (kazNeu || []).forEach(function (x) { L.push({ z: 'n:' + x.id, t: x.t, l: 'kazenity', x: x.x, wer: 'Kaze' }); });
+    (fbNeu || []).forEach(function (x) { L.push({ z: x.id ? 'f:' + x.id : '', t: x.t, l: x.l, x: x.x, idee: true }); });
+    if (!L.length) return '';
+    L.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+    var neuste = L[0].t, weg = ''; try { weg = localStorage.getItem('kz_neu_weg') || ''; } catch (e) { }
     if (weg && neuste <= weg) return '';
-    setTimeout(function () { var k = document.querySelector('.fbneu[data-schl="kz_kazneu_weg"]'); if (k) reakLaden(k); }, 0);
-    return '<div class="sbox fbneu" data-schl="kz_kazneu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' + kazNeu.map(function (x) { return '<div class="z">' + bild('kazenity') + '<span class="nm">' + emotify(esc(x.x)) + '<small class="leise">Kaze · ' + new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '</small>' + reakHtml('n:' + x.id) + '</span></div>'; }).join('') + '</div>';
+    var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
+    var zeile = function (x) {
+      return '<div class="z"' + (x.idee ? dl(x.l) : '') + '>' + bild(x.l) + '<span class="nm">' + emotify(esc(x.x)) +
+        '<small class="leise">' + (x.idee ? '💡 Idee von ' + esc(prof(x.l).n || x.l) : 'Kaze') + ' · ' + dat(x.t) + '</small>' + (x.z ? reakHtml(x.z) : '') + '</span></div>';
+    };
+    setTimeout(function () { var k = document.querySelector('.fbneu[data-schl="kz_neu_weg"]'); if (k) reakLaden(k); }, 0);
+    return '<div class="sbox fbneu" data-schl="kz_neu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' +
+      L.slice(0, 5).map(zeile).join('') +
+      (L.length > 5 ? '<details class="nfmehr"><summary>' + (L.length - 5) + ' weitere anzeigen</summary>' + L.slice(5).map(zeile).join('') + '</details>' : '') +
+      '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
   function votingBox(kl) {
     var vt = daten.voting || [];
@@ -3326,7 +3340,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += jubKarte();
     h += besuchKarte();
     h += umfrageKarte();
-    h += kazNeuKarte();
+    h += neuKarte();
     h += advKarte();
     h += zeitungKarte(true);
     // Countdown ganz nach oben, wenn Kaze live ist oder niemand angemeldet ist (dann zählen Glück & Quests noch nicht)
@@ -3336,7 +3350,6 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += questKarte();
     if (!planOben) h += planKarte();
     if (!(neu && !ich && !sitzung) && !ilAn) h += meineKarte();
-    h += fbNeuKarte();
     h += zeitungKarte(false);
     h += kazetopiaWocheKarte();
     h += '<div class="startgrid">';
