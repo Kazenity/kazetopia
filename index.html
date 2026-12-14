@@ -3341,7 +3341,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!L.length) return '';
     L.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
     var neuste = L[0].t, weg = ''; try { weg = localStorage.getItem('kz_neu_weg') || ''; } catch (e) { }
-    neuFrisch = Date.now() - new Date(neuste).getTime() < 3 * 86400000;   // frisch = jünger als 3 Tage → oben, sonst weiter unten
+    // frisch = der neueste Eintrag wurde heute zum ersten Mal gesehen → oben; ab dem nächsten Tag rutscht die Karte nach unten
+    neuFrisch = true;
+    try { var gs = JSON.parse(localStorage.getItem('kz_neu_gesehen') || '{}'); if (gs.n === neuste) neuFrisch = gs.d === heuteIso(); else localStorage.setItem('kz_neu_gesehen', JSON.stringify({ n: neuste, d: heuteIso() })); } catch (e) { }
     if (weg && neuste <= weg) return '';
     var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
     var zeile = function (x) {
@@ -3389,7 +3391,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += jubKarte();
     h += besuchKarte();
     h += umfrageKarte();
-    // ✨ Neu auf Kazetopia: angemeldet + frisch (< 3 Tage) → oben, sonst unter „Dein Bereich“ bzw. unter dem Stream
+    // ✨ Neu auf Kazetopia: angemeldet + heute neu gesehen → oben, sonst unter „Dein Bereich“ bzw. unter dem Stream
     var nk = neuKarte(), nkOben = neuFrisch && !!(sitzung && sitzung.name);
     if (nkOben) h += nk;
     h += advKarte();
