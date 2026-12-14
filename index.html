@@ -3333,6 +3333,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   function kazNeuKarte() { return ''; }   // ersetzt durch neuKarte()
   // ✨ Neu auf Kazetopia: Kazes Neuigkeiten + umgesetztes Feedback in EINER Liste, mit Reaktionen auf beides
+  var neuFrisch = false;
   function neuKarte() {
     var L = [];
     (kazNeu || []).forEach(function (x) { L.push({ z: 'n:' + x.id, t: x.t, l: 'kazenity', x: x.x, wer: 'Kaze' }); });
@@ -3340,6 +3341,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!L.length) return '';
     L.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
     var neuste = L[0].t, weg = ''; try { weg = localStorage.getItem('kz_neu_weg') || ''; } catch (e) { }
+    neuFrisch = Date.now() - new Date(neuste).getTime() < 3 * 86400000;   // frisch = jünger als 3 Tage → oben, sonst weiter unten
     if (weg && neuste <= weg) return '';
     var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
     var zeile = function (x) {
@@ -3348,8 +3350,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     };
     setTimeout(function () { var k = document.querySelector('.fbneu[data-schl="kz_neu_weg"]'); if (k) reakLaden(k); }, 0);
     return '<div class="sbox fbneu" data-schl="kz_neu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' +
-      L.slice(0, 5).map(zeile).join('') +
-      (L.length > 5 ? '<details class="nfmehr"><summary>' + (L.length - 5) + ' weitere anzeigen</summary>' + L.slice(5).map(zeile).join('') + '</details>' : '') +
+      L.slice(0, 3).map(zeile).join('') +
+      (L.length > 3 ? '<details class="nfmehr"><summary>' + (L.length - 3) + ' weitere anzeigen</summary>' + L.slice(3).map(zeile).join('') + '</details>' : '') +
       '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
   function votingBox(kl) {
@@ -3387,7 +3389,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += jubKarte();
     h += besuchKarte();
     h += umfrageKarte();
-    h += neuKarte();
+    // ✨ Neu auf Kazetopia: angemeldet + frisch (< 3 Tage) → oben, sonst unter „Dein Bereich“ bzw. unter dem Stream
+    var nk = neuKarte(), nkOben = neuFrisch && !!(sitzung && sitzung.name);
+    if (nkOben) h += nk;
     h += advKarte();
     h += zeitungKarte(true);
     // Countdown ganz nach oben, wenn Kaze live ist oder niemand angemeldet ist (dann zählen Glück & Quests noch nicht)
@@ -3397,6 +3401,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     h += questKarte();
     if (!planOben) h += planKarte();
     if (!(neu && !ich && !sitzung) && !ilAn) h += meineKarte();
+    if (!nkOben) h += nk;
     h += zeitungKarte(false);
     h += kazetopiaWocheKarte();
     h += '<div class="startgrid">';
