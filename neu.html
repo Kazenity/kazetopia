@@ -8918,7 +8918,7 @@ body.istart #liste > .monatkarte { order: 9; }
     });
     if (wh.parentNode !== L) L.appendChild(wh);
     if (ws.parentNode !== L) L.appendChild(ws);
-    if (!wh.hasAttribute('data-bal')) { wh.setAttribute('data-bal', '1'); ausgleich(); }
+    if (!wh.hasAttribute('data-bal')) { wh.setAttribute('data-bal', '1'); ausgleich(); [600, 1800].forEach(function (t) { setTimeout(function () { lauf = true; try { ausgleich(); } finally { lauf = false; } }, t); }); }
   }
   // Community-Woche: Zahlen aus „Diese Woche in Kazetopia“ hinein, „Neu freigeschaltet“ von der Startseite nehmen, Emotes
   var EMO = { love: 'bilder/635ff23d850fa2ffbe73.png', denken: 'bilder/80d4febb9b5adb58cdca.png' };
