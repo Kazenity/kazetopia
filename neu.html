@@ -4464,9 +4464,30 @@ body.xcd header .xdeko { display: none !important; }
     if (w && w.wahl === 'zeni') txt = '💰 hat 10.000 Zeni zusätzlich gewählt (dazu 5.000 automatisch) · nichts zu tun';
     else if (w && w.wahl === 'schenken') { txt = '🎁 verschenkt den VIP-Monat an <b>' + esc(w.an) + '</b> · in Twitch an ' + esc(w.an) + ' vergeben, nach 1 Monat entfernen'; if (!w.erledigt) knopf = '<button class="vtw" data-viperl="' + esc(g.l) + '|' + esc(g.d) + '">✓ Vergeben</button>'; else txt += ' · ✓ erledigt'; }
     else if (schon) txt = 'ist schon ' + (rolle(g.l) === 'mod' ? 'Mod' : 'VIP') + ' · hat 5.000 Zeni bekommen und wählt noch: 10.000 Zeni dazu oder VIP verschenken';
-    else txt = 'in Twitch vergeben, nach 1 Monat entfernen';
+    else if (vipLokalErl(g.l + '|' + g.d)) txt = '✓ in Twitch vergeben · VIP nach 1 Monat wieder entfernen';
+    else { txt = 'in Twitch vergeben, nach 1 Monat entfernen'; knopf = '<button class="vtw" data-viplok="' + esc(g.l) + '|' + esc(g.d) + '">✓ Vergeben</button>'; }
     return '<div class="kzzeile"><b>' + esc(g.l) + '</b><span class="leise">' + esc(g.d) + ' · ' + txt + '</span>' + knopf + '</div>';
   }
+  function vipLokalErl(k) { try { return (JSON.parse(localStorage.getItem('kz_vip_erl') || '[]') || []).indexOf(k) >= 0; } catch (x) { return false; } }
+  function vipIstOffen(g) {
+    var k = g.l + '|' + g.d, w = vipWahlen[k];
+    if (w) return w.wahl === 'schenken' && !w.erledigt;   // 10.000 Zeni gewählt = nichts zu tun
+    if (rolle(g.l)) return false;                          // ist schon VIP/Mod und wählt noch selbst
+    return !vipLokalErl(k);
+  }
+  function vipTodoPruefen(vip) {
+    pinnRpc('admin_vip_wahlen', {}).then(function (l) {
+      vipWahlen = {}; (l || []).forEach(function (w) { vipWahlen[w.l + '|' + w.d] = w; });
+      var offen = vip.filter(vipIstOffen), k = document.querySelector('.admkarte[data-sprung="#vip"]'); if (!k) return;
+      if (!offen.length) k.remove(); else { var b = k.querySelector('b'); if (b) b.textContent = offen.length + '× VIP beim Glücks-Knopf gewonnen'; }
+    }).catch(function () { });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-viplok]'); if (!b) return;
+    var l = []; try { l = JSON.parse(localStorage.getItem('kz_vip_erl') || '[]') || []; } catch (x) { }
+    l.push(b.getAttribute('data-viplok')); try { localStorage.setItem('kz_vip_erl', JSON.stringify(l)); } catch (x) { }
+    var z = b.closest('.kzzeile'); if (z) { var s2 = z.querySelector('.leise'); if (s2) s2.innerHTML = s2.innerHTML.replace(/in Twitch vergeben, nach 1 Monat entfernen/, '✓ in Twitch vergeben · VIP nach 1 Monat wieder entfernen'); b.remove(); }
+  });
   function vipAdminLaden(vip) {
     if (!vip || !vip.length) return;
     pinnRpc('admin_vip_wahlen', {}).then(function (l) {
@@ -6955,7 +6976,7 @@ body.xcd header .xdeko { display: none !important; }
         if (a.fb) auf.push(['feedback', '💡', a.fb + (a.fb === 1 ? ' neues Feedback' : ' neue Feedbacks'), 'Antworten oder einsortieren']);
         if (a.vor) auf.push(['voting', '🎮', a.vor + (a.vor === 1 ? ' Spiel-Vorschlag wartet' : ' Spiel-Vorschläge warten'), 'Freigeben oder ablehnen']);
         if (m.length) auf.push(['#meld', '🚩', m.length + (m.length === 1 ? ' gemeldete Nachricht' : ' gemeldete Nachrichten'), 'Unten ansehen']);
-        if (vip.length) auf.push(['#vip', '💎', vip.length + '× VIP beim Glücks-Knopf gewonnen', 'In Twitch vergeben']);
+        if (vip.length) { auf.push(['#vip', '💎', vip.length + '× VIP beim Glücks-Knopf gewonnen', 'In Twitch vergeben']); setTimeout(function () { vipTodoPruefen(vip); }, 300); }
         if (ohneFz) auf.push(['fazit', '✍️', ohneFz + ' Spiele ohne Fazit', 'Kazes Fazit schreiben']);
         if (a.bot > 0) auf.push(['', '⏳', a.bot + ' Buchungen warten auf den Bot', 'Werden beim nächsten Bot-Start gebucht']);
         var fe = Array.isArray(r[7]) ? r[7] : [];
