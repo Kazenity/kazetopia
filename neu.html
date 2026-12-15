@@ -1900,7 +1900,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .wochekarte .kwk:last-child:nth-child(odd) { grid-column: auto !important; }
   /* Emotes als kleine Persönlichkeit */
   .wochekarte, .voting-box { position: relative; }
-  .emo { position: absolute; top: -14px; right: 14px; width: 54px; height: 54px; object-fit: contain; transform: rotate(8deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); pointer-events: none; }
+  .kzsticker { position: absolute; top: -14px; right: 14px; width: 54px; height: 54px; object-fit: contain; transform: rotate(8deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); pointer-events: none; }
   /* Stream-Bereich ohne Stream: Kazamachi-Nacht */
   .plankarte:not(.istlive) { background:
       linear-gradient(90deg, var(--flaeche) 0%, color-mix(in srgb, var(--flaeche) 88%, transparent) 38%, color-mix(in srgb, var(--flaeche) 25%, transparent) 72%, transparent 100%),
@@ -1908,8 +1908,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @media (max-width: 700px) { .plankarte:not(.istlive) { background:
       linear-gradient(180deg, color-mix(in srgb, var(--flaeche) 55%, transparent) 0%, color-mix(in srgb, var(--flaeche) 92%, transparent) 55%, var(--flaeche) 100%),
       url(bilder/kos/banner_sakuranacht.webp) 70% top / auto 260px no-repeat, var(--flaeche) !important; } }
-  .emo { width: 64px; height: 64px; top: -22px; right: 12px; }
-  @media (max-width: 700px) { .wtabs button { font-size: 11.5px !important; padding: 7px 2px !important; letter-spacing: -.01em; } .emo { width: 54px; height: 54px; top: -18px; } }
+  .kzsticker { width: 64px; height: 64px; top: -22px; right: 12px; }
+  @media (max-width: 700px) { .wtabs button { font-size: 11.5px !important; padding: 7px 2px !important; letter-spacing: -.01em; } .kzsticker { width: 54px; height: 54px; top: -18px; } }
   /* ===== Durchgang 4 ===== */
   /* Dein Bereich: Kopf mit eigenem Banner, großes Profilbild mit Rahmen */
   .meinbox .mkopf { position: relative; min-height: 120px; align-items: flex-end; gap: 14px; padding: 14px; margin: 0 0 4px; border-radius: 14px; background-size: cover; background-position: center;
@@ -1930,7 +1930,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vz b small { display: none; }
   .vz b { font-size: 18px; }
   /* Emotes als Sticker im Kartenkopf */
-  .emo { top: 10px !important; right: 14px !important; width: 46px !important; height: 46px !important; transform: rotate(6deg); }
+  .kzsticker { top: 10px !important; right: 14px !important; width: 46px !important; height: 46px !important; transform: rotate(6deg); }
   /* ===== Durchgang 5 ===== */
   /* 1 · Wochentage im Stream-Bereich: fester Grund, vergangene ausblenden */
   .plankarte .ptag { background: color-mix(in srgb, var(--bg) 88%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -2044,7 +2044,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .questkarte .qlohn { display: block; margin-top: 7px; font-size: 12px; font-weight: 700; color: #f3cf74; }
   .questkarte .qe.fertig .qkopf b::before { content: '✓ '; color: var(--akz); font-weight: 900; }
   /* Emotes ganz in der Karte */
-  .emo { top: 14px !important; right: 16px !important; width: 40px !important; height: 40px !important; }
+  .kzsticker { top: 14px !important; right: 16px !important; width: 40px !important; height: 40px !important; }
   .wochekarte > h3, .voting-box > h3 { padding-right: 52px; }
   .wochekarte .wtabs { display: flex !important; gap: 2px; }
   .wochekarte .wtabs button { font-size: 12px !important; }
@@ -8825,7 +8825,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var L = document.getElementById('liste'); if (!L) return;
     var wk = L.querySelector('.wochekarte'), kg = L.querySelector('.kwoche .kwgrid');
     if (wk && kg && !wk.querySelector('.kwgrid')) { var lw = wk.querySelector('.wslw'); wk.insertBefore(kg, lw || null); }
-    if (wk && !wk.querySelector('.emo')) { var i = document.createElement('img'); i.className = 'emo'; i.alt = ''; i.src = EMO.love; wk.appendChild(i); }
+    if (wk && !wk.querySelector('.kzsticker')) { var i = document.createElement('img'); i.className = 'kzsticker'; i.alt = ''; i.src = EMO.love; wk.appendChild(i); }
     // „Gerade freigeschaltet“: Leiste mit Gesichtern direkt unter Dein Bereich
     var nf = L.querySelector('.neufrei');
     if (nf && !L.querySelector('.gfkarte')) {
@@ -8856,7 +8856,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       document.body.setAttribute('data-testgrat', '1');
       document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gebbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); b.textContent = '🧪 Testmodus · nichts gesendet'; }, true);
     }
-    var vb = L.querySelector('.voting-box'); if (vb && !vb.querySelector('.emo')) { var j = document.createElement('img'); j.className = 'emo'; j.alt = ''; j.src = EMO.denken; vb.appendChild(j); }
+    var vb = L.querySelector('.voting-box'); if (vb && !vb.querySelector('.kzsticker')) { var j = document.createElement('img'); j.className = 'kzsticker'; j.alt = ''; j.src = EMO.denken; vb.appendChild(j); }
     L.querySelectorAll('.vz .nm:not([data-tc])').forEach(function (n) {
       n.setAttribute('data-tc', '1'); var t = n.lastChild; if (!t || t.nodeType !== 3) return;
       var v = t.nodeValue; if (v === v.toUpperCase() && /[A-Z]{3}/.test(v)) t.nodeValue = v.toLowerCase().replace(/(^|[\s:–-])([a-zäöü])/g, function (m, a, b) { return a + b.toUpperCase(); });
