@@ -2889,6 +2889,7 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
   var STUFEN_REIHE = ['g', 's', 'e', 'l', 'm', 'x'];
   var shopF = { typ: 'rahmen', stufe: '', sort: 'preis', leisten: false };
   try { var sfGemerkt = JSON.parse(localStorage.getItem('kz_shopfilter') || 'null'); if (sfGemerkt) for (var sfk in shopF) if (sfGemerkt[sfk] !== undefined) shopF[sfk] = sfGemerkt[sfk]; } catch (x) { }
+  shopF.typ = '';   // Kategorie wird nicht über Besuche gemerkt – der Shop startet mit der Übersicht
   function wuensche() { try { return JSON.parse(localStorage.getItem('kz_wunsch') || '[]').filter(function (id) { return /^(rahmen|banner|titel|effekt|hintergrund)_[a-z0-9_]+$/.test(id); }); } catch (x) { return []; } }
   function wunschUmschalten(id) { var w = wuensche(), i = w.indexOf(id); if (i >= 0) w.splice(i, 1); else w.push(id); try { localStorage.setItem('kz_wunsch', JSON.stringify(w.slice(-12))); } catch (x) { } if (sitzung && sitzung.name) wunschSpeichern(); zeigen(); }
   // 💜 Wunschliste: wird mit dem Konto gespeichert, gegenseitige Freunde sehen sie (Idee von gojynku)
@@ -3086,7 +3087,7 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
       var tage = aus.bis ? Math.max(1, Math.ceil((new Date(aus.bis + 'T00:00:00') - new Date()) / 86400000)) : 0;
       h += bereich('🔄 WOCHEN-AUSLAGE', tage ? 'wechselt in ' + tage + (tage === 1 ? ' Tag' : ' Tagen') : '', inAuslage, false);
     }
-    var gut = sh.artikel.filter(function (a) { return a.gutschein && a.kaufbar !== false && (shopF.typ === '' || shopF.typ === a.id.split('_')[0]) && (!shopF.stufe || shopF.stufe === 'x'); });
+    var gut = sh.artikel.filter(function (a) { return a.gutschein && a.kaufbar !== false && (shopF.typ === '' || shopF.typ === 'design' || shopF.typ === a.id.split('_')[0]) && (!shopF.stufe || shopF.stufe === 'x'); });
     var kachelAnsicht = shopF.typ === '' && !shopF.leisten && !shopF.stufe;
     if (gut.length && !shopF.leisten && !kachelAnsicht) { h += '<h3 class="shoph">🎨 EIGENES DESIGN <span class="shopunter">dein Entwurf, nur für dich</span></h3><div class="shopgrid dgutgrid">' + gut.map(designKarte).join('') + '</div>'; gezeigt += gut.length; }
     h += bereich('⏳ SAISON', 'nur für kurze Zeit', sh.artikel.filter(function (a) { return a.kaufbar !== false && a.saisonBis; }), false);
@@ -3103,9 +3104,9 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
         else if (t[0] === 'effekt') v = '<span class="skv txt"><span class="neffshop" data-ne="' + esc(id.substring(7)) + '">' + esc(me ? (prof(me).n || me) : 'Dein Name') + '</span></span>';
         else v = '<span class="skv txt">„' + esc(top.name) + '“</span>';
         var neu = l.filter(function (a) { return shopNeuJetzt.indexOf(a.id) >= 0; }).length;
-        return '<button class="skat" data-sft="' + t[0] + '">' + v + '<span class="skn"><b>' + KN[t[0]] + '</b><small>' + l.length + ' Artikel' + (neu ? ' · ' + neu + ' neu' : '') + '</small></span></button>';
+        return '<button class="skat" data-sft="' + t[0] + '">' + v + '<span class="skn"><b>' + KN[t[0]] + '</b><small>' + l.length + ' Artikel · ab ' + zahl(Math.min.apply(null, l.map(preisVon))) + ' Zeni' + (neu ? ' · ' + neu + ' neu' : '') + '</small></span></button>';
       }).join('');
-      if (gut.length && !shopF.leisten) kach += '<button class="skat" data-sft="rahmen"><span class="skv dg">🎨</span><span class="skn"><b>Eigenes Design</b><small>dein Entwurf · bei Rahmen</small></span></button>';
+      if (gut.length && !shopF.leisten) kach += '<button class="skat" data-sft="design"><span class="skv dg">🎨</span><span class="skn"><b>Eigenes Design</b><small>Rahmen oder Banner nach deinem Entwurf · ab ' + zahl(Math.min.apply(null, gut.map(preisVon))) + ' Zeni</small></span></button>';
       if (kach) h += '<h3 class="shoph">🛍️ SORTIMENT <span class="shopunter">immer erhältlich</span></h3><div class="skats">' + kach + '</div>';
     } else TYPEN.forEach(function (t) {
       h += bereich(t[1], '', sh.artikel.filter(function (a) { return (a.kaufbar !== false || a.thron) && !a.auslage && !a.saisonBis && a.id.indexOf(t[0] + '_') === 0; }), false);
@@ -3125,7 +3126,7 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
     if ($('sfstufe')) $('sfstufe').onchange = function () { shopFilterSetzen('stufe', this.value); };
     if ($('sfsort')) $('sfsort').onchange = function () { shopFilterSetzen('sort', this.value); };
     if ($('sfleisten')) $('sfleisten').onchange = function () { shopFilterSetzen('leisten', this.checked); };
-    if ($('sfreset')) $('sfreset').onclick = function () { shopF = { typ: 'rahmen', stufe: '', sort: shopF.sort, leisten: false }; shopFilterSetzen('typ', 'rahmen'); };
+    if ($('sfreset')) $('sfreset').onclick = function () { shopF = { typ: '', stufe: '', sort: shopF.sort, leisten: false }; shopFilterSetzen('typ', ''); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-probe]'), function (b) { b.onclick = function () { anprobieren(b.getAttribute('data-probe')); }; });
     if ($('fuerweg')) $('fuerweg').onclick = function () { try { localStorage.setItem('kz_fuerdich', new Date().toISOString().slice(0, 10)); } catch (x) { } var e = this.parentNode; if (e) e.remove(); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-wunsch]'), function (b) { b.onclick = function () { wunschUmschalten(b.getAttribute('data-wunsch')); }; });
