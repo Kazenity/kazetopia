@@ -2046,15 +2046,30 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   /* Emotes ganz in der Karte */
   .emo { top: 14px !important; right: 16px !important; width: 40px !important; height: 40px !important; }
   .wochekarte > h3, .voting-box > h3 { padding-right: 52px; }
-  /* Community-Woche: fünf Reiter inkl. „Neu“ */
-  .wochekarte .wtabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; display: grid !important; }
-  .wochekarte .wtabs button { font-size: 11.5px !important; padding: 8px 2px !important; letter-spacing: -.01em; }
-  .nfpan { margin: 14px 0 4px; } .nfpan[hidden] { display: none; }
-  .nfpan .z { padding: 9px 0; } .nfpan .z .av { width: 34px; height: 34px; }
-  .nfpan .nfmehr summary { font-size: 12.5px; font-weight: 700; color: var(--akz); cursor: pointer; margin-top: 6px; }
   .wochekarte .wtabs { display: flex !important; gap: 2px; }
+  .wochekarte .wtabs button { font-size: 12px !important; }
   .wochekarte .wtabs button { flex: 1 1 auto; width: auto; min-width: 0; padding: 8px 7px !important; overflow: visible; text-overflow: clip; }
   @media (max-width: 380px) { .wochekarte .wtabs button { font-size: 11px !important; padding: 8px 4px !important; } }
+  /* Gerade freigeschaltet */
+  .gfkarte { --akz: #ff9e7a; }
+  body.istart #liste > .gfkarte { order: 5; }
+  .gfreihe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .gfp { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 12px 6px; border-radius: 14px; cursor: pointer; min-width: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--akz) 12%, transparent), color-mix(in srgb, var(--akz) 3%, transparent)); }
+  .gfp .av, .gfp .rwrap { width: 46px !important; height: 46px !important; margin-bottom: 4px; } .gfp .rwrap .av { width: 100% !important; height: 100% !important; }
+  .gfn { font-size: 12.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gfn i { font-style: normal; }
+  .gfr { font-size: 11.5px; line-height: 1.35; color: color-mix(in srgb, var(--grau) 65%, #fff 35%); }
+  .gfr b { color: var(--akz); }
+  @media (max-width: 700px) { .gfreihe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .gfp { flex: 0 0 116px; scroll-snap-align: start; } }
+  /* Jubiläum im Kartenstil */
+  .gebkarte { --akz: #f3cf74; align-items: flex-start !important; background: linear-gradient(180deg, color-mix(in srgb, var(--flaeche) 86%, #fff 14%) 0, var(--flaeche) 64px) !important;
+    border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent) !important; box-shadow: inset 0 2px 0 color-mix(in srgb, var(--akz) 75%, transparent), 0 14px 34px -18px rgba(0,0,0,.7) !important; }
+  .gebkarte .geb-i { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px !important; background: color-mix(in srgb, var(--akz) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 35%, transparent); }
+  .gebkarte b.geb-t { font-family: var(--disp); font-weight: 900; font-size: 17px !important; margin: 4px 0 10px !important; }
+  .gebnamen { gap: 8px !important; margin-bottom: 10px !important; }
+  .gebnamen .z { padding: 4px 14px 4px 4px !important; gap: 8px !important; border-radius: 999px !important; border: 0 !important; background: color-mix(in srgb, var(--akz) 12%, var(--bg)) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 30%, transparent); }
+  .gebnamen .z .av, .gebnamen .z .rwrap { width: 28px !important; height: 28px !important; }
+  .gebnamen .z .leise { font-size: 12px; font-weight: 700; color: var(--akz) !important; }
 </style>
 </head>
 <body>
@@ -8690,7 +8705,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (c.contains('nur-breit')) return 999;
       if ((c.contains('fbneu') && c.contains('oben')) || (c.contains('ztgkarte') && c.contains('neu'))) return 1;
       if (c.contains('onboard') || c.contains('ilkarte')) return 0.5;
-      if (c.contains('meinbox')) return 5; if (c.contains('glueck')) return 6; if (c.contains('questkarte')) return 7;
+      if (c.contains('meinbox')) return 5; if (c.contains('gfkarte')) return 5.5; if (c.contains('glueck')) return 6; if (c.contains('questkarte')) return 7;
       if (c.contains('voting-box')) return 8;
       if (c.contains('fbneu') || c.contains('ztgkarte')) return 7.5;
       if (k.querySelector && k.querySelector('h3') && /freigeschaltet/i.test(k.querySelector('h3').textContent)) return 9;
@@ -8713,13 +8728,28 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var wk = L.querySelector('.wochekarte'), kg = L.querySelector('.kwoche .kwgrid');
     if (wk && kg && !wk.querySelector('.kwgrid')) { var lw = wk.querySelector('.wslw'); wk.insertBefore(kg, lw || null); }
     if (wk && !wk.querySelector('.emo')) { var i = document.createElement('img'); i.className = 'emo'; i.alt = ''; i.src = EMO.love; wk.appendChild(i); }
-    // „Neu freigeschaltet“ als Reiter „Neu“ in der Community-Woche
-    var nf = L.querySelector('.neufrei'), wt = wk && wk.querySelector('.wtabs');
-    if (nf && wt && !wt.querySelector('[data-wt="neu"]')) {
-      var bt = document.createElement('button'); bt.setAttribute('data-wt', 'neu'); bt.textContent = 'Neu'; wt.appendChild(bt);
-      var pn = document.createElement('div'); pn.className = 'nfpan'; pn.setAttribute('data-wp', 'neu'); pn.hidden = true;
-      [].slice.call(nf.children).forEach(function (c) { if (c.tagName !== 'H3') pn.appendChild(c.cloneNode(true)); });
-      var vorLw = wk.querySelector('.kwgrid') || wk.querySelector('.wslw'); wk.insertBefore(pn, vorLw || null);
+    // „Gerade freigeschaltet“: Leiste mit Gesichtern direkt unter Dein Bereich
+    var nf = L.querySelector('.neufrei');
+    if (nf && !L.querySelector('.gfkarte')) {
+      var rows = [].slice.call(nf.querySelectorAll(':scope > .z.nf')).slice(0, 5);
+      if (rows.length) {
+        var k = document.createElement('div'); k.className = 'sbox gfkarte'; k.innerHTML = '<h3>🎉 GERADE FREIGESCHALTET</h3><div class="gfreihe"></div>';
+        var r = k.querySelector('.gfreihe');
+        rows.forEach(function (z) {
+          var c = document.createElement('div'); c.className = 'gfp'; if (z.getAttribute('data-l')) c.setAttribute('data-l', z.getAttribute('data-l'));
+          var av = z.querySelector('.rwrap') || z.querySelector('.av'); if (av) c.appendChild(av.cloneNode(true));
+          var nm = z.querySelector('.nm'), ii = nm && nm.querySelector('i');
+          var n = document.createElement('span'); n.className = 'gfn'; if (ii) { n.innerHTML = ii.outerHTML; } c.appendChild(n);
+          var rk = document.createElement('span'); rk.className = 'gfr'; if (nm) { var t = nm.cloneNode(true); var i2 = t.querySelector('i'); if (i2) i2.remove(); rk.innerHTML = t.innerHTML.trim(); } c.appendChild(rk);
+          r.appendChild(c);
+        });
+        var mbx = L.querySelector('.meinbox'); if (mbx) mbx.parentNode.insertBefore(k, mbx.nextSibling); else L.appendChild(k);
+      }
+    }
+    // Testmodus: Gratulieren nicht wirklich abschicken
+    if (/[?&]test=/.test(location.search) && !document.body.hasAttribute('data-testgrat')) {
+      document.body.setAttribute('data-testgrat', '1');
+      document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gebbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); b.textContent = '🧪 Testmodus · nichts gesendet'; }, true);
     }
     var vb = L.querySelector('.voting-box'); if (vb && !vb.querySelector('.emo')) { var j = document.createElement('img'); j.className = 'emo'; j.alt = ''; j.src = EMO.denken; vb.appendChild(j); }
     L.querySelectorAll('.vz .nm:not([data-tc])').forEach(function (n) {
@@ -8761,7 +8791,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var cl = L.querySelector('.topclip .clip'), ci = cl && cl.querySelector('img');
     if (ci && !cl.querySelector('.tcplay')) { var w = document.createElement('span'); w.className = 'tcbild'; ci.parentNode.insertBefore(w, ci); w.appendChild(ci);
       var pl = document.createElement('span'); pl.className = 'tcplay'; pl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'; w.appendChild(pl); }
-    L.querySelectorAll('.sbox:not(.neufrei)').forEach(function (k) { var h = k.querySelector(':scope > h3'); if (h && /freigeschaltet/i.test(h.textContent)) k.classList.add('neufrei'); });
+    L.querySelectorAll('.sbox:not(.neufrei):not(.gfkarte)').forEach(function (k) { var h = k.querySelector(':scope > h3'); if (h && /freigeschaltet/i.test(h.textContent)) k.classList.add('neufrei'); });
   }
   function ausgleich() {
     var L = document.getElementById('liste'), wh = L && L.querySelector(':scope > .nhaupt'), ws = L && L.querySelector(':scope > .nseite'); if (!wh || !ws) return;
