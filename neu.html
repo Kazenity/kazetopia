@@ -1910,6 +1910,27 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       url(bilder/kos/banner_sakuranacht.webp) 70% top / auto 260px no-repeat, var(--flaeche) !important; } }
   .emo { width: 64px; height: 64px; top: -22px; right: 12px; }
   @media (max-width: 700px) { .wtabs button { font-size: 11.5px !important; padding: 7px 2px !important; letter-spacing: -.01em; } .emo { width: 54px; height: 54px; top: -18px; } }
+  /* ===== Durchgang 4 ===== */
+  /* Dein Bereich: Kopf mit eigenem Banner, großes Profilbild mit Rahmen */
+  .meinbox .mkopf { position: relative; min-height: 120px; align-items: flex-end; gap: 14px; padding: 14px; margin: 0 0 4px; border-radius: 14px; background-size: cover; background-position: center;
+    background-color: color-mix(in srgb, var(--rosa) 10%, var(--flaeche));
+    background-image: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--lila) 50%, transparent), transparent 60%), radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--rosa2) 40%, transparent), transparent 60%); }
+  .meinbox .mkopf.mitbanner { min-height: 150px; }
+  .meinbox .mkopf .av { width: 64px; height: 64px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .meinbox .mkopf .rwrap { margin: 6px; } .meinbox .mkopf .rwrap .av { width: 64px; height: 64px; }
+  .meinbox .mkopf b { font-family: var(--disp); font-size: 22px; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+  .meinbox .mkopf .leise { color: #fff; opacity: .85; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  /* Handy: Sakura-Bild als Streifen oben, Countdown darunter auf ruhigem Grund */
+  @media (max-width: 700px) {
+    .plankarte:not(.istlive) { padding-top: 128px !important; background:
+      linear-gradient(180deg, transparent 0, transparent 70px, var(--flaeche) 132px),
+      url(bilder/kos/banner_sakuranacht.webp) 72% 0 / auto 150px no-repeat, var(--flaeche) !important; }
+  }
+  /* Voting: „Stimmen“ nur einmal */
+  .vz b small { display: none; }
+  .vz b { font-size: 18px; }
+  /* Emotes als Sticker im Kartenkopf */
+  .emo { top: 10px !important; right: 14px !important; width: 46px !important; height: 46px !important; transform: rotate(6deg); }
 </style>
 </head>
 <body>
@@ -3769,10 +3790,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var geschenke = kaeufe.filter(function (x) { return x.g; }), gekauft = kaeufe.filter(function (x) { return !x.g; });
     var q = daten.quests || {}, z = [];
     function kachel(ico, n, txt, sub) { return '<div class="kwk"><span class="kwi">' + ico + '</span><b>' + zahl(n) + '</b><span>' + txt + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
-    if (q.erledigtN) z.push(kachel('🎯', q.erledigtN, 'Wochen-Quests geschafft'));
-    if (q.freund && q.freund.duos) z.push(kachel('🤝', q.freund.duos, q.freund.duos === 1 ? 'Freundes-Duo erfolgreich' : 'Freundes-Duos erfolgreich'));
-    if (gekauft.length) z.push(kachel('🛍️', gekauft.length, gekauft.length === 1 ? 'Kauf im Shop' : 'Käufe im Shop', 'zuletzt ' + esc(kosName(gekauft[0].a))));
-    if (geschenke.length) z.push(kachel('🎁', geschenke.length, geschenke.length === 1 ? 'Geschenk unter Freunden' : 'Geschenke unter Freunden'));
+    if (q.erledigtN) z.push(kachel('🎯', q.erledigtN, 'Quests geschafft'));
+    if (q.freund && q.freund.duos) z.push(kachel('🤝', q.freund.duos, q.freund.duos === 1 ? 'Duo geschafft' : 'Duos geschafft'));
+    if (gekauft.length) z.push(kachel('🛍️', gekauft.length, gekauft.length === 1 ? 'Shop-Kauf' : 'Shop-Käufe', 'zuletzt ' + esc(kosName(gekauft[0].a))));
+    if (geschenke.length) z.push(kachel('🎁', geschenke.length, geschenke.length === 1 ? 'Geschenk' : 'Geschenke'));
     var cw = daten.clips && (daten.clips.wocheTop || [])[0];
     var clip = cw ? '<a class="kwclip"' + (cw.url ? ' href="' + esc(cw.url) + '" target="_blank" rel="noopener"' : '') + '><span class="kwi">🎬</span><span><small>Meistgesehener Clip</small><b>' + esc(cw.titel || 'Clip') + '</b></span>' + (cw.url ? '<em>›</em>' : '') + '</a>' : '';
     if (z.length + (clip ? 1 : 0) < 2) return '';
@@ -3920,7 +3941,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var pr = balken(v, info.akt ? info.akt[0] : 0, info.nx[0]);
       if (!best || pr > best.pr) best = { g: g, v: v, nx: info.nx, pr: pr };
     });
-    var h = '<div class="sbox meinbox"' + dl(l) + '><h3>👤 DEIN BEREICH</h3><div class="mkopf">' + avatarMitRahmen(l) + '<div><b' + fs(l) + '>' + esc(prof(l).n || l) + '</b>' + tTag(l) + '<div class="leise">Profil & Erfolge ›</div></div></div>' +
+    var h = '<div class="sbox meinbox"' + dl(l) + '><h3>👤 DEIN BEREICH</h3><div class="mkopf' + (kosmetik(l).banner ? ' mitbanner' : '') + '"' + bannerStil(l) + '>' + avatarMitRahmen(l) + '<div><b' + fs(l) + '>' + esc(prof(l).n || l) + '</b>' + tTag(l) + '<div class="leise">Profil & Erfolge ›</div></div></div>' +
       (rolle(l) === 'streamer' ? '<div class="leise" style="margin-top:10px">🎙️ Du bist der Streamer – deshalb stehst du nicht in den Ranglisten.</div><!--MZ-->' :
       '<div class="plz vier"><div><b>' + platz(daten.zeni) + '</b>Zeni-Platz</div><div><b>' + platz(daten.watchtime) + '</b>Watchtime-Platz</div><div><b>' + platz(daten.chat) + '</b>Chat-Platz</div><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 deine Zeni</div></div><!--MZ-->');
     if (best) h += '<div class="mziel">Nächster Rang: ' + best.nx[1] + ' <b>' + esc(best.nx[2]) + '</b> · noch <b>' + best.g.fmt(Math.ceil((best.nx[0] - best.v) * 10) / 10) + '</b><div class="balken"><i style="width:' + best.pr + '%"></i></div></div>';
@@ -8559,6 +8580,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     });
     if (wh.parentNode !== L) L.appendChild(wh);
     if (ws.parentNode !== L) L.appendChild(ws);
+    // Spalten ausgleichen: Top-Clip nach links, wenn rechts deutlich länger ist (einmal pro Aufbau)
+    if (!wh.hasAttribute('data-bal')) {
+      wh.setAttribute('data-bal', '1');
+      var tc = ws.querySelector('.topclip');
+      if (tc && ws.offsetHeight - wh.offsetHeight > tc.offsetHeight * .6) wh.appendChild(tc);
+    }
   }
   // Community-Woche: Zahlen aus „Diese Woche in Kazetopia“ hinein, „Neu freigeschaltet“ von der Startseite nehmen, Emotes
   var EMO = { love: 'bilder/635ff23d850fa2ffbe73.png', denken: 'bilder/80d4febb9b5adb58cdca.png' };
@@ -8568,6 +8595,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (wk && kg && !wk.querySelector('.kwgrid')) { var lw = wk.querySelector('.wslw'); wk.insertBefore(kg, lw || null); }
     if (wk && !wk.querySelector('.emo')) { var i = document.createElement('img'); i.className = 'emo'; i.alt = ''; i.src = EMO.love; wk.appendChild(i); }
     var vb = L.querySelector('.voting-box'); if (vb && !vb.querySelector('.emo')) { var j = document.createElement('img'); j.className = 'emo'; j.alt = ''; j.src = EMO.denken; vb.appendChild(j); }
+    L.querySelectorAll('.vz .nm:not([data-tc])').forEach(function (n) {
+      n.setAttribute('data-tc', '1'); var t = n.lastChild; if (!t || t.nodeType !== 3) return;
+      var v = t.nodeValue; if (v === v.toUpperCase() && /[A-Z]{3}/.test(v)) t.nodeValue = v.toLowerCase().replace(/(^|[\s:–-])([a-zäöü])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    });
     L.querySelectorAll('.sbox:not(.neufrei)').forEach(function (k) { var h = k.querySelector(':scope > h3'); if (h && /freigeschaltet/i.test(h.textContent)) k.classList.add('neufrei'); });
   }
   var lauf = false;
