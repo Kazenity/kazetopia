@@ -2275,6 +2275,21 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
   .advkarte .advx { grid-column: 1 / 2; grid-row: 3; margin: 0; justify-self: start; }
   .advkarte .vbtn { grid-column: 2; grid-row: 3; justify-self: end; }
 }
+/* Durchgang · Shop kompakt */
+.shopgrid.smix > .sitem.ty-banner, .shopgrid.smix > .sitem.ty-hintergrund { flex-basis: 230px; }
+.skats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.skat { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent); background: color-mix(in srgb, var(--flaeche) 85%, transparent); color: var(--hell); font: inherit; text-align: left; cursor: pointer; transition: transform .2s, border-color .2s; min-width: 0; }
+.skat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--rosa) 50%, var(--rand)); }
+.skat:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+.skv { height: 74px; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.skv:not(.hgvor):not(.bnr) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.skv.rah img { height: 70px; width: 70px; object-fit: contain; }
+.skv.bnr { background-size: cover; background-position: right center; }
+.skv.txt { font-weight: 800; font-size: 14px; padding: 0 8px; text-align: center; }
+.skv.dg { font-size: 30px; border: 2px dashed color-mix(in srgb, var(--rosa) 60%, transparent); }
+.skn b { display: block; font-family: var(--disp); font-size: 15px; }
+.skn small { display: block; font-size: 12px; color: var(--grau); margin-top: 2px; }
+@media (max-width: 560px) { .skats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -3047,6 +3062,12 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
       liste = liste.filter(function (a) { return !a.gutschein && passt(a, vorschau); });
       if (!liste.length) return '';
       var r = '<h3 class="shoph">' + titel + (unter ? ' <span class="shopunter">' + unter + '</span>' : '') + '</h3>';
+      if (shopF.typ === '' && !shopF.leisten) {
+        var mix = [];
+        TYPEN.forEach(function (t) { liste.filter(function (a) { return a.id.indexOf(t[0] + '_') === 0; }).sort(sortieren).forEach(function (a) { mix.push(karte(a, t[0], vorschau).replace('class="sitem ', 'class="sitem ty-' + t[0] + ' ')); }); });
+        if (!vorschau) gezeigt += mix.length;
+        return r + '<div class="shopgrid sreihe smix">' + mix.join('') + '</div>';
+      }
       TYPEN.forEach(function (t) {
         var l = liste.filter(function (a) { return a.id.indexOf(t[0] + '_') === 0; }).sort(sortieren);
         if (!l.length) return;
@@ -3066,9 +3087,27 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
       h += bereich('🔄 WOCHEN-AUSLAGE', tage ? 'wechselt in ' + tage + (tage === 1 ? ' Tag' : ' Tagen') : '', inAuslage, false);
     }
     var gut = sh.artikel.filter(function (a) { return a.gutschein && a.kaufbar !== false && (shopF.typ === '' || shopF.typ === a.id.split('_')[0]) && (!shopF.stufe || shopF.stufe === 'x'); });
-    if (gut.length && !shopF.leisten) { h += '<h3 class="shoph">🎨 EIGENES DESIGN <span class="shopunter">dein Entwurf, nur für dich</span></h3><div class="shopgrid dgutgrid">' + gut.map(designKarte).join('') + '</div>'; gezeigt += gut.length; }
+    var kachelAnsicht = shopF.typ === '' && !shopF.leisten && !shopF.stufe;
+    if (gut.length && !shopF.leisten && !kachelAnsicht) { h += '<h3 class="shoph">🎨 EIGENES DESIGN <span class="shopunter">dein Entwurf, nur für dich</span></h3><div class="shopgrid dgutgrid">' + gut.map(designKarte).join('') + '</div>'; gezeigt += gut.length; }
     h += bereich('⏳ SAISON', 'nur für kurze Zeit', sh.artikel.filter(function (a) { return a.kaufbar !== false && a.saisonBis; }), false);
-    TYPEN.forEach(function (t) {
+    if (kachelAnsicht) {
+      var KN = { rahmen: 'Rahmen', banner: 'Banner', hintergrund: 'Hintergründe', titel: 'Titel', effekt: 'Namenseffekte' };
+      var kach = TYPEN.map(function (t) {
+        var l = sh.artikel.filter(function (a) { return (a.kaufbar !== false || a.thron) && !a.auslage && !a.saisonBis && !a.gutschein && a.id.indexOf(t[0] + '_') === 0; });
+        if (!l.length) return '';
+        gezeigt += l.length;
+        var top = l.slice().sort(function (x, y) { return (STUFEN_REIHE.indexOf(y.stufe) - STUFEN_REIHE.indexOf(x.stufe)) || (preisVon(y) - preisVon(x)); })[0], id = top.id, v;
+        if (t[0] === 'rahmen') v = '<span class="skv rah"><img alt="" loading="lazy" src="' + kosBild(id) + '"></span>';
+        else if (t[0] === 'banner') v = '<span class="skv bnr" style="background-image:url(' + kosBild(id) + ')"></span>';
+        else if (t[0] === 'hintergrund') v = '<span class="skv hgvor bg-' + esc(id.substring(12)) + '"></span>';
+        else if (t[0] === 'effekt') v = '<span class="skv txt"><span class="neffshop" data-ne="' + esc(id.substring(7)) + '">' + esc(me ? (prof(me).n || me) : 'Dein Name') + '</span></span>';
+        else v = '<span class="skv txt">„' + esc(top.name) + '“</span>';
+        var neu = l.filter(function (a) { return shopNeuJetzt.indexOf(a.id) >= 0; }).length;
+        return '<button class="skat" data-sft="' + t[0] + '">' + v + '<span class="skn"><b>' + KN[t[0]] + '</b><small>' + l.length + ' Artikel' + (neu ? ' · ' + neu + ' neu' : '') + '</small></span></button>';
+      }).join('');
+      if (gut.length && !shopF.leisten) kach += '<button class="skat" data-sft="rahmen"><span class="skv dg">🎨</span><span class="skn"><b>Eigenes Design</b><small>dein Entwurf · bei Rahmen</small></span></button>';
+      if (kach) h += '<h3 class="shoph">🛍️ SORTIMENT <span class="shopunter">immer erhältlich</span></h3><div class="skats">' + kach + '</div>';
+    } else TYPEN.forEach(function (t) {
       h += bereich(t[1], '', sh.artikel.filter(function (a) { return (a.kaufbar !== false || a.thron) && !a.auslage && !a.saisonBis && a.id.indexOf(t[0] + '_') === 0; }), false);
     });
     if (!gezeigt) h += '<div class="sfleer">' + (shopF.typ === 'wunsch' ? 'Deine Wunschliste ist leer – tipp bei einem Artikel auf ♡.' : 'Nichts gefunden – ' + (shopF.leisten ? 'für deine Zeni gibt es gerade nichts Neues.' : 'probier einen anderen Filter.')) + '<br><button class="vlink" id="sfreset">Filter zurücksetzen</button></div>';
