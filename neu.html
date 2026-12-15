@@ -1963,6 +1963,26 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .2s, background .2s; pointer-events: none; }
   .tcplay svg { width: 24px; height: 24px; fill: #fff; margin-left: 3px; }
   .topclip .clip:hover .tcplay { transform: scale(1.1); background: color-mix(in srgb, var(--akz) 80%, transparent); }
+  /* ===== Durchgang 6 ===== */
+  /* Name & Zahlen auf dem Banner immer lesbar */
+  .meinbox .mkopf::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(14,6,18,.32) 0%, rgba(14,6,18,.6) 45%, rgba(14,6,18,.88) 100%); }
+  .meinbox .mkopf > * { position: relative; z-index: 1; }
+  .meinbox .mkopf b { filter: brightness(1.25) saturate(1.1); }
+  /* Offene Quest-Kästchen sichtbar */
+  .qchip { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--akz) 65%, transparent); background: color-mix(in srgb, var(--akz) 14%, var(--bg)); }
+  /* Neu auf Kazetopia im neuen Stil */
+  .fbneu { --akz: #ff9ec7; box-shadow: inset 0 2px 0 color-mix(in srgb, var(--akz) 75%, transparent), 0 14px 34px -18px rgba(0,0,0,.7); }
+  .fbneu .z { align-items: flex-start; gap: 12px; padding: 12px 14px !important; margin-top: 8px; border: 0 !important; border-radius: 14px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--akz) 8%, var(--bg)), color-mix(in srgb, var(--akz) 3%, var(--bg))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 14%, transparent); }
+  .fbneu .z:first-of-type { margin-top: 0; }
+  .fbneu .z .av, .fbneu .z .rwrap { width: 38px !important; height: 38px !important; flex: 0 0 auto; }
+  .fbneu .nm { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--hell); white-space: normal !important; }
+  .fbneu .nm small { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--grau); }
+  .fbneu .reak { margin-top: 8px; } .fbneu .reakc, .fbneu .reakplus { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+  .fbneu .nfmehr summary { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--akz); cursor: pointer; }
+  .fbneu .mehr-link[data-fbk] { display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; background: color-mix(in srgb, var(--akz) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 35%, transparent); }
+  .fbweg { top: 16px !important; right: 16px !important; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent) !important; }
 </style>
 </head>
 <body>
@@ -8646,6 +8666,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // Dein Bereich: Zahlen aufs Banner, Hilfs-Emojis raus
     var mb2 = L.querySelector('.meinbox'), mk = mb2 && mb2.querySelector('.mkopf'), pz = mb2 && mb2.querySelector(':scope > .plz');
     if (mk && pz) { mk.appendChild(pz); pz.querySelectorAll('div').forEach(function (d) { d.childNodes.forEach(function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''); }); }); }
+    // Neu auf Kazetopia: Hilfs-Emoji vor „Idee von“ raus
+    L.querySelectorAll('.fbneu .nm small:not([data-e])').forEach(function (m) { m.setAttribute('data-e', '1'); var t = m.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); });
     // Top-Clip: Play-Knopf
     var cl = L.querySelector('.topclip .clip'), ci = cl && cl.querySelector('img');
     if (ci && !cl.querySelector('.tcplay')) { var w = document.createElement('span'); w.className = 'tcbild'; ci.parentNode.insertBefore(w, ci); w.appendChild(ci);
