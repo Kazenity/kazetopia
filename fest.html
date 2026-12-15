@@ -4088,7 +4088,7 @@ body.xcd header .xdeko { display: none !important; }
     if (zeni == null) (daten.zeni || []).forEach(function (x) { if (String(x.n).toLowerCase() === l) zeni = x.w; });
     var pl = 0; (daten.watchtime || []).forEach(function (x, i) { if (!pl && String(x.n).toLowerCase() === l) pl = i + 1; });
     var abz = ABZEICHEN.filter(function (a) { return hatAbzeichen(sp, a.id); }).length, info = leiterInfo(WT, sp.w || 0, 0);
-    return '<div class="sbox ilkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg></span>Hey ' + name.toUpperCase() + ', DAS GEHÖRT SCHON DIR</h3><div class="plz vier"><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 Zeni</div><div><b>' + (pl ? '#' + pl : '–') + '</b>Watchtime-Platz</div><div><b>' + abz + '</b>Abzeichen</div><div><b>' + zahl(Math.round(sp.w || 0)) + '</b>Std. dabei</div></div>' +
+    return '<div class="sbox ilkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg></span>Hey ' + name + ', das gehört schon dir</h3><div class="plz vier"><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 Zeni</div><div><b>' + (pl ? '#' + pl : '–') + '</b>Watchtime-Platz</div><div><b>' + abz + '</b>Abzeichen</div><div><b>' + zahl(Math.round(sp.w || 0)) + '</b>Std. dabei</div></div>' +
       (info.akt ? '<p class="leise" style="margin:10px 0">Dein Rang: ' + info.akt[1] + ' <b>' + esc(info.akt[2]) + '</b>' + (info.nx ? ' · nächster: ' + info.nx[1] + ' ' + esc(info.nx[2]) : '') + '</p>' : '') +
       '<p>Melde dich an und gib deine Zeni im Shop aus – für Rahmen, Banner und Titel. Dazu täglich der Glücks-Knopf und deine eigene Profilseite.</p>' + anm + '</div>';
   }
@@ -7142,7 +7142,7 @@ body.xcd header .xdeko { display: none !important; }
     var p = x && x.pass;
     if (!p || !p.liste || !p.liste.length) return '<div class="sbox"><p class="leise">Gerade läuft kein Saisonpass.</p></div>';
     var jetzt = new Date(x.jetzt || Date.now()), tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-    return '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>Saisonpass · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · Name antippen = alles zu dieser Person</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+    return '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>Saisonpass · ' + esc(p.name) + '</h3><p class="leise">Noch ' + tageRest + ' Tage · Name antippen = alles zu dieser Person</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
       '<div class="admsuche"><input class="admfeld" id="passsuche" placeholder="Name suchen …" autocomplete="off" autocapitalize="none"></div>' +
       '<div class="admpass"><div class="admpassk"><span>Name</span><span>Stufe</span><span>Fehlt für die nächste Stufe</span></div>' +
       p.liste.map(function (z) {
@@ -7170,7 +7170,7 @@ body.xcd header .xdeko { display: none !important; }
     var p = x.pass;
     if (p && p.liste && p.liste.length) {   // 🎟️ nur kurz – die ganze Liste steht unter Zahlen → Saisonpass
       var tageRest = Math.max(0, Math.round((new Date(p.ende + 'T23:59:00') - jetzt) / 86400000));
-      h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>Saisonpass · ' + esc(p.name).toUpperCase() + '</h3><p class="leise">Noch ' + tageRest + ' Tage · so viele stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
+      h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>Saisonpass · ' + esc(p.name) + '</h3><p class="leise">Noch ' + tageRest + ' Tage · so viele stehen auf welcher Stufe:</p><div class="admchips admvert">' + (p.verteilung || []).map(function (v) { return '<span><b>' + v.n + '×</b> Stufe ' + v.s + '</span>'; }).join('') + '</div>' +
         '<div class="admfbk2"><button class="vlink" data-sprung="pass">Alle ansehen – wer steht wo und was fehlt ›</button></div></div>';
     }
     return h;
@@ -7347,7 +7347,7 @@ body.xcd header .xdeko { display: none !important; }
         el.innerHTML = spl.map(function (x, i) { return '<button class="fzzeile" data-fzi="' + i + '"><b>' + esc(x.n) + '</b><span class="leise">⭐ ' + esc(x.r) + '</span><span>' + (fazitD[x.n] ? '✅' : '✍️') + '</span></button>'; }).join('');
         Array.prototype.forEach.call(document.querySelectorAll('[data-fzi]'), function (b) { b.onclick = function () { fzWahl(+b.getAttribute('data-fzi')); $('fzform').scrollIntoView({ behavior: 'smooth' }); }; });
       };
-      $('adm').innerHTML = '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-message-circle"/></svg></span>Kazes Fazit · ' + Object.keys(fazitD).length + '/' + spl.length + ' GESCHRIEBEN</h3><p class="leise">Tippe auf ein Spiel. ✅ = Fazit vorhanden. Spiele ohne Fazit zeigen nur Note und Urteil.</p><div id="fzliste"></div></div><div id="fzform"></div>';
+      $('adm').innerHTML = '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-message-circle"/></svg></span>Kazes Fazit · ' + Object.keys(fazitD).length + '/' + spl.length + ' geschrieben</h3><p class="leise">Tippe auf ein Spiel. ✅ = Fazit vorhanden. Spiele ohne Fazit zeigen nur Note und Urteil.</p><div id="fzliste"></div></div><div id="fzform"></div>';
       fzListe();
     }
     if (tab === 'nutzer') {
@@ -7432,7 +7432,7 @@ body.xcd header .xdeko { display: none !important; }
       (r || []).forEach(function (x) { (pro[x.l] = pro[x.l] || []).push(x); wer[x.id] = (wer[x.id] || 0) + 1; });
       var leute = Object.keys(pro).sort(function (a, b) { return pro[b].length - pro[a].length || a.localeCompare(b); });
       var gn = function (id) { return GEHEIM.filter(function (g) { return g.id === id; })[0] || { icon: '❔', name: id, text: '' }; };
-      var h = '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></span>Geheime Erfolge · ' + leute.length + ' LEUTE</h3><p class="leise">Tippe auf einen Namen für Details mit Datum. Nur du siehst diese Übersicht.</p>' +
+      var h = '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></span>Geheime Erfolge · ' + leute.length + ' Leute</h3><p class="leise">Tippe auf einen Namen für Details mit Datum. Nur du siehst diese Übersicht.</p>' +
         leute.map(function (l) {
           var e = pro[l];
           return '<div class="kzzeile" data-gl="' + esc(l) + '" style="cursor:pointer;flex-wrap:wrap"><b>' + esc(prof(l).n || l) + '</b><span>' + e.map(function (x) { return gn(x.id).icon; }).join(' ') + '</span><span class="leise">' + e.length + '/' + GEHEIM.length + '</span>' +
@@ -8661,7 +8661,7 @@ body.xcd header .xdeko { display: none !important; }
     var sek = GROSS.map(function (g) { return [g.k, g.icon + ' ' + g.titel]; }).concat([['e', '🎨 Erfolge'], ['a', '✨ Abzeichen'], ['ge', '🔒 Geheim'], ['v', '🎟️ Events'], ['qu', '🎯 Quests'], ['sh', '🛍️ Shop']]);
     h += chips(sek);
     GROSS.forEach(function (g, i) {
-      h += '<div class="isek" data-sek="' + g.k + '"' + (i ? ' style="display:none"' : '') + '><h4>' + g.icon + ' ' + g.titel.toUpperCase() + ' · ' + g.anime.toUpperCase() + '</h4><div class="un erkl">' + g.text + '</div><div class="tab">';
+      h += '<div class="isek" data-sek="' + g.k + '"' + (i ? ' style="display:none"' : '') + '><h4>' + (DESIGN.ico(g.icon) ? '<span class="hico">' + DESIGN.ico(g.icon) + '</span>' : g.icon + ' ') + g.titel + ' · ' + g.anime + '</h4><div class="un erkl">' + g.text + '</div><div class="tab">';
       g.leiter.forEach(function (x) { h += '<div><span>' + x[1] + ' ' + esc(x[2]) + '</span><span>' + g.fmt(x[0]) + '</span></div>'; });
       h += '</div></div>';
     });
