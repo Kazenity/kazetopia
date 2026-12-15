@@ -2033,6 +2033,19 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .sbox.topclip .clip > .tcbild .tcplay { margin: -29px 0 0 -29px !important; padding: 0 !important; display: grid !important; }
   .sbox.topclip .clip > span:not(.tcbild) { display: block; padding: 0 !important; margin: 12px 0 0 !important; font-family: var(--disp); font-size: 15px; font-weight: 900; color: var(--hell); }
   .sbox.topclip > .leise { margin-top: 2px; }
+  /* ===== Quests aufgeklappt im neuen Stil ===== */
+  details.questkarte[open] .qchips { display: none; }
+  .questkarte .qe, .questkarte .qe.qg, .questkarte .qe.qf, .questkarte .qe.fertig { border: 0 !important; border-radius: 14px; padding: 12px 14px; margin-top: 8px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--akz) 9%, var(--bg)), color-mix(in srgb, var(--akz) 3%, var(--bg))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 18%, transparent); }
+  .questkarte .qe.fertig { background: linear-gradient(180deg, color-mix(in srgb, var(--akz) 20%, var(--bg)), color-mix(in srgb, var(--akz) 8%, var(--bg))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 55%, transparent); }
+  .questkarte .qkopf b { font-size: 14px; } .questkarte .qkopf span { font-family: var(--disp); font-weight: 900; color: var(--akz); white-space: nowrap; }
+  .questkarte .qe .qbar { position: static !important; display: block !important; height: 6px; margin-top: 9px; border-radius: 99px; background: color-mix(in srgb, var(--rand) 80%, transparent); overflow: hidden; }
+  .questkarte .qe .qbar i, .questkarte .qe.qg .qbar i, .questkarte .qe.qf .qbar i, .questkarte .qe.fertig .qbar i { display: block; height: 100%; border-radius: 99px; background: var(--akz) !important; box-shadow: none; }
+  .questkarte .qlohn { display: block; margin-top: 7px; font-size: 12px; font-weight: 700; color: #f3cf74; }
+  .questkarte .qe.fertig .qkopf b::before { content: '✓ '; color: var(--akz); font-weight: 900; }
+  /* Emotes ganz in der Karte */
+  .emo { top: 14px !important; right: 16px !important; width: 40px !important; height: 40px !important; }
+  .wochekarte > h3, .voting-box > h3 { padding-right: 52px; }
 </style>
 </head>
 <body>
@@ -8681,13 +8694,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     });
     if (wh.parentNode !== L) L.appendChild(wh);
     if (ws.parentNode !== L) L.appendChild(ws);
-    // Spalten ausgleichen: Top-Clip nach links, wenn rechts deutlich länger ist (einmal pro Aufbau)
-    if (!wh.hasAttribute('data-bal')) {
-      wh.setAttribute('data-bal', '1');
-      var tc = ws.querySelector('.topclip'), vb = wh.querySelector('.voting-box'), d = wh.offsetHeight - ws.offsetHeight;
-      if (tc && -d > tc.offsetHeight) wh.appendChild(tc);
-      else if (vb && d > vb.offsetHeight) ws.appendChild(vb);
-    }
+    if (!wh.hasAttribute('data-bal')) { wh.setAttribute('data-bal', '1'); ausgleich(); }
   }
   // Community-Woche: Zahlen aus „Diese Woche in Kazetopia“ hinein, „Neu freigeschaltet“ von der Startseite nehmen, Emotes
   var EMO = { love: 'bilder/635ff23d850fa2ffbe73.png', denken: 'bilder/80d4febb9b5adb58cdca.png' };
@@ -8714,6 +8721,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       });
       if (c.children.length) sm.insertBefore(c, sm.querySelector('.qsum'));
     }
+    L.querySelectorAll('.questkarte .qkopf b:not([data-e]), .questkarte .qlohn:not([data-e])').forEach(function (b) { b.setAttribute('data-e', '1'); var t = b.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); });
     // Dein Bereich: Zahlen aufs Banner, Hilfs-Emojis raus
     var mb2 = L.querySelector('.meinbox'), mk = mb2 && mb2.querySelector('.mkopf'), pz = mb2 && mb2.querySelector(':scope > .plz');
     if (mk && pz) { mk.appendChild(pz); pz.querySelectorAll('div').forEach(function (d) { d.childNodes.forEach(function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''); }); }); }
@@ -8737,6 +8745,16 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       var pl = document.createElement('span'); pl.className = 'tcplay'; pl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'; w.appendChild(pl); }
     L.querySelectorAll('.sbox:not(.neufrei)').forEach(function (k) { var h = k.querySelector(':scope > h3'); if (h && /freigeschaltet/i.test(h.textContent)) k.classList.add('neufrei'); });
   }
+  function ausgleich() {
+    var L = document.getElementById('liste'), wh = L && L.querySelector(':scope > .nhaupt'), ws = L && L.querySelector(':scope > .nseite'); if (!wh || !ws) return;
+    var tc = L.querySelector('.topclip'), vb = L.querySelector('.voting-box');
+    if (vb && vb.parentNode === ws) wh.appendChild(vb);
+    if (tc && tc.parentNode === wh) ws.appendChild(tc);
+    var d = wh.offsetHeight - ws.offsetHeight;
+    if (tc && -d > tc.offsetHeight) wh.appendChild(tc);
+    else if (vb && d > vb.offsetHeight) ws.appendChild(vb);
+  }
+  document.addEventListener('toggle', function (e) { if (e.target.closest && e.target.closest('#liste')) { lauf = true; try { ausgleich(); } finally { lauf = false; } } }, true);
   var lauf = false;
   function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); gemeinschaft(); spalten(); zaehlen(); } finally { lauf = false; } }
   new MutationObserver(alles).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
