@@ -2022,6 +2022,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent) !important; box-shadow: inset 0 2px 0 color-mix(in srgb, var(--akz) 75%, transparent), 0 14px 34px -18px rgba(0,0,0,.7) !important; }
   .wrstart.bald > :first-child { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: color-mix(in srgb, var(--akz) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 35%, transparent); }
   .wrstart.bald b, .wrstart.bald strong { font-family: var(--disp); font-weight: 900; font-size: 17px; }
+  /* Wrapped-Teaser in der Zeitung */
+  .wrstart.bald.inztg { display: none !important; }
+  .ztgwr { flex: 1 1 100%; font-size: 12.5px; color: color-mix(in srgb, var(--grau) 65%, #fff 35%); padding-top: 8px; margin-top: 2px; border-top: 1px solid color-mix(in srgb, var(--rand) 70%, transparent); }
+  .ztgwr b { color: #c9a3ff; font-weight: 800; margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -3683,7 +3687,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var neuste = L[0].t, weg = ''; try { weg = localStorage.getItem('kz_neu_weg') || ''; } catch (e) { }
     // frisch = der neueste Eintrag wurde heute zum ersten Mal gesehen → oben; ab dem nächsten Tag rutscht die Karte nach unten
     neuFrisch = true;
-    try { var gs = JSON.parse(localStorage.getItem('kz_neu_gesehen') || '{}'); if (gs.n === neuste) neuFrisch = gs.d === heuteIso(); else localStorage.setItem('kz_neu_gesehen', JSON.stringify({ n: neuste, d: heuteIso() })); } catch (e) { }
+    var neuVorher = ''; try { var gs = JSON.parse(localStorage.getItem('kz_neu_gesehen') || '{}'); if (gs.n === neuste) { neuFrisch = gs.d === heuteIso(); neuVorher = gs.v || ''; } else { neuVorher = gs.n || ''; localStorage.setItem('kz_neu_gesehen', JSON.stringify({ n: neuste, d: heuteIso(), v: neuVorher })); } } catch (e) { }
+    var nOben = neuFrisch ? Math.max(1, Math.min(2, L.filter(function (x) { return !neuVorher || x.t > neuVorher; }).length)) : 3;
     if (weg && neuste <= weg) return '';
     var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
     var zeile = function (x) {
@@ -3692,8 +3697,8 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     };
     setTimeout(function () { var k = document.querySelector('.fbneu[data-schl="kz_neu_weg"]'); if (k) reakLaden(k); }, 0);
     return '<div class="sbox fbneu" data-schl="kz_neu_weg" data-neuste="' + esc(neuste) + '"><button class="fbweg" data-fbweg aria-label="Ausblenden" title="Ausblenden – kommt wieder, sobald es etwas Neues gibt">✕</button><h3>✨ NEU AUF KAZETOPIA</h3>' +
-      L.slice(0, 3).map(zeile).join('') +
-      (L.length > 3 ? '<details class="nfmehr"><summary>' + (L.length - 3) + ' weitere anzeigen</summary>' + L.slice(3).map(zeile).join('') + '</details>' : '') +
+      L.slice(0, nOben).map(zeile).join('') +
+      (L.length > nOben ? '<details class="nfmehr"><summary>' + (L.length - nOben) + ' weitere anzeigen</summary>' + L.slice(nOben).map(zeile).join('') + '</details>' : '') +
       '<div class="mehr-link" data-fbk>Eigene Idee einreichen ›</div></div>';
   }
   function votingBox(kl) {
@@ -8672,8 +8677,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // Spalten ausgleichen: Top-Clip nach links, wenn rechts deutlich länger ist (einmal pro Aufbau)
     if (!wh.hasAttribute('data-bal')) {
       wh.setAttribute('data-bal', '1');
-      var tc = ws.querySelector('.topclip');
-      if (tc && ws.offsetHeight - wh.offsetHeight > tc.offsetHeight * .6) wh.appendChild(tc);
+      var tc = ws.querySelector('.topclip'), vb = wh.querySelector('.voting-box'), d = wh.offsetHeight - ws.offsetHeight;
+      if (tc && -d > tc.offsetHeight) wh.appendChild(tc);
+      else if (vb && d > vb.offsetHeight) ws.appendChild(vb);
     }
   }
   // Community-Woche: Zahlen aus „Diese Woche in Kazetopia“ hinein, „Neu freigeschaltet“ von der Startseite nehmen, Emotes
@@ -8709,6 +8715,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // Wochenplan: Tages-Cover ausblenden, wenn es das große Cover ist
     var pc = L.querySelector('.plankarte .pcover'), pcs = pc ? (pc.getAttribute('src') || (pc.querySelector('img') || {}).src || '') : '';
     if (pcs) L.querySelectorAll('.plankarte .ptag img:not(.gleich)').forEach(function (i) { if (i.src === pc.src || i.getAttribute('src') === pc.getAttribute('src')) i.classList.add('gleich'); });
+    // Wrapped-Teaser als Zeile in den Zeitungsstreifen
+    var wr = L.querySelector('.wrstart.bald'), zt = L.querySelector('.ztgkarte');
+    if (wr && zt && !zt.querySelector('.ztgwr')) {
+      var wt = (wr.querySelector('span') || {}).textContent || '';
+      var z = document.createElement('div'); z.className = 'ztgwr'; z.innerHTML = '<b>🎁 Wrapped 2026</b> <span></span>'; z.querySelector('span').textContent = wt.replace(/\s*Alles bis.*$/, '');
+      zt.appendChild(z); wr.classList.add('inztg');
+    }
+    // Streamer: kein „Nächster Rang“
+    var mb3 = L.querySelector('.meinbox'); if (mb3 && /Du bist der Streamer/.test(mb3.textContent)) mb3.querySelectorAll('.mziel').forEach(function (e) { e.style.display = 'none'; });
     // Top-Clip: Play-Knopf
     var cl = L.querySelector('.topclip .clip'), ci = cl && cl.querySelector('img');
     if (ci && !cl.querySelector('.tcplay')) { var w = document.createElement('span'); w.className = 'tcbild'; ci.parentNode.insertBefore(w, ci); w.appendChild(ci);
