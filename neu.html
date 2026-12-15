@@ -2192,6 +2192,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .danke .p:nth-child(2) i, .danke .p:nth-child(3) i, .danke .p:nth-child(4) i { font-size: 15px; }
   /* Kleinste Schrift mindestens 11 px */
   .sitem small, .sitem .sbis, .emo-zahl, .ewert { font-size: max(11px, 1em); }
+/* Durchgang · Monatsstand */
+.meinbox .mmon { margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: 13px; color: var(--grau); background: color-mix(in srgb, var(--akz) 9%, transparent); border: 1px solid color-mix(in srgb, var(--akz) 22%, transparent); }
+.meinbox .mmon b { color: var(--hell); font-family: var(--disp); }
+.meinbox .mmon span { color: var(--hell); font-weight: 700; }
+.meinbox .mmon.alt { margin-top: 6px; background: color-mix(in srgb, #ffd166 10%, transparent); border-color: color-mix(in srgb, #ffd166 25%, transparent); }
+.meinbox .mkopf > .plz div[data-msp] { cursor: pointer; transition: border-color .2s, transform .2s; }
+.meinbox .mkopf > .plz div[data-msp]:hover { border-color: color-mix(in srgb, var(--akz) 60%, transparent) !important; transform: translateY(-1px); }
+.meinbox .mkopf > .plz div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wochekarte .wkmon { display: block; margin: 10px 0 0 auto; background: none; border: 0; padding: 4px 0; color: var(--akz); font: 800 12.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.wochekarte .wkmon:hover { text-decoration: underline; }
+.meinbox .mmon b, .meinbox .mmon span { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -3675,6 +3686,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     try { localStorage.setItem(k.getAttribute('data-schl') || 'kz_fbneu_weg', k.getAttribute('data-neuste') || ''); } catch (x) { }
     if (k) k.remove();
   });
+  function monatSprung(r) {
+    monatsModus = r !== 'zeni';
+    if (ich) { zuMirSpringen(r); return; }
+    reiter = r; reiterMarkieren(); $('suche').value = ''; zeigen(); window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-msp], [data-monat]'); if (!m) return;
+    e.stopPropagation(); e.preventDefault();
+    var r = m.getAttribute('data-msp');
+    if (!r) { var k = m.closest('.wochekarte'), an = k && k.querySelector('[data-wt].an'); r = an && an.getAttribute('data-wt') === 'c' ? 'chat' : 'watchtime'; }
+    monatSprung(r);
+  }, true);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-wt]'); if (!b) return;
     var k = b.closest('.wochekarte'); if (!k) return;
@@ -3945,7 +3968,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       tabs.push(['c', 'Chat', reihe(wC, function (w) { return Number(w).toLocaleString('de-DE'); })]);
       tabs.push(['t', 'Streak', reihe(wT, stxt) + gleich(wT, stxt) + '<div class="leise" style="margin-top:6px">Streams am Stück dabei (gezählt seit 08.11.)</div>']);
       h += '<div class="sbox wochekarte nur-schmal"><h3>🔥 DIESE WOCHE <span class="leise">seit Sonntag</span></h3><div class="wtabs">' + tabs.map(function (t, i) { return '<button data-wt="' + t[0] + '"' + (i === 0 ? ' class="an"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
-        tabs.map(function (t, i) { return '<div class="wpan" data-wp="' + t[0] + '"' + (i === 0 ? '' : ' hidden') + '>' + t[2] + '</div>'; }).join('') + lwz + '</div>';
+        tabs.map(function (t, i) { return '<div class="wpan" data-wp="' + t[0] + '"' + (i === 0 ? '' : ' hidden') + '>' + t[2] + '</div>'; }).join('') + (daten.monat ? '<button class="wkmon" data-monat="1">' + esc(daten.monat.name) + '-Rangliste ›</button>' : '') + lwz + '</div>';
       h += '<div class="nur-breit"><div class="wochenkopf">🔥 DIESE WOCHE <span class="leise">seit Sonntag</span></div><div class="top3reihe">';
       h += top3('⏱️ WATCHTIME', wW, function (w) { return zahl(w) + ' Std.'; }, 'watchtime', 'Gesamt-Rangliste ›');
       h += top3('💬 CHAT', wC, function (w) { return Number(w).toLocaleString('de-DE'); }, 'chat', 'Gesamt-Rangliste ›');
@@ -4200,6 +4223,21 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (!l) return '<div class="sbox meinbox" id="meinleer"><h3>👤 DEIN BEREICH</h3><div class="leise">Melde dich oben rechts mit Twitch an oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b> – dann siehst du hier deine Plätze, deine Zeni und deinen nächsten Rang.</div></div>';
     var sp = (daten.spieler || {})[l] || {};
     function platz(liste) { var p = 0; (liste || []).forEach(function (x, i) { if (String(x.n).toLowerCase() === l) p = i + 1; }); return p ? '#' + p : '–'; }
+    var MO = daten.monat, mk = MO && MO.name ? MO.name.slice(0, 3) + '.' : '';
+    function mpl(r) { return MO && MO[r] ? platz(MO[r]) : platz(daten[r]); }
+    function mnm(n) { return '<span' + fs(String(n).toLowerCase()) + '>' + esc(prof(String(n).toLowerCase()).n || n) + '</span>'; }
+    function monatZeile() {
+      if (!MO || !MO.watchtime) return '';
+      var wl = MO.watchtime, i = -1, t = '';
+      wl.forEach(function (x, j) { if (String(x.n).toLowerCase() === l) i = j; });
+      function dauer(h) { return h < 1 ? Math.max(1, Math.ceil(h * 60)) + ' Min.' : (Math.ceil(h * 10) / 10).toLocaleString('de-DE') + ' Std.'; }
+      if (i === 0) t = 'Du führst die Watchtime im ' + esc(MO.name) + (wl[1] ? ' · <b>' + dauer(wl[0].w - wl[1].w) + '</b> vor ' + mnm(wl[1].n) : '');
+      else if (i > 0) { var d = wl[i - 1].w - wl[i].w; t = d <= 0 ? 'Gleichauf mit ' + mnm(wl[i - 1].n) + ' auf Platz ' + i : 'Noch <b>' + dauer(d) + '</b> Watchtime bis Platz ' + i + ' · ' + mnm(wl[i - 1].n); }
+      else t = 'Im ' + esc(MO.name) + ' noch nicht in der Watchtime-Liste · jede Stunde im Stream zählt';
+      var hz = new Date(), vm = new Date(hz.getFullYear(), hz.getMonth() - 1, 1), vk = vm.getFullYear() + '-' + String(vm.getMonth() + 1).padStart(2, '0'), ch = (MO.champions || {})[vk];
+      var sg = hz.getDate() <= 3 && ch ? '<div class="mmon alt">' + ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][vm.getMonth()] + '-Sieger · ' + (ch.w ? mnm(ch.w) + ' (Watchtime)' : '') + (ch.w && ch.c ? ' · ' : '') + (ch.c ? mnm(ch.c) + ' (Chat)' : '') + '</div>' : '';
+      return '<div class="mmon">' + t + '</div>' + sg;
+    }
     var zeni = daten.shop && daten.shop.zeni ? daten.shop.zeni[l] : null;
     if (zeni == null) (daten.zeni || []).forEach(function (x) { if (String(x.n).toLowerCase() === l) zeni = x.w; });
     var best = null;
@@ -4211,7 +4249,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     });
     var h = '<div class="sbox meinbox"' + dl(l) + '><h3>👤 DEIN BEREICH</h3><div class="mkopf' + (kosmetik(l).banner ? ' mitbanner' : '') + '"' + bannerStil(l) + '>' + avatarMitRahmen(l) + '<div><b' + fs(l) + '>' + esc(prof(l).n || l) + '</b>' + tTag(l) + '<div class="leise">Profil & Erfolge ›</div></div></div>' +
       (rolle(l) === 'streamer' ? '<div class="leise" style="margin-top:10px">🎙️ Du bist der Streamer – deshalb stehst du nicht in den Ranglisten.</div><!--MZ-->' :
-      '<div class="plz vier"><div><b>' + platz(daten.zeni) + '</b>Zeni-Platz</div><div><b>' + platz(daten.watchtime) + '</b>Watchtime-Platz</div><div><b>' + platz(daten.chat) + '</b>Chat-Platz</div><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 deine Zeni</div></div><!--MZ-->');
+      '<div class="plz vier"><div data-msp="zeni" title="Zu meinem Platz"><b>' + platz(daten.zeni) + '</b>Zeni-Platz</div><div data-msp="watchtime" title="Zu meinem Platz im ' + esc(MO ? MO.name : '') + '"><b>' + mpl('watchtime') + '</b>' + (MO ? 'Watchtime · ' + mk : 'Watchtime-Platz') + '</div><div data-msp="chat" title="Zu meinem Platz im ' + esc(MO ? MO.name : '') + '"><b>' + mpl('chat') + '</b>' + (MO ? 'Chat · ' + mk : 'Chat-Platz') + '</div><div><b>' + (zeni != null ? zahl(zeni) : '–') + '</b>💰 deine Zeni</div></div>' + monatZeile() + '<!--MZ-->');
     if (best) h += '<div class="mziel">Nächster Rang: ' + best.nx[1] + ' <b>' + esc(best.nx[2]) + '</b> · noch <b>' + best.g.fmt(Math.ceil((best.nx[0] - best.v) * 10) / 10) + '</b><div class="balken"><i style="width:' + best.pr + '%"></i></div></div>';
     if (zeni != null && daten.shop && daten.shop.artikel) {
       var offen = daten.shop.artikel.filter(function (a) { return a.kaufbar !== false && !besitzt(l, a.id); }).sort(function (x, y) { return preisVon(x) - preisVon(y); });
