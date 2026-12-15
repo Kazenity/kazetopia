@@ -2177,6 +2177,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .ichk > span:first-child { grid-row: 1 / span 2; font-size: 22px; }
     .ichk b { font-size: 13.5px !important; line-height: 1.2; } .ichk small { font-size: 11px !important; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
+  /* Profilseite am Handy: Banner fast vollständig zeigen statt stark beschneiden, Name in der runden Schrift */
+  @media (max-width: 759px) {
+    .profilseite .karte { --pbh: calc((100vw - 32px) * .34 + 14px) !important; }
+    .profilseite .karte .kopf.mitbanner::before { background-position: right 35% !important; border-radius: 18px 18px 0 0; }
+  }
+  .profilseite .karte .kopf > div:nth-child(2) > b:first-child { font-family: var(--disp); font-weight: 900; }
 </style>
 </head>
 <body>
