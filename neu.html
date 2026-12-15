@@ -2218,6 +2218,14 @@ body.istart #liste > .monatkarte { order: 9; }
 @media (max-width: 420px) { .monatkarte .z .av, .monatkarte .z img.av { display: none; } }
 .nseite .monatkarte .z .av, .nseite .monatkarte .z img.av, .nseite .monatkarte .z .rwrap { display: none; }
 @media (max-width: 420px) { .monatkarte .z .rwrap { display: none; } }
+body.istart #liste > .monatkarte { order: 5; }
+body.istart #liste > .gfkarte { order: 6; }
+.monatkarte .mkspalten { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.monatkarte .mkspalten > div { min-width: 0; }
+.monatkarte .z { display: flex; align-items: center; min-width: 0; }
+.monatkarte .z .nm { flex: 1 1 auto; }
+.monatkarte .z b { flex: 0 0 auto; margin-left: auto; }
+@media (max-width: 600px) { .monatkarte .z .av, .monatkarte .z img.av, .monatkarte .z .rwrap { display: none; } .monatkarte .mkspalten { gap: 16px; } }
 </style>
 </head>
 <body>
@@ -3728,7 +3736,6 @@ body.istart #liste > .monatkarte { order: 9; }
     return '<div class="sbox monatkarte nur-schmal"><h3>🏆 Monatswertung · ' + esc(MO.name) + '</h3><div class="mkspalten">' +
       '<div><div class="mkt">Watchtime</div>' + z3(MO.watchtime, function (w) { return zahl(w) + ' Std.'; }) + '</div>' +
       '<div><div class="mkt">Chat</div>' + z3(MO.chat, function (w) { return Number(w).toLocaleString('de-DE'); }) + '</div></div>' +
-      (ch ? '<div class="mkvor">' + MN[vm.getMonth()] + '-Sieger · ' + [ch.w && nm(ch.w) + ' (Watchtime)', ch.c && nm(ch.c) + ' (Chat)'].filter(Boolean).join(' · ') + '</div>' : '') +
       '<button class="wkmon" data-monat="1">Ganze ' + esc(MO.name) + '-Rangliste ›</button></div>';
   }
   // ⚙️ Ansicht: größere Schrift, mehr Kontrast, Animationen aus – nur lokal im Browser gemerkt
@@ -4268,7 +4275,7 @@ body.istart #liste > .monatkarte { order: 9; }
       if (i >= 0) eig.push('<b>' + (Math.round(wl[i].w * 10) / 10).toLocaleString('de-DE') + ' Std.</b>');
       if (ci >= 0) eig.push('<b>' + Number(MO.chat[ci].w).toLocaleString('de-DE') + '</b> Nachrichten');
       var kopf = eig.length ? '<div class="mmk">Dein ' + esc(MO.name) + ' · ' + eig.join(' · ') + '</div>' : '';
-      return '<div class="mmon">' + kopf + t + '</div>' + sg;
+      return '<div class="mmon">' + kopf + t + '</div>';
     }
     var zeni = daten.shop && daten.shop.zeni ? daten.shop.zeni[l] : null;
     if (zeni == null) (daten.zeni || []).forEach(function (x) { if (String(x.n).toLowerCase() === l) zeni = x.w; });
@@ -8900,7 +8907,8 @@ body.istart #liste > .monatkarte { order: 9; }
     function rang(k) {
       var c = k.classList;
       if (c.contains('plankarte')) return -1;
-      if (c.contains('wochekarte') || c.contains('monatkarte') || c.contains('kwoche') || c.contains('topclip')) return 100 + (c.contains('wochekarte') ? 0 : c.contains('monatkarte') ? 0.5 : c.contains('kwoche') ? 1 : 2);
+      if (c.contains('monatkarte')) return 100;
+      if (c.contains('wochekarte') || c.contains('kwoche') || c.contains('topclip')) return 100 + (c.contains('wochekarte') ? 0.2 : c.contains('monatkarte') ? 0.5 : c.contains('kwoche') ? 1 : 2);
       if (c.contains('nur-breit')) return 999;
       if ((c.contains('fbneu') && c.contains('oben')) || (c.contains('ztgkarte') && c.contains('neu'))) return 1;
       if (c.contains('onboard') || c.contains('ilkarte')) return 0.5;
