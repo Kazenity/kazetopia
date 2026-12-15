@@ -4479,7 +4479,7 @@ body.xcd header .xdeko { display: none !important; }
     pinnRpc('admin_vip_wahlen', {}).then(function (l) {
       vipWahlen = {}; (l || []).forEach(function (w) { vipWahlen[w.l + '|' + w.d] = w; });
       var offen = vip.filter(vipIstOffen), k = document.querySelector('.admkarte[data-sprung="#vip"]'); if (!k) return;
-      if (!offen.length) k.remove(); else { var b = k.querySelector('b'); if (b) b.textContent = offen.length + '× VIP beim Glücks-Knopf gewonnen'; }
+      if (!offen.length) { var box = k.parentNode; k.remove(); if (box && !box.querySelector('.admkarte')) box.outerHTML = '<div class="admok">✅ Alles erledigt – nichts offen.</div>'; } else { var b = k.querySelector('b'); if (b) b.textContent = offen.length + '× VIP beim Glücks-Knopf gewonnen'; }
     }).catch(function () { });
   }
   document.addEventListener('click', function (e) {
