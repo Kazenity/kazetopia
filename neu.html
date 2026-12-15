@@ -2046,6 +2046,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   /* Emotes ganz in der Karte */
   .emo { top: 14px !important; right: 16px !important; width: 40px !important; height: 40px !important; }
   .wochekarte > h3, .voting-box > h3 { padding-right: 52px; }
+  /* Community-Woche: fünf Reiter inkl. „Neu“ */
+  .wochekarte .wtabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; display: grid !important; }
+  .wochekarte .wtabs button { font-size: 11.5px !important; padding: 8px 2px !important; letter-spacing: -.01em; }
+  .nfpan { margin: 14px 0 4px; } .nfpan[hidden] { display: none; }
+  .nfpan .z { padding: 9px 0; } .nfpan .z .av { width: 34px; height: 34px; }
+  .nfpan .nfmehr summary { font-size: 12.5px; font-weight: 700; color: var(--akz); cursor: pointer; margin-top: 6px; }
+  .wochekarte .wtabs { display: flex !important; gap: 2px; }
+  .wochekarte .wtabs button { flex: 1 1 auto; width: auto; min-width: 0; padding: 8px 7px !important; overflow: visible; text-overflow: clip; }
+  @media (max-width: 380px) { .wochekarte .wtabs button { font-size: 11px !important; padding: 8px 4px !important; } }
 </style>
 </head>
 <body>
@@ -3336,7 +3345,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   // 🎂 Geburtstagskinder (nur selbst über !geburtstag eingetragen, kein Alter) – nur am selben Tag zeigen
   function heuteIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   // 🎂 Follow-Jubiläum (Bot v20.40): wer heute vor X Jahren gefolgt ist
-  function jubHeute() { var j = daten && daten.jubilaeum; return j && j.tag === heuteIso() && j.liste ? j.liste : []; }
+  function jubHeute() { if (/[?&]test=(jub|alles)/.test(location.search)) return [{ l: 'nael_vii_', j: 1, z: 2000 }, { l: 'affenboss80', j: 2, z: 4000 }]; var j = daten && daten.jubilaeum; return j && j.tag === heuteIso() && j.liste ? j.liste : []; }
   function jubKarte() {
     var L = jubHeute(); if (!L.length) return '';
     var l = (sitzung && sitzung.name) || ich || '', mein = L.filter(function (x) { return x.l === l; })[0];
@@ -3358,6 +3367,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   var gebW = {};   // Glückwünsche von heute: { login: [gratulanten…] }
   function gebHeute() {
+    if (/[?&]test=(geb|alles)/.test(location.search)) return ['kazenity', 'nael_vii_'];
     var g0 = daten && daten.geburtstag, hz = heuteIso();
     // Bot v20.51 schickt die nächsten 14 Tage mit (g0.tage) – so klappt es auch, wenn der Bot heute nicht läuft
     var g = g0 && g0.tage && g0.tage[hz] ? { tag: hz, namen: g0.tage[hz] } : g0;
@@ -8703,6 +8713,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     var wk = L.querySelector('.wochekarte'), kg = L.querySelector('.kwoche .kwgrid');
     if (wk && kg && !wk.querySelector('.kwgrid')) { var lw = wk.querySelector('.wslw'); wk.insertBefore(kg, lw || null); }
     if (wk && !wk.querySelector('.emo')) { var i = document.createElement('img'); i.className = 'emo'; i.alt = ''; i.src = EMO.love; wk.appendChild(i); }
+    // „Neu freigeschaltet“ als Reiter „Neu“ in der Community-Woche
+    var nf = L.querySelector('.neufrei'), wt = wk && wk.querySelector('.wtabs');
+    if (nf && wt && !wt.querySelector('[data-wt="neu"]')) {
+      var bt = document.createElement('button'); bt.setAttribute('data-wt', 'neu'); bt.textContent = 'Neu'; wt.appendChild(bt);
+      var pn = document.createElement('div'); pn.className = 'nfpan'; pn.setAttribute('data-wp', 'neu'); pn.hidden = true;
+      [].slice.call(nf.children).forEach(function (c) { if (c.tagName !== 'H3') pn.appendChild(c.cloneNode(true)); });
+      var vorLw = wk.querySelector('.kwgrid') || wk.querySelector('.wslw'); wk.insertBefore(pn, vorLw || null);
+    }
     var vb = L.querySelector('.voting-box'); if (vb && !vb.querySelector('.emo')) { var j = document.createElement('img'); j.className = 'emo'; j.alt = ''; j.src = EMO.denken; vb.appendChild(j); }
     L.querySelectorAll('.vz .nm:not([data-tc])').forEach(function (n) {
       n.setAttribute('data-tc', '1'); var t = n.lastChild; if (!t || t.nodeType !== 3) return;
