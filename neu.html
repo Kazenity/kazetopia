@@ -2553,6 +2553,11 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function kosName(id) { var a = kosArtikel(id); return a ? a.name : id; }
   // 🟢 Live aus Supabase: Inventar, Rahmen-Farben und Profil-Designs sofort für alle sichtbar (der Bot bucht nur noch die Zeni)
   var kosLive = null, designLive = null, manLive = null;
+  function testLive(d) {
+    if (!d || !/[?&]test=[^&#]*live/.test(location.search)) return;
+    var L = { an: true, titel: 'Testmodus · So sieht Kazetopia aus, wenn Kaze live ist', spiel: 'Grand Theft Auto VI' };
+    try { Object.defineProperty(d, 'live', { get: function () { return L; }, set: function () { }, configurable: true }); } catch (e) { d.live = L; }
+  }
   function liveMischen() {
     if (!daten) return;
     daten.shop = daten.shop || {};
@@ -3016,7 +3021,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // Solange etwas gebucht wird: alle 40 Sek. neue Daten holen, damit das Ergebnis von selbst erscheint
     if (document.querySelector('.sbtn.wartet') && !shopPoll) shopPoll = setTimeout(function () {
       shopPoll = null;
-      datenLaden().then(function (d) { daten = d; liveMischen(); if (reiter === 'shop') zeigen(); }).catch(function () { });
+      datenLaden().then(function (d) { daten = d; testLive(d); liveMischen(); if (reiter === 'shop') zeigen(); }).catch(function () { });
     }, 40000);
   }
   var shopPoll = null;
@@ -3855,8 +3860,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     // frisch = der neueste Eintrag wurde heute zum ersten Mal gesehen → oben; ab dem nächsten Tag rutscht die Karte nach unten
     neuFrisch = true;
     var neuVorher = ''; try { var gs = JSON.parse(localStorage.getItem('kz_neu_gesehen') || '{}'); if (gs.n === neuste) { neuFrisch = gs.d === heuteIso(); neuVorher = gs.v || ''; } else { neuVorher = gs.n || ''; localStorage.setItem('kz_neu_gesehen', JSON.stringify({ n: neuste, d: heuteIso(), v: neuVorher })); } } catch (e) { }
+    if (testNeu) neuFrisch = true;
     var nOben = neuFrisch ? Math.max(1, Math.min(2, L.filter(function (x) { return !neuVorher || x.t > neuVorher; }).length)) : 3;
-    if (weg && neuste <= weg) return '';
+    var testNeu = /[?&]test=/.test(location.search);
+    if (weg && neuste <= weg && !testNeu) return '';
     var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
     var zeile = function (x) {
       return '<div class="z"' + (x.idee ? dl(x.l) : '') + '>' + bild(x.l) + '<span class="nm">' + emotify(esc(x.x)) +
@@ -8699,7 +8706,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   fbNeuLaden();
   kazNeuLaden();
   datenLaden().then(function (d) {
-    daten = d;
+    daten = d; testLive(d);
     liveMischen(); setTimeout(liveLaden, 300);
     plaetzeMerken(d);
     kopfleiste();
