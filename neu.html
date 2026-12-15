@@ -436,7 +436,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vartreiter { margin: 0 0 8px !important; justify-content: flex-start !important; } .vartreiter button small { opacity: .6; font-weight: 600; }
   .vart-info { font-size: 13px; color: var(--grau); background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 9px 12px; margin-bottom: 10px; line-height: 1.45; } .vart-info b { color: var(--hell); }
   .vkat { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; background: var(--hover); color: var(--grau); border: 1px solid var(--rand); } .vkat.fun { color: var(--rosa); border-color: var(--rosa); }
-  .platz.p1 .n { color: #fff !important; }
+  .platz.p1 .n:not([style*="color"]) { color: #fff; }
   img[src=""] { visibility: hidden; }
   .kopf.design { border-radius: 16px; padding: 14px; margin: -4px -4px 8px; }
   .bg-w { background: linear-gradient(135deg, rgba(255,140,0,.55), rgba(255,204,51,.25) 55%, rgba(0,0,0,0)); }
@@ -8743,7 +8743,7 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
       function spalte(t, arr) {
         var s = '<div class="box"><h3>' + t + '</h3>';
         if (!arr || !arr.length) s += '<div class="leer">–</div>';
-        (arr || []).forEach(function (n, i) { s += '<div class="p"' + dl(n) + '><i>' + (i + 1) + '.</i>' + bild(n) + '<span>' + esc(prof(n).n) + '</span></div>'; });
+        (arr || []).forEach(function (n, i) { s += '<div class="p"' + dl(n) + '><i>' + (i + 1) + '.</i>' + bild(n) + '<span' + fs(n) + '>' + esc(prof(n).n) + '</span></div>'; });
         return s + '</div>';
       }
       $('liste').className = '';
