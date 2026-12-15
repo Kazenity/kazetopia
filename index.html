@@ -2361,17 +2361,8 @@ body.xcd header .xdeko { display: none !important; }
 .srpf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .srpf.l { left: -14px; } .srpf.r { right: -14px; }
 @media (hover: hover) and (min-width: 700px) { .srbox.mehr-l .srpf.l, .srbox.mehr-r .srpf.r { display: flex; } }
-/* 🖌️ Thema Sumi – ruhig, schlicht, Tusche */
-html.t-sumi { --bg: #121214; --flaeche: #1a1b1e; --hover: #222327; --rand: #2c2d32; --rosa: #d9c2c8; --rosa2: #8f7a80; --lila: #3a3a40; --hell: #ecebe8; --grau: #a3a1a6; --dunkel: #0d0d0f; --glow: transparent; --gold: #d8c9a3; }
-html.t-sumi body { background: var(--bg); }
-html.t-sumi .sbox, html.t-sumi .admseite, html.t-sumi .skat, html.t-sumi .sitem { --akz: var(--rosa) !important; }
-html.t-sumi .sbox:not(.plankarte) { background: var(--flaeche) !important; box-shadow: none !important; border-color: var(--rand) !important; }
-html.t-sumi .plankarte { box-shadow: none !important; border-color: var(--rand) !important; filter: saturate(.55); }
-html.t-sumi .sbox::before, html.t-sumi .sbox::after { opacity: 0 !important; }
-html.t-sumi .plankarte .pbg { filter: grayscale(.7) brightness(.8) !important; }
-html.t-sumi .kzsticker { filter: grayscale(.4); }
-html.t-sumi #reiter button.aktiv, html.t-sumi .wtabs button.an, html.t-sumi .sfchips button.an { background: var(--rosa) !important; color: #141416 !important; box-shadow: none !important; }
-html.t-sumi .hico, html.t-sumi .admti, html.t-sumi .admkarte .admico { background: transparent !important; border-color: var(--rand) !important; }
+/* 🖌️ Thema Sumi – schwarz und ruhig, Farben, Bilder und Banner bleiben lebendig */
+html.t-sumi { --bg: #0e0e10; --flaeche: #18181b; --hover: #212125; --rand: #2b2b30; --rosa: #ff9ebf; --rosa2: #c2396f; --lila: #3a2a40; --hell: #f1eff0; --grau: #a9a6ad; --dunkel: #0a0a0c; --glow: rgba(255,158,191,.07); }
 
 .monatkarte .z .mkn { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
 .monatkarte .z .mkn .nm { font-size: 13.5px; }
@@ -3924,7 +3915,7 @@ html.t-sumi .hico, html.t-sumi .admti, html.t-sumi .admkarte .admico { backgroun
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', th[2]);
   }
   // [Schlüssel, Name, Hintergrund, Akzent]
-  var THEMES = [['sakura', '🌸 Sakura', '#180a1c', '#ff9ebf'], ['mitternacht', '🌙 Mitternacht', '#0b0f22', '#9dbcff'], ['matcha', '🍵 Matcha', '#0b1611', '#a6e3b8'], ['glut', '🔥 Glut', '#190c08', '#ffb683'], ['weihnacht', '🎄 Weihnacht', '#0c1612', '#ff8a80'], ['sumi', '🖌️ Sumi', '#121214', '#d9c2c8']];
+  var THEMES = [['sakura', '🌸 Sakura', '#180a1c', '#ff9ebf'], ['mitternacht', '🌙 Mitternacht', '#0b0f22', '#9dbcff'], ['matcha', '🍵 Matcha', '#0b1611', '#a6e3b8'], ['glut', '🔥 Glut', '#190c08', '#ffb683'], ['weihnacht', '🎄 Weihnacht', '#0c1612', '#ff8a80'], ['sumi', '🖌️ Sumi', '#0e0e10', '#ff9ebf']];
   function ansichtDialog() {
     var a = ansichtLesen();
     var zeile = function (k, t, u) { return '<label class="anz"><span><b>' + t + '</b><small>' + u + '</small></span><input type="checkbox" data-anz="' + k + '"' + (a[k] ? ' checked' : '') + '></label>'; };
