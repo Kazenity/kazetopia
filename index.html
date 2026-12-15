@@ -6,7 +6,7 @@
 <title>Kazetopia · Kaze's Community</title>
 <meta name="description" content="Willkommen in Kazetopia! Ranglisten, Top-Clips, Emotes &amp; Kazes Spiele-Bewertungen – schau, wo du stehst.">
 <meta name="theme-color" content="#180a1c">
-<script>try { var kzA = JSON.parse(localStorage.getItem("kz_ansicht") || "{}"); if (kzA && /^(mitternacht|matcha|glut|weihnacht|sumi)$/.test(kzA.theme || "")) document.documentElement.className += " t-" + kzA.theme; } catch (e) { }
+<script>try { var kzA = JSON.parse(localStorage.getItem("kz_ansicht") || "{}"); if (kzA && /^(mitternacht|matcha|glut|weihnacht|urushi|sumi)$/.test(kzA.theme || "")) document.documentElement.className += " t-" + (kzA.theme === "sumi" ? "urushi" : kzA.theme); } catch (e) { }
 try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); if (((m === 11 && t >= 22) || m === 12 || (m === 1 && t <= 6)) && localStorage.getItem("kz_saison") !== "aus") document.documentElement.className += " xmas"; })(); } catch (e) { }</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
@@ -2361,8 +2361,16 @@ body.xcd header .xdeko { display: none !important; }
 .srpf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .srpf.l { left: -14px; } .srpf.r { right: -14px; }
 @media (hover: hover) and (min-width: 700px) { .srbox.mehr-l .srpf.l, .srbox.mehr-r .srpf.r { display: flex; } }
-/* 🖌️ Thema Sumi – schwarz und ruhig, Farben, Bilder und Banner bleiben lebendig */
-html.t-sumi { --bg: #0e0e10; --flaeche: #18181b; --hover: #212125; --rand: #2b2b30; --rosa: #ff9ebf; --rosa2: #c2396f; --lila: #3a2a40; --hell: #f1eff0; --grau: #a9a6ad; --dunkel: #0a0a0c; --glow: rgba(255,158,191,.07); }
+/* 🏮 Thema Urushi – japanischer Lack: warmes Schwarz, Gold, Zinnober, Jade */
+html.t-urushi { --bg: #0d0b0a; --flaeche: #181412; --hover: #211b18; --rand: #312823; --rosa: #dcb46e; --rosa2: #b5482a; --lila: #3b2419; --hell: #f4ede4; --grau: #b7ab9e; --dunkel: #0a0807; --glow: rgba(220,180,110,.09); --gold: #e6c27a; }
+html.t-urushi .questkarte, html.t-urushi .advkarte, html.t-urushi .glueck { --akz: #86c0a0; }
+html.t-urushi .voting-box, html.t-urushi .gfkarte, html.t-urushi .angebot, html.t-urushi .wrstart.bald { --akz: #e2704f; }
+html.t-urushi .topclip, html.t-urushi .serie, html.t-urushi .fbneu { --akz: #e9b7bf; }
+html.t-urushi .wochekarte, html.t-urushi .monatkarte, html.t-urushi .gebfest, html.t-urushi .gebkarte, html.t-urushi .podest, html.t-urushi .shopkopf, html.t-urushi .angebot.tagesang { --akz: #dcb46e; }
+html.t-urushi .admseite { --akz: #dcb46e; }
+html.t-urushi .plankarte .pbg, html.t-urushi .plankarte { filter: none; }
+html.t-urushi .plankarte { background-blend-mode: normal; box-shadow: inset 0 0 0 2000px rgba(52,24,8,.42) !important; }
+html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12deg); }
 
 .monatkarte .z .mkn { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
 .monatkarte .z .mkn .nm { font-size: 13.5px; }
@@ -3906,7 +3914,7 @@ html.t-sumi { --bg: #0e0e10; --flaeche: #18181b; --hover: #212125; --rand: #2b2b
       '<button class="wkmon" data-monat="1">Ganze ' + esc(MO.name) + '-Rangliste ›</button></div>';
   }
   // ⚙️ Ansicht: größere Schrift, mehr Kontrast, Animationen aus – nur lokal im Browser gemerkt
-  function ansichtLesen() { var a = {}; try { a = JSON.parse(localStorage.getItem('kz_ansicht') || '{}') || {}; } catch (x) { a = {}; } return a; }
+  function ansichtLesen() { var a = {}; try { a = JSON.parse(localStorage.getItem('kz_ansicht') || '{}') || {}; } catch (x) { a = {}; } if (a.theme === 'sumi') a.theme = 'urushi'; return a; }
   function ansichtAnwenden() {
     var a = ansichtLesen(), r = document.documentElement;
     r.classList.toggle('a-gross', !!a.gross); r.classList.toggle('a-kontrast', !!a.kontrast); r.classList.toggle('a-ruhig', !!a.ruhig);
@@ -3915,7 +3923,7 @@ html.t-sumi { --bg: #0e0e10; --flaeche: #18181b; --hover: #212125; --rand: #2b2b
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', th[2]);
   }
   // [Schlüssel, Name, Hintergrund, Akzent]
-  var THEMES = [['sakura', '🌸 Sakura', '#180a1c', '#ff9ebf'], ['mitternacht', '🌙 Mitternacht', '#0b0f22', '#9dbcff'], ['matcha', '🍵 Matcha', '#0b1611', '#a6e3b8'], ['glut', '🔥 Glut', '#190c08', '#ffb683'], ['weihnacht', '🎄 Weihnacht', '#0c1612', '#ff8a80'], ['sumi', '🖌️ Sumi', '#0e0e10', '#ff9ebf']];
+  var THEMES = [['sakura', '🌸 Sakura', '#180a1c', '#ff9ebf'], ['mitternacht', '🌙 Mitternacht', '#0b0f22', '#9dbcff'], ['matcha', '🍵 Matcha', '#0b1611', '#a6e3b8'], ['glut', '🔥 Glut', '#190c08', '#ffb683'], ['weihnacht', '🎄 Weihnacht', '#0c1612', '#ff8a80'], ['urushi', '🏮 Urushi', '#0d0b0a', '#dcb46e']];
   function ansichtDialog() {
     var a = ansichtLesen();
     var zeile = function (k, t, u) { return '<label class="anz"><span><b>' + t + '</b><small>' + u + '</small></span><input type="checkbox" data-anz="' + k + '"' + (a[k] ? ' checked' : '') + '></label>'; };
