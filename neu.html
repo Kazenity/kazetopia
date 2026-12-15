@@ -6454,6 +6454,8 @@ body.xcd header .xdeko { display: none !important; }
   // 🎄 Adventskalender (1.–24.12.): jeden Tag ein Türchen, Belohnungen fest und für alle gleich, aber geheim bis zum Öffnen.
   //    Gemeinschafts-Ziel pro Tag, Stream-Codewort an Streamtagen, verpasste Türchen für Zeni nachholen, Weihnachtsbaum, geheimes Türchen.
   var adv = null, advBaeume = {}, advLaedt = null;
+  function advMerkKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }   // nur bis zum frischen Laden (kurz danach) – gilt für diesen Tag
+  try { var advM = JSON.parse(localStorage.getItem('kz_adv') || 'null'); if (advM && advM.k === advMerkKey() && advM.a) adv = advM.a; } catch (x) { }
   var ADV_ORDNUNG = [7, 18, 3, 22, 11, 1, 15, 9, 24, 5, 13, 20, 2, 17, 8, 12, 23, 6, 14, 4, 19, 10, 16, 21];
   var ADV_GROSS = [6, 13, 20, 24];
   function advAktiv() { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); return (m === 11 && t >= 28) || (m === 12 && t <= 24); }
@@ -6461,7 +6463,7 @@ body.xcd header .xdeko { display: none !important; }
     if (advLaedt) return advLaedt;
     var p = sitzung ? sFrisch().then(function () { return sbFetch('/rest/v1/rpc/advent_status', { method: 'POST', body: {} }); })
       : fetch(SB_URL + '/rest/v1/rpc/advent_status', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; });
-    advLaedt = p.then(function (r) { adv = r || null; advLaedt = null; return adv; }).catch(function () { advLaedt = null; return adv; });
+    advLaedt = p.then(function (r) { adv = r || null; advLaedt = null; try { if (adv) localStorage.setItem('kz_adv', JSON.stringify({ k: advMerkKey(), a: adv })); } catch (x) { } return adv; }).catch(function () { advLaedt = null; return adv; });
     return advLaedt;
   }
   function advOffen(tag) { return adv && (adv.offen || []).filter(function (o) { return o.tag === tag; })[0]; }
@@ -6617,7 +6619,7 @@ body.xcd header .xdeko { display: none !important; }
 
   document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-adv]') : null; if (t) { e.preventDefault(); advDialog(); } });
   if (advAktiv()) {
-    setTimeout(function () { advLaden().then(function () { if (daten && (reiter === 'start' || reiter === 'ich')) zeigen(); }); }, 2500);
+    setTimeout(function () { advLaden().then(function () { if (daten && (reiter === 'start' || reiter === 'ich')) zeigen(); }); }, 200);
     setInterval(function () { if (!document.hidden) advLaden(); }, 5 * 60 * 1000);
   }
   (function () { var c = document.getElementById('xcount'); if (c) c.addEventListener('click', advGeheimTipp); })();
