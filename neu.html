@@ -2161,6 +2161,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .platz { background: linear-gradient(180deg, color-mix(in srgb, var(--akz, #f3cf74) 12%, var(--flaeche)), var(--flaeche)) !important; }
   .platz.p1 { --akz: #f3cf74; background: linear-gradient(180deg, color-mix(in srgb, #f3cf74 30%, var(--flaeche)), color-mix(in srgb, #f3cf74 6%, var(--flaeche))) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, #f3cf74 45%, transparent), 0 18px 40px -18px color-mix(in srgb, #f3cf74 40%, transparent) !important; }
   .psek h4, .pside h4, .pmain h4 { font-size: 15px !important; color: var(--hell) !important; letter-spacing: 0 !important; }
+  /* Ich-Reiter: Kopf wie Dein Bereich */
+  .ichbox .mkopf { position: relative; min-height: 130px; align-items: flex-end; padding: 16px; border-radius: 14px; background-size: cover; background-position: center;
+    background-color: color-mix(in srgb, var(--rosa) 10%, var(--flaeche)); background-image: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--lila) 50%, transparent), transparent 60%), radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--rosa2) 40%, transparent), transparent 60%); }
+  .ichbox .mkopf::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(14,6,18,.25) 0%, rgba(14,6,18,.55) 45%, rgba(14,6,18,.85) 100%); }
+  .ichbox .mkopf > * { position: relative; z-index: 1; }
+  .ichbox .mkopf b { font-family: var(--disp); font-size: 24px; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.7); filter: brightness(1.25); }
+  .ichbox .mkopf .leise { color: #fff !important; opacity: .85; }
 </style>
 </head>
 <body>
@@ -8257,7 +8264,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
         (ich ? '' : '<p class="leise">Ohne Anmeldung: such dich unter 🏆 Ranglisten und tipp bei deinem Namen auf ⭐ Das bin ich.</p>') + '</div>' + ichKacheln(false);
     }
     var z = liveZeni !== null ? liveZeni : (daten.shop && daten.shop.zeni ? daten.shop.zeni[sitzung.name] : null);
-    return '<div class="sbox ichbox"><div class="mkopf"' + dl(sitzung.name) + '>' + avatarMitRahmen(sitzung.name) + '<div><b' + fs(sitzung.name) + '>' + esc(prof(sitzung.name).n || sitzung.name) + '</b><div class="leise">' + (z != null ? '💰 ' + zahl(z) + ' Zeni · ' : '') + 'Profil ansehen ›</div>' + serieZeile() + '</div></div></div>' + ichKacheln(true);
+    return '<div class="sbox ichbox"><div class="mkopf' + (kosmetik(sitzung.name).banner ? ' mitbanner' : '') + '"' + dl(sitzung.name) + bannerStil(sitzung.name) + '>' + avatarMitRahmen(sitzung.name) + '<div><b' + fs(sitzung.name) + '>' + esc(prof(sitzung.name).n || sitzung.name) + '</b><div class="leise">' + (z != null ? '💰 ' + zahl(z) + ' Zeni · ' : '') + 'Profil ansehen ›</div>' + serieZeile() + '</div></div></div>' + ichKacheln(true);
   }
   function ichKacheln(an) {
     var k = [];
