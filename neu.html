@@ -2203,6 +2203,24 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 .wochekarte .wkmon { display: block; margin: 10px 0 0 auto; background: none; border: 0; padding: 4px 0; color: var(--akz); font: 800 12.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
 .wochekarte .wkmon:hover { text-decoration: underline; }
 .meinbox .mmon b, .meinbox .mmon span { white-space: nowrap; }
+/* Durchgang · Handy einklappen */
+.meinbox .mmon .mmk { color: var(--hell); font-weight: 700; margin-bottom: 4px; }
+.klpf, .klteaser { display: none; }
+@media (max-width: 1099px) {
+  [data-kl] > h3 { cursor: pointer; display: flex; align-items: center; -webkit-user-select: none; user-select: none; }
+  [data-kl] > h3 .klpf { display: inline-flex; margin-left: auto; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; background: color-mix(in srgb, var(--akz) 14%, transparent); transition: transform .25s; }
+  [data-kl] > h3 .klpf svg { width: 16px; height: 16px; fill: none; stroke: var(--akz); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  [data-kl]:not(.kl) > h3 .klpf { transform: rotate(180deg); }
+  [data-kl].kl > :not(h3):not(.klteaser) { display: none !important; }
+  [data-kl].kl > .klteaser { display: block; cursor: pointer; margin-top: 6px; font-size: 13px; color: var(--grau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-kl].kl { padding-bottom: 14px; }
+}
+@media (max-width: 1099px) {
+  [data-kl] > h3 { flex-wrap: nowrap; }
+  [data-kl] > h3 .klpf { flex: 0 0 26px; margin-left: auto; padding: 0; }
+  .voting-box[data-kl] > h3 { padding-right: 46px; }
+}
+@media (max-width: 1099px) { [data-kl].kl > h3 { padding-right: 0 !important; } }
 </style>
 </head>
 <body>
@@ -4236,7 +4254,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       else t = 'Im ' + esc(MO.name) + ' noch nicht in der Watchtime-Liste · jede Stunde im Stream zählt';
       var hz = new Date(), vm = new Date(hz.getFullYear(), hz.getMonth() - 1, 1), vk = vm.getFullYear() + '-' + String(vm.getMonth() + 1).padStart(2, '0'), ch = (MO.champions || {})[vk];
       var sg = hz.getDate() <= 3 && ch ? '<div class="mmon alt">' + ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][vm.getMonth()] + '-Sieger · ' + (ch.w ? mnm(ch.w) + ' (Watchtime)' : '') + (ch.w && ch.c ? ' · ' : '') + (ch.c ? mnm(ch.c) + ' (Chat)' : '') + '</div>' : '';
-      return '<div class="mmon">' + t + '</div>' + sg;
+      var ci = -1; (MO.chat || []).forEach(function (x, j) { if (String(x.n).toLowerCase() === l) ci = j; });
+      var eig = [];
+      if (i >= 0) eig.push('<b>' + (Math.round(wl[i].w * 10) / 10).toLocaleString('de-DE') + ' Std.</b>');
+      if (ci >= 0) eig.push('<b>' + Number(MO.chat[ci].w).toLocaleString('de-DE') + '</b> Nachrichten');
+      var kopf = eig.length ? '<div class="mmk">Dein ' + esc(MO.name) + ' · ' + eig.join(' · ') + '</div>' : '';
+      return '<div class="mmon">' + kopf + t + '</div>' + sg;
     }
     var zeni = daten.shop && daten.shop.zeni ? daten.shop.zeni[l] : null;
     if (zeni == null) (daten.zeni || []).forEach(function (x) { if (String(x.n).toLowerCase() === l) zeni = x.w; });
@@ -8978,7 +9001,40 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   }
   document.addEventListener('toggle', function (e) { if (e.target.closest && e.target.closest('#liste')) { lauf = true; try { ausgleich(); } finally { lauf = false; } } }, true);
   var lauf = false;
-  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); gemeinschaft(); spalten(); zaehlen(); } finally { lauf = false; } }
+  // Handy: lange Karten einklappbar (Zustand wird gemerkt)
+  var schmal = matchMedia('(max-width: 1099px)');
+  function klAuf(k) { var v = null; try { v = localStorage.getItem('kz_kl_' + k); } catch (e) { } return v ? v === 'auf' : k === 'voting'; }
+  function klappen() {
+    var L = document.getElementById('liste'); if (!L || !document.body.classList.contains('istart')) return;
+    [['wochekarte', 'woche'], ['topclip', 'clip'], ['voting-box', 'voting']].forEach(function (x) {
+      var k = L.querySelector('.' + x[0]); if (!k) return;
+      var h = k.querySelector(':scope > h3'); if (!h) return;
+      if (!k.hasAttribute('data-kl')) {
+        k.setAttribute('data-kl', x[1]);
+        var c = document.createElement('span'); c.className = 'klpf'; c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; h.appendChild(c);
+        h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+        var t = document.createElement('div'); t.className = 'klteaser'; k.insertBefore(t, h.nextSibling);
+      }
+      var tz = k.querySelector(':scope > .klteaser'), txt = '';
+      if (x[1] === 'woche') {
+        var nm = function (p) { var z = k.querySelector('[data-wp="' + p + '"] .z .nm'); if (!z) return ''; var f = z.querySelector(':scope > span, :scope > i'); return (f || z).textContent.trim(); };
+        var w = nm('w'), cc = nm('c'); txt = w || cc ? [w && 'Watchtime: ' + w, cc && 'Chat: ' + cc].filter(Boolean).join(' · ') : 'Wochenwerte, Aufsteiger und Streaks';
+      } else if (x[1] === 'clip') { var s2 = k.querySelector('.clip > span:not(.tcbild)'), vo = k.querySelector(':scope > .leise'); txt = s2 ? s2.textContent.trim() + (vo ? ' · ' + vo.textContent.trim() : '') : 'Der meistgesehene Clip'; }
+      else { txt = 'Stimm mit ab'; }
+      if (tz && tz.textContent !== txt) tz.textContent = txt;
+      var zu = schmal.matches && !klAuf(x[1]);
+      if (k.classList.contains('kl') !== zu) k.classList.toggle('kl', zu);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('[data-kl] > h3, [data-kl] > .klteaser'); if (!h || !schmal.matches) return;
+    var k = h.parentNode; e.preventDefault(); e.stopPropagation();
+    var zu = !k.classList.contains('kl'); k.classList.toggle('kl', zu);
+    try { localStorage.setItem('kz_kl_' + k.getAttribute('data-kl'), zu ? 'zu' : 'auf'); } catch (x) { }
+  }, true);
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-kl] > h3')) { e.preventDefault(); e.target.click(); } });
+  schmal.addEventListener('change', function () { lauf = true; try { klappen(); } finally { lauf = false; } });
+  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); gemeinschaft(); spalten(); klappen(); zaehlen(); } finally { lauf = false; } }
   new MutationObserver(alles).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   alles();
 })();
