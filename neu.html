@@ -2262,7 +2262,7 @@ body.istart #liste > .topclip { order: 90; }
 .advkarte.neu { border-color: color-mix(in srgb, #ffd166 55%, transparent); box-shadow: inset 0 2px 0 #ffd166, 0 0 22px -6px rgba(255,209,102,.45); }
 .advkarte .vbtn { flex: 0 0 auto; white-space: nowrap; }
 /* Heiligabend-Countdown in der Adventskarte statt in der Kopfleiste */
-body:has(#liste .advkarte) header .xdeko { display: none !important; }
+body.xcd header .xdeko { display: none !important; }
 .advkarte .advx { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #ffd98a; background: color-mix(in srgb, #ffd166 12%, transparent); border: 1px solid color-mix(in srgb, #ffd166 28%, transparent); cursor: default; -webkit-user-select: none; user-select: none; }
 .advkarte .advx { white-space: nowrap; }
 @media (max-width: 560px) {
@@ -2290,6 +2290,16 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
 .skn b { display: block; font-family: var(--disp); font-size: 15px; }
 .skn small { display: block; font-size: 12px; color: var(--grau); margin-top: 2px; }
 @media (max-width: 560px) { .skats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Durchgang · Shop-Vorschau */
+.svor .neffshop, .skv .neffshop { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; vertical-align: middle; }
+.svor .stitel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sunten { justify-content: center; gap: 2px; width: 100%; flex-wrap: nowrap; }
+.sunten .sprobe { width: auto; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 7px 4px 0; }
+.sunten > button:not(.sprobe) { flex: 0 0 auto; }
+.szurueck { display: inline-block; margin: 2px 0 6px; background: none; border: 0; padding: 4px 0; color: var(--rosa); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.szurueck:hover { text-decoration: underline; }
+.svor .stitel.neffshop { padding: 6px 9px; }
 </style>
 </head>
 <body>
@@ -3011,6 +3021,7 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
       '<select id="sfstufe" aria-label="Seltenheit"><option value="">Alle Seltenheiten</option>' + STUFEN_REIHE.map(function (k) { return '<option value="' + k + '"' + (shopF.stufe === k ? ' selected' : '') + '>' + STUFE[k][0] + ' ' + STUFE[k][1] + '</option>'; }).join('') + '</select>' +
       '<select id="sfsort" aria-label="Sortierung">' + [['preis', 'Preis ↑'], ['preisab', 'Preis ↓'], ['stufe', 'Seltenheit']].map(function (x) { return '<option value="' + x[0] + '"' + (shopF.sort === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       (me ? '<label><input type="checkbox" id="sfleisten"' + (shopF.leisten ? ' checked' : '') + '>💰 Kann ich mir leisten</label>' : '') + '</div>';
+    if (shopF.typ) filterH += '<button class="szurueck" data-sft="">‹ Zurück zur Übersicht</button>';
     h = h.replace('<!--SFILTER-->', filterH);
     var gezeigt = 0;
     function passt(a, vorschau) {
@@ -9148,8 +9159,20 @@ body:has(#liste .advkarte) header .xdeko { display: none !important; }
     var t = c.textContent.trim(), m = t.match(/Noch (\d+) Tage/), k = m ? '🎄 ' + m[1] + ' Tage' : /Morgen ist Heiligabend/.test(t) ? '🎄 Morgen!' : /Heute ist Heiligabend/.test(t) ? '🎄 Heute!' : t;
     if (c.getAttribute('data-k') !== k) c.setAttribute('data-k', k);
     if (c.title !== t) c.title = t;
+    var cd = /Heiligabend/.test(t); if (document.body.classList.contains('xcd') !== cd) document.body.classList.toggle('xcd', cd);
   }
-  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); gemeinschaft(); spalten(); xkurz(); zaehlen(); } finally { lauf = false; } }
+  // Namen in Vorschauen (Shop-Effekte) passend verkleinern statt abschneiden
+  function passen() {
+    document.querySelectorAll('.svor .neffshop, .skv .neffshop, .svor.hgvor .hgname').forEach(function (e) {
+      if (!e.offsetParent) return;
+      var t = e.textContent, box = e.parentNode, max = box.clientWidth - 4;
+      if (e.getAttribute('data-fit') === t + '|' + max) return;
+      e.style.fontSize = ''; var fsz = parseFloat(getComputedStyle(e).fontSize), n = 0;
+      while (e.scrollWidth > max && fsz > 11 && n++ < 20) { fsz -= 1; e.style.fontSize = fsz + 'px'; }
+      e.setAttribute('data-fit', t + '|' + max);
+    });
+  }
+  function alles() { if (lauf) return; lauf = true; try { nav(); start(); titel(); hero(); gemeinschaft(); spalten(); xkurz(); passen(); zaehlen(); } finally { lauf = false; } }
   new MutationObserver(alles).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   alles();
 })();
