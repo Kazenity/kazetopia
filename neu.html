@@ -2013,6 +2013,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     header .kzeni, header .kopfleiste { flex: 0 0 auto; white-space: nowrap; }
     header .kzeni { flex-direction: row; }
   }
+  /* Sieger letzte Woche: alle drei Aufsteiger + Wochensieger */
+  .lwk { font-size: 11.5px; font-weight: 700; color: color-mix(in srgb, var(--grau) 65%, #fff 35%); margin: 4px 0 8px; }
+  .lwreihe + .lwk { margin-top: 16px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--rand) 70%, transparent); }
+  .lwreihe.lwzwei { grid-template-columns: repeat(2, 1fr); max-width: 75%; margin: 0 auto; }
+  /* Wrapped-Karte im Kartenstil */
+  .wrstart.bald { --akz: #c9a3ff; background: linear-gradient(180deg, color-mix(in srgb, var(--flaeche) 86%, #fff 14%) 0, var(--flaeche) 64px) !important; color: var(--hell);
+    border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent) !important; box-shadow: inset 0 2px 0 color-mix(in srgb, var(--akz) 75%, transparent), 0 14px 34px -18px rgba(0,0,0,.7) !important; }
+  .wrstart.bald > :first-child { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: color-mix(in srgb, var(--akz) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 35%, transparent); }
+  .wrstart.bald b, .wrstart.bald strong { font-family: var(--disp); font-weight: 900; font-size: 17px; }
 </style>
 </head>
 <body>
@@ -3468,11 +3477,10 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   function letzteWocheZeile() {
     var w = daten.wochenSieger; if (!w) return '';
     function p(l, lab, v) { return '<div class="lwp"' + dl(l) + '>' + bild(l) + '<span class="lwn"' + fs(l) + '>' + esc(prof(l).n || l) + '</span><span class="lwl">' + lab + '</span>' + (v ? '<span class="lwv">' + v + '</span>' : '') + '</div>'; }
-    var h = '<div class="wslw"><b>Sieger letzte Woche</b><div class="lwreihe">';
-    if (w.w) h += p(w.w.l, 'Watchtime', zahl(w.w.v) + ' Std.');
-    if (w.c) h += p(w.c.l, 'Chat', Number(w.c.v).toLocaleString('de-DE') + ' Nachr.');
-    if ((w.auf || [])[0]) h += p(w.auf[0].l, 'Aufsteiger', '');
-    return h + '</div><div class="leise">Belohnung: Aufsteiger 5.000 / 3.000 / 1.500 Zeni · Wochensieger je 3.000 Zeni</div></div>';
+    var h = '<div class="wslw"><b>Sieger letzte Woche</b>';
+    if ((w.auf || []).length) h += '<div class="lwk">Aufsteiger</div><div class="lwreihe">' + w.auf.slice(0, 3).map(function (x, i) { return p(x.l, (i + 1) + '. Platz', ''); }).join('') + '</div>';
+    if (w.w || w.c) h += '<div class="lwk">Wochensieger</div><div class="lwreihe lwzwei">' + (w.w ? p(w.w.l, 'Watchtime', zahl(w.w.v) + ' Std.') : '') + (w.c ? p(w.c.l, 'Chat', Number(w.c.v).toLocaleString('de-DE') + ' Nachr.') : '') + '</div>';
+    return h + '<div class="leise">Belohnung: Aufsteiger 5.000 / 3.000 / 1.500 Zeni · Wochensieger je 3.000 Zeni</div></div>';
   }
   function wochenAbzeichen(login, sp) {
     var w = daten.wochenSieger || {}, chips = [];
