@@ -1991,8 +1991,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .ztgkarte.neu { border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent) !important; }
   .plankarte:not(.istlive) { border-color: color-mix(in srgb, var(--rand) 85%, transparent) !important; }
   /* 3 · Tages-Cover nur, wenn es ein anderes Spiel ist */
-  .ptag img.gleich { display: none; }
-  @media (max-width: 560px) { .ptag:has(img.gleich) { padding: 10px 2px !important; } }
+  .plankarte .ptag { justify-content: flex-start; }
   /* 4 · Kalender-Knopf oben rechts im Stream-Bereich */
   .plankarte { position: relative; }
   .plankarte .pkal { position: absolute; top: 18px; right: 18px; z-index: 3; margin: 0 !important; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px !important;
@@ -4279,7 +4278,6 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     L.querySelectorAll('.fbneu .nm small:not([data-e])').forEach(function (m) { m.setAttribute('data-e', '1'); var t = m.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); });
     // Wochenplan: Tages-Cover ausblenden, wenn es das große Cover ist
     var pc = L.querySelector('.plankarte .pcover'), pcs = pc ? (pc.getAttribute('src') || (pc.querySelector('img') || {}).src || '') : '';
-    if (pcs) L.querySelectorAll('.plankarte .ptag img:not(.gleich)').forEach(function (i) { if (i.src === pc.src || i.getAttribute('src') === pc.getAttribute('src')) i.classList.add('gleich'); });
     // Wrapped-Teaser als Zeile in den Zeitungsstreifen
     var wr = L.querySelector('.wrstart.bald'), zt = L.querySelector('.ztgkarte');
     if (wr && zt && !zt.querySelector('.ztgwr')) {
