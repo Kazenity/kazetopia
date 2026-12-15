@@ -2261,6 +2261,20 @@ body.istart #liste > .topclip { order: 90; }
 .advkarte small b { display: inline; font-size: inherit; font-family: inherit; color: var(--hell); }
 .advkarte.neu { border-color: color-mix(in srgb, #ffd166 55%, transparent); box-shadow: inset 0 2px 0 #ffd166, 0 0 22px -6px rgba(255,209,102,.45); }
 .advkarte .vbtn { flex: 0 0 auto; white-space: nowrap; }
+/* Heiligabend-Countdown in der Adventskarte statt in der Kopfleiste */
+body:has(#liste .advkarte) header .xdeko { display: none !important; }
+.advkarte .advx { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #ffd98a; background: color-mix(in srgb, #ffd166 12%, transparent); border: 1px solid color-mix(in srgb, #ffd166 28%, transparent); cursor: default; -webkit-user-select: none; user-select: none; }
+.advkarte .advx { white-space: nowrap; }
+@media (max-width: 560px) {
+  .advkarte .advkz { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 14px; row-gap: 10px; align-items: center; }
+  .advkarte .advtx { display: contents; }
+  .advkarte .advtx > b, .advkarte .advtx > small { grid-column: 2; }
+  .advkarte .advmini { grid-row: 1 / span 2; }
+  .advkarte .advtx > b { align-self: end; }
+  .advkarte .advtx > small { align-self: start; margin-top: -8px; }
+  .advkarte .advx { grid-column: 1 / 2; grid-row: 3; margin: 0; justify-self: start; }
+  .advkarte .vbtn { grid-column: 2; grid-row: 3; justify-self: end; }
+}
 </style>
 </head>
 <body>
@@ -6120,6 +6134,7 @@ body.istart #liste > .topclip { order: 90; }
     if (!adv.heute) return 'startet am 1. Dezember';
     return advZahl() + ' / 24 geöffnet' + (adv.amtag && !advOffen(adv.heute) ? ' · heute noch zu!' : '');
   }
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('.advkarte .advx'); if (!x) return; e.stopPropagation(); e.preventDefault(); advGeheimTipp(); }, true);
   function advKarte() {
     if (!adv || !adv.heute || !adv.amtag) return '';
     if (sitzung && String(sitzung.name || '').toLowerCase() === 'kazenity') return '';   // Kaze kann keine Türchen öffnen – Karte nicht zeigen
@@ -6128,7 +6143,8 @@ body.istart #liste > .topclip { order: 90; }
     if (!sitzung) { t = 'Türchen ' + adv.heute + ' ist offen!'; u = 'Mit Twitch anmelden, öffnen und deinen Baum schmücken'; k = 'Ansehen ›'; }
     else if (!auf) { t = 'Türchen ' + adv.heute + ' ist offen!'; u = (adv.anzahl ? adv.anzahl + ' von ' + adv.ziel + ' haben heute geöffnet' : 'Sei heute der Erste') + ' · Baum <b>' + n + ' / 24</b>'; k = 'Öffnen ›'; }
     else { t = 'Türchen ' + adv.heute + '&nbsp;✓'; u = 'Dein Baum: <b>' + n + ' / 24</b> Kugeln' + (adv.erreicht ? ' · Tagesziel geschafft!' : adv.anzahl ? ' · ' + adv.anzahl + ' von ' + adv.ziel + ' heute dabei' : ''); k = 'Ansehen ›'; }
-    return '<div class="sbox advkarte' + (sitzung && !auf ? ' neu' : '') + '" data-adv="1"><div class="advkz">' + baum + '<div><b>' + t + '</b><small>' + u + '</small></div><button class="vbtn" data-adv="1">' + k + '</button></div></div>';
+    var hz = new Date(), bisH = 24 - hz.getDate(), xt = bisH > 1 ? 'Noch ' + bisH + ' Tage bis Heiligabend' : bisH === 1 ? 'Morgen ist Heiligabend' : 'Heute ist Heiligabend!';
+    return '<div class="sbox advkarte' + (sitzung && !auf ? ' neu' : '') + '" data-adv="1"><div class="advkz">' + baum + '<div class="advtx"><b>' + t + '</b><small>' + u + '</small><span class="advx">' + xt + '</span></div><button class="vbtn" data-adv="1">' + k + '</button></div></div>';
   }
   // 🌲 Weihnachtsbaum: jede geöffnete Tür hängt eine Kugel auf, an den Adventssonntagen eine Kerze, am 24. den Stern
   var ADV_PLATZ = [[60,50],[52,63],[68,64],[45,77],[60,79],[75,76],[40,92],[53,94],[67,93],[80,90],[34,107],[47,110],[61,111],[74,108],[87,105],[29,122],[42,126],[56,127],[70,126],[83,123],[25,138],[39,142],[95,138],[60,30]];
