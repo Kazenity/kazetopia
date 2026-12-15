@@ -2236,6 +2236,31 @@ body.istart #liste > .gfkarte { order: 6; }
 .gfkarte .gfalle { display: block; margin: 10px 0 0 auto; background: none; border: 0; padding: 4px 0; color: var(--akz); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .gfkarte .gfalle:hover { text-decoration: underline; }
 @media (max-width: 700px) { .gfkarte .gfx { display: flex !important; } .gfkarte .gfalle { display: none; } }
+/* Durchgang · Reihenfolge „Heute für dich“ + Adventskarte mit Baum */
+body.istart #liste > * { order: 66; }
+body.istart #liste > .plankarte { order: 10; }
+body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 20; }
+body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 30; }
+body.istart #liste > .advkarte { order: 40; }
+body.istart #liste > .glueck { order: 41; }
+body.istart #liste > .questkarte { order: 42; }
+body.istart #liste > .meinbox { order: 50; }
+body.istart #liste > .monatkarte { order: 51; }
+body.istart #liste > .gfkarte { order: 60; }
+body.istart #liste > .ztgkarte:not(.neu), body.istart #liste > .fbneu:not(.oben) { order: 65; }
+body.istart #liste > .voting-box, body.istart #liste .startgrid > .voting-box { order: 70; }
+body.istart #liste > .wochekarte { order: 80; }
+body.istart #liste > .kwoche { order: 85; }
+body.istart #liste > .topclip { order: 90; }
+.advkarte { --akz: #6fd49a; margin-bottom: 0; padding: 12px 16px; }
+.advkarte .advkz { gap: 14px; }
+.advkarte .advmini { flex: 0 0 auto; width: 62px; height: 84px; display: flex; align-items: flex-end; justify-content: center; border-radius: 12px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--akz) 22%, transparent), transparent 70%); }
+.advkarte .advmini .advbaum { width: 60px; margin: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+.advkarte b { font-family: var(--disp); font-size: 15px; letter-spacing: 0; text-transform: none; }
+.advkarte small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--grau); line-height: 1.35; }
+.advkarte small b { display: inline; font-size: inherit; font-family: inherit; color: var(--hell); }
+.advkarte.neu { border-color: color-mix(in srgb, #ffd166 55%, transparent); box-shadow: inset 0 2px 0 #ffd166, 0 0 22px -6px rgba(255,209,102,.45); }
+.advkarte .vbtn { flex: 0 0 auto; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -6097,10 +6122,13 @@ body.istart #liste > .gfkarte { order: 6; }
   }
   function advKarte() {
     if (!adv || !adv.heute || !adv.amtag) return '';
-    if (!sitzung) return '<div class="sbox advkarte" data-adv="1"><div class="advkz"><span class="advki">🎄</span><div><b>ADVENTSKALENDER · TÜRCHEN ' + adv.heute + '</b><small>Mit Twitch anmelden und jeden Tag ein Türchen öffnen</small></div><button class="vbtn" data-adv="1">Ansehen ›</button></div></div>';
-    if (advOffen(adv.heute)) return '';
-    if (String(sitzung.name || '').toLowerCase() === 'kazenity') return '';   // Kaze kann keine Türchen öffnen – Karte nicht zeigen
-    return '<div class="sbox advkarte neu" data-adv="1"><div class="advkz"><span class="advki">🎄</span><div><b>TÜRCHEN ' + adv.heute + ' IST OFFEN!</b><small>' + (adv.anzahl ? adv.anzahl + ' von ' + adv.ziel + ' haben heute schon geöffnet' : 'Sei heute der Erste') + '</small></div><button class="vbtn" data-adv="1">Öffnen ›</button></div></div>';
+    if (sitzung && String(sitzung.name || '').toLowerCase() === 'kazenity') return '';   // Kaze kann keine Türchen öffnen – Karte nicht zeigen
+    var offen = sitzung ? (adv.offen || []).map(function (o) { return o.tag; }) : [], n = offen.length, auf = sitzung && advOffen(adv.heute);
+    var baum = '<span class="advmini">' + advBaum(n, offen) + '</span>', t, u, k;
+    if (!sitzung) { t = 'Türchen ' + adv.heute + ' ist offen!'; u = 'Mit Twitch anmelden, öffnen und deinen Baum schmücken'; k = 'Ansehen ›'; }
+    else if (!auf) { t = 'Türchen ' + adv.heute + ' ist offen!'; u = (adv.anzahl ? adv.anzahl + ' von ' + adv.ziel + ' haben heute geöffnet' : 'Sei heute der Erste') + ' · Baum <b>' + n + ' / 24</b>'; k = 'Öffnen ›'; }
+    else { t = 'Türchen ' + adv.heute + '&nbsp;✓'; u = 'Dein Baum: <b>' + n + ' / 24</b> Kugeln' + (adv.erreicht ? ' · Tagesziel geschafft!' : adv.anzahl ? ' · ' + adv.anzahl + ' von ' + adv.ziel + ' heute dabei' : ''); k = 'Ansehen ›'; }
+    return '<div class="sbox advkarte' + (sitzung && !auf ? ' neu' : '') + '" data-adv="1"><div class="advkz">' + baum + '<div><b>' + t + '</b><small>' + u + '</small></div><button class="vbtn" data-adv="1">' + k + '</button></div></div>';
   }
   // 🌲 Weihnachtsbaum: jede geöffnete Tür hängt eine Kugel auf, an den Adventssonntagen eine Kerze, am 24. den Stern
   var ADV_PLATZ = [[60,50],[52,63],[68,64],[45,77],[60,79],[75,76],[40,92],[53,94],[67,93],[80,90],[34,107],[47,110],[61,111],[74,108],[87,105],[29,122],[42,126],[56,127],[70,126],[83,123],[25,138],[39,142],[95,138],[60,30]];
@@ -8952,7 +8980,7 @@ body.istart #liste > .gfkarte { order: 6; }
       if (c.contains('nur-breit')) return 999;
       if ((c.contains('fbneu') && c.contains('oben')) || (c.contains('ztgkarte') && c.contains('neu'))) return 1;
       if (c.contains('onboard') || c.contains('ilkarte')) return 0.5;
-      if (c.contains('meinbox')) return 5; if (c.contains('gfkarte')) return 5.5; if (c.contains('glueck')) return 6; if (c.contains('questkarte')) return 7;
+      if (c.contains('advkarte')) return 3; if (c.contains('glueck')) return 3.1; if (c.contains('questkarte')) return 3.2; if (c.contains('meinbox')) return 5; if (c.contains('gfkarte')) return 5.5;
       if (c.contains('voting-box')) return 8;
       if (c.contains('fbneu') || c.contains('ztgkarte')) return 7.5;
       if (k.querySelector && k.querySelector('h3') && /freigeschaltet/i.test(k.querySelector('h3').textContent)) return 9;
