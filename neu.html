@@ -1983,6 +1983,27 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .fbneu .nfmehr summary { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--akz); cursor: pointer; }
   .fbneu .mehr-link[data-fbk] { display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; background: color-mix(in srgb, var(--akz) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz) 35%, transparent); }
   .fbweg { top: 16px !important; right: 16px !important; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent) !important; }
+  /* ===== Durchgang 7 ===== */
+  /* 1 · Zwei Knopf-Stile: gefüllt (Hauptaktion) und getönt (alles andere) */
+  .vt-btn, .plivebtn { background: var(--akz, var(--rosa)) !important; color: #1a0f1f !important; border: 0 !important; border-radius: 999px !important; padding: 9px 16px !important; font-size: 12.5px !important; font-weight: 800 !important; }
+  .ztgkarte .vbtn, .fbneu .mehr-link[data-fbk], .pkal { background: color-mix(in srgb, var(--akz, var(--rosa)) 14%, transparent) !important; color: var(--akz, var(--rosa)) !important; border: 0 !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akz, var(--rosa)) 35%, transparent) !important; border-radius: 999px !important; padding: 8px 14px !important; font-size: 12.5px !important; font-weight: 800 !important; }
+  /* 2 · Weniger rosa Rahmen */
+  .ztgkarte.neu { border: 1px solid color-mix(in srgb, var(--rand) 80%, transparent) !important; }
+  .plankarte:not(.istlive) { border-color: color-mix(in srgb, var(--rand) 85%, transparent) !important; }
+  /* 3 · Tages-Cover nur, wenn es ein anderes Spiel ist */
+  .ptag img.gleich { display: none; }
+  @media (max-width: 560px) { .ptag:has(img.gleich) { padding: 10px 2px !important; } }
+  /* 4 · Kalender-Knopf oben rechts im Stream-Bereich */
+  .plankarte { position: relative; }
+  .plankarte .pkal { position: absolute; top: 18px; right: 18px; z-index: 3; margin: 0 !important; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px !important;
+    background: color-mix(in srgb, var(--bg) 78%, transparent) !important; color: var(--hell) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; }
+  .plankarte .pkal svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .plankarte.istlive .pkal { display: none; }
+  /* 5 · Kleintext lesbarer */
+  .meinbox .plz div { font-size: 12px !important; }
+  .fbneu .nm small, .lwv, .wochekarte .kwk span, .meinbox .plz div, .sbox .leise { color: color-mix(in srgb, var(--grau) 65%, #fff 35%) !important; }
+  .fbneu .nm small, .lwv, .wochekarte .kwk span { font-size: 12px !important; }
 </style>
 </head>
 <body>
@@ -3827,7 +3848,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       h += '</div>';
     }
     if (sp && sp.community) h += '<div class="pcomm">🎮 Danach ab ca. ' + esc(sp.community) + ' Community Games – jeder kann mitmachen!</div>';
-    if (tt.some(function (x) { return x.d.getTime() > jetzt; })) h += '<button class="pkal" id="kalender">📅 Streams in meinen Kalender</button>';
+    if (tt.some(function (x) { return x.d.getTime() > jetzt; })) h += '<button class="pkal" id="kalender" title="Streams in meinen Kalender" aria-label="Streams in meinen Kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>Kalender</button>';
     return h + '</div>';
   }
   setInterval(function () { var c = $('countdown'); if (c && daten) c.innerHTML = countdownText(); }, 30000);
@@ -8668,6 +8689,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     if (mk && pz) { mk.appendChild(pz); pz.querySelectorAll('div').forEach(function (d) { d.childNodes.forEach(function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''); }); }); }
     // Neu auf Kazetopia: Hilfs-Emoji vor „Idee von“ raus
     L.querySelectorAll('.fbneu .nm small:not([data-e])').forEach(function (m) { m.setAttribute('data-e', '1'); var t = m.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); });
+    // Wochenplan: Tages-Cover ausblenden, wenn es das große Cover ist
+    var pc = L.querySelector('.plankarte .pcover'), pcs = pc ? (pc.getAttribute('src') || (pc.querySelector('img') || {}).src || '') : '';
+    if (pcs) L.querySelectorAll('.plankarte .ptag img:not(.gleich)').forEach(function (i) { if (i.src === pc.src || i.getAttribute('src') === pc.getAttribute('src')) i.classList.add('gleich'); });
     // Top-Clip: Play-Knopf
     var cl = L.querySelector('.topclip .clip'), ci = cl && cl.querySelector('img');
     if (ci && !cl.querySelector('.tcplay')) { var w = document.createElement('span'); w.className = 'tcbild'; ci.parentNode.insertBefore(w, ci); w.appendChild(ci);
