@@ -2026,6 +2026,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .wrstart.bald.inztg { display: none !important; }
   .ztgwr { flex: 1 1 100%; font-size: 12.5px; color: color-mix(in srgb, var(--grau) 65%, #fff 35%); padding-top: 8px; margin-top: 2px; border-top: 1px solid color-mix(in srgb, var(--rand) 70%, transparent); }
   .ztgwr b { color: #c9a3ff; font-weight: 800; margin-right: 4px; }
+  /* Top-Clip sauber: kein abgeschnittener Titel, kein Abstand über dem Bild, Play-Knopf mittig */
+  .sbox.topclip .clip { overflow: visible; background: none; border-radius: 0; }
+  .sbox.topclip .clip > .tcbild { display: block; margin: 0 !important; padding: 0 !important; border-radius: var(--r-tile); overflow: hidden; position: relative; }
+  .sbox.topclip .clip > .tcbild img { margin: 0; border-radius: 0; aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+  .sbox.topclip .clip > .tcbild .tcplay { margin: -29px 0 0 -29px !important; padding: 0 !important; display: grid !important; }
+  .sbox.topclip .clip > span:not(.tcbild) { display: block; padding: 0 !important; margin: 12px 0 0 !important; font-family: var(--disp); font-size: 15px; font-weight: 900; color: var(--hell); }
+  .sbox.topclip > .leise { margin-top: 2px; }
 </style>
 </head>
 <body>
