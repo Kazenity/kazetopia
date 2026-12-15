@@ -2200,11 +2200,24 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
 .meinbox .mkopf > .plz div[data-msp] { cursor: pointer; transition: border-color .2s, transform .2s; }
 .meinbox .mkopf > .plz div[data-msp]:hover { border-color: color-mix(in srgb, var(--akz) 60%, transparent) !important; transform: translateY(-1px); }
 .meinbox .mkopf > .plz div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wochekarte .wkmon { display: block; margin: 10px 0 0 auto; background: none; border: 0; padding: 4px 0; color: var(--akz); font: 800 12.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
-.wochekarte .wkmon:hover { text-decoration: underline; }
+.wochekarte .wkmon, .monatkarte .wkmon { display: block; margin: 10px 0 0 auto; background: none; border: 0; padding: 4px 0; color: var(--akz); font: 800 12.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.wochekarte .wkmon:hover, .monatkarte .wkmon:hover { text-decoration: underline; }
 .meinbox .mmon b, .meinbox .mmon span { white-space: nowrap; }
 /* Durchgang · Handy einklappen */
 .meinbox .mmon .mmk { color: var(--hell); font-weight: 700; margin-bottom: 4px; }
+/* Durchgang · Monatswertung */
+.monatkarte { --akz: #ffb86b; }
+body.istart #liste > .monatkarte { order: 9; }
+.monatkarte .mkspalten { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.monatkarte .mkt { font-size: 12px; font-weight: 800; color: var(--akz); margin-bottom: 4px; }
+.monatkarte .z { gap: 6px; padding: 6px 0; font-size: 13px; }
+.monatkarte .z .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.monatkarte .z b { font-size: 12.5px; white-space: nowrap; }
+.monatkarte .mkvor { margin-top: 10px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; color: var(--grau); background: color-mix(in srgb, #ffd166 10%, transparent); border: 1px solid color-mix(in srgb, #ffd166 25%, transparent); }
+.monatkarte .mkvor span { color: var(--hell); font-weight: 700; cursor: pointer; }
+@media (max-width: 420px) { .monatkarte .z .av, .monatkarte .z img.av { display: none; } }
+.nseite .monatkarte .z .av, .nseite .monatkarte .z img.av, .nseite .monatkarte .z .rwrap { display: none; }
+@media (max-width: 420px) { .monatkarte .z .rwrap { display: none; } }
 </style>
 </head>
 <body>
@@ -3706,6 +3719,18 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     Array.prototype.forEach.call(k.querySelectorAll('[data-wt]'), function (x) { x.classList.toggle('an', x === b); });
     Array.prototype.forEach.call(k.querySelectorAll('[data-wp]'), function (p) { p.hidden = p.getAttribute('data-wp') !== b.getAttribute('data-wt'); });
   });
+  function monatKarte() {
+    var MO = daten.monat; if (!MO || !(MO.watchtime || []).length) return '';
+    var z3 = function (l, f) { return (l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n || x.n) + '</span></span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>'; };
+    var hz = new Date(), vm = new Date(hz.getFullYear(), hz.getMonth() - 1, 1), vk = vm.getFullYear() + '-' + String(vm.getMonth() + 1).padStart(2, '0'), ch = (MO.champions || {})[vk];
+    var MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    var nm = function (n) { var l = String(n).toLowerCase(); return '<span' + fs(l) + dl(l) + '>' + esc(prof(l).n || n) + '</span>'; };
+    return '<div class="sbox monatkarte nur-schmal"><h3>🏆 Monatswertung · ' + esc(MO.name) + '</h3><div class="mkspalten">' +
+      '<div><div class="mkt">Watchtime</div>' + z3(MO.watchtime, function (w) { return zahl(w) + ' Std.'; }) + '</div>' +
+      '<div><div class="mkt">Chat</div>' + z3(MO.chat, function (w) { return Number(w).toLocaleString('de-DE'); }) + '</div></div>' +
+      (ch ? '<div class="mkvor">' + MN[vm.getMonth()] + '-Sieger · ' + [ch.w && nm(ch.w) + ' (Watchtime)', ch.c && nm(ch.c) + ' (Chat)'].filter(Boolean).join(' · ') + '</div>' : '') +
+      '<button class="wkmon" data-monat="1">Ganze ' + esc(MO.name) + '-Rangliste ›</button></div>';
+  }
   // ⚙️ Ansicht: größere Schrift, mehr Kontrast, Animationen aus – nur lokal im Browser gemerkt
   function ansichtLesen() { var a = {}; try { a = JSON.parse(localStorage.getItem('kz_ansicht') || '{}') || {}; } catch (x) { a = {}; } return a; }
   function ansichtAnwenden() {
@@ -3970,7 +3995,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       tabs.push(['c', 'Chat', reihe(wC, function (w) { return Number(w).toLocaleString('de-DE'); })]);
       tabs.push(['t', 'Streak', reihe(wT, stxt) + gleich(wT, stxt) + '<div class="leise" style="margin-top:6px">Streams am Stück dabei (gezählt seit 08.11.)</div>']);
       h += '<div class="sbox wochekarte nur-schmal"><h3>🔥 DIESE WOCHE <span class="leise">seit Sonntag</span></h3><div class="wtabs">' + tabs.map(function (t, i) { return '<button data-wt="' + t[0] + '"' + (i === 0 ? ' class="an"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
-        tabs.map(function (t, i) { return '<div class="wpan" data-wp="' + t[0] + '"' + (i === 0 ? '' : ' hidden') + '>' + t[2] + '</div>'; }).join('') + (daten.monat ? '<button class="wkmon" data-monat="1">' + esc(daten.monat.name) + '-Rangliste ›</button>' : '') + lwz + '</div>';
+        tabs.map(function (t, i) { return '<div class="wpan" data-wp="' + t[0] + '"' + (i === 0 ? '' : ' hidden') + '>' + t[2] + '</div>'; }).join('') + lwz + '</div>' + monatKarte();
       h += '<div class="nur-breit"><div class="wochenkopf">🔥 DIESE WOCHE <span class="leise">seit Sonntag</span></div><div class="top3reihe">';
       h += top3('⏱️ WATCHTIME', wW, function (w) { return zahl(w) + ' Std.'; }, 'watchtime', 'Gesamt-Rangliste ›');
       h += top3('💬 CHAT', wC, function (w) { return Number(w).toLocaleString('de-DE'); }, 'chat', 'Gesamt-Rangliste ›');
@@ -8875,7 +8900,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     function rang(k) {
       var c = k.classList;
       if (c.contains('plankarte')) return -1;
-      if (c.contains('wochekarte') || c.contains('kwoche') || c.contains('topclip')) return 100 + (c.contains('wochekarte') ? 0 : c.contains('kwoche') ? 1 : 2);
+      if (c.contains('wochekarte') || c.contains('monatkarte') || c.contains('kwoche') || c.contains('topclip')) return 100 + (c.contains('wochekarte') ? 0 : c.contains('monatkarte') ? 0.5 : c.contains('kwoche') ? 1 : 2);
       if (c.contains('nur-breit')) return 999;
       if ((c.contains('fbneu') && c.contains('oben')) || (c.contains('ztgkarte') && c.contains('neu'))) return 1;
       if (c.contains('onboard') || c.contains('ilkarte')) return 0.5;
