@@ -1780,7 +1780,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   body.istart #liste > .glueck { order: 6; }
   body.istart #liste > .questkarte { order: 7; }
   body.istart #liste > .kwoche { order: 10; }
-  body.istart #liste > .ztgkarte:not(.neu), body.istart #liste > .fbneu:not(.oben) { order: 10; }
+  body.istart #liste > .ztgkarte:not(.neu), body.istart #liste > .fbneu:not(.oben) { order: 8; }
   body.istart #liste > .wochekarte { order: 9; }
   body.istart #liste .startgrid > .voting-box { order: 9; }
   body.istart #liste .startgrid > .sbox:not(.voting-box) { order: 11; }
@@ -8547,7 +8547,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
       if (c.contains('onboard') || c.contains('ilkarte')) return 0.5;
       if (c.contains('meinbox')) return 5; if (c.contains('glueck')) return 6; if (c.contains('questkarte')) return 7;
       if (c.contains('voting-box')) return 8;
-      if (c.contains('fbneu') || c.contains('ztgkarte')) return 10;
+      if (c.contains('fbneu') || c.contains('ztgkarte')) return 7.5;
       if (k.querySelector && k.querySelector('h3') && /freigeschaltet/i.test(k.querySelector('h3').textContent)) return 9;
       return 3;
     }
