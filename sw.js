@@ -1,7 +1,7 @@
 // Kazetopia – kleiner Service Worker, damit man die Seite als App auf den Homescreen legen kann (+ Push-Benachrichtigungen).
 // Seite immer zuerst frisch aus dem Netz laden; nur ohne Netz die zuletzt gespeicherte Kopie zeigen.
 // Daten (daten.json, Supabase, Bilder von GitHub) werden NICHT zwischengespeichert – sie sind immer aktuell.
-var CACHE = 'kazetopia-v2';
+var CACHE = 'kazetopia-v3';
 var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
