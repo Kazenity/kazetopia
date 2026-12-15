@@ -2004,6 +2004,15 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .meinbox .plz div { font-size: 12px !important; }
   .fbneu .nm small, .lwv, .wochekarte .kwk span, .meinbox .plz div, .sbox .leise { color: color-mix(in srgb, var(--grau) 65%, #fff 35%) !important; }
   .fbneu .nm small, .lwv, .wochekarte .kwk span { font-size: 12px !important; }
+  /* ===== Kopfleiste am PC entzerren ===== */
+  @media (min-width: 1100px) {
+    header { gap: 10px; flex-wrap: nowrap; }
+    header .xdeko { display: none !important; }
+    header .reiter { margin-left: 10px; flex: 0 1 auto; min-width: 0; }
+    header .reiter button { white-space: nowrap; padding: 9px 12px; }
+    header .kzeni, header .kopfleiste { flex: 0 0 auto; white-space: nowrap; }
+    header .kzeni { flex-direction: row; }
+  }
 </style>
 </head>
 <body>
