@@ -8865,7 +8865,7 @@ body.istart #liste > .gfkarte { order: 6; }
     'NEU AUF KAZETOPIA': 'Neu auf Kazetopia', 'KAZETOPIA-ZEITUNG': 'Kazetopia-Zeitung', 'DEIN BEREICH': 'Dein Bereich', 'AUFSTEIGER DER WOCHE': 'Aufsteiger der Woche',
     'WATCHTIME': 'Watchtime', 'CHAT': 'Chat', 'WATCH-STREAK': 'Watch-Streak', 'ZENI': 'Zeni', 'DU': 'Du', 'GLÜCKS-KNOPF': 'Glücks-Knopf', 'WILLKOMMEN BEI KAZETOPIA': 'Willkommen bei Kazetopia',
     'STEMPELHEFT': 'Stempelheft', 'UMFRAGE': 'Umfrage', 'ADVENTSKALENDER': 'Adventskalender', 'GEMEINSCHAFTS-QUESTS': 'Gemeinschafts-Quests' };
-  var NOMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Spenden', 'Gift Subs', 'Bits', 'Monats', 'Monde', 'Wochen', 'Vitrine', 'Ränge', 'Pinnwand', 'Steckbrief', 'Sammlung', 'Verlauf', 'Ziele', 'Serie', 'Rahmenfarbe', 'Namensfarbe', 'Lieblingsspiel', 'Über mich', 'Kampfkraft', 'Auslage', 'Design', 'Saison', 'Hintergründe', 'Effekte', 'Namenseffekte', 'Wunschliste', 'Angebot', 'Profil-Hintergrund', 'Farbthema', 'Schrift', 'Animationen', 'Freunde', 'Codes', 'Inventar', 'Abzeichen', 'Stempelheft', 'Saisonpass', 'Kazetopia', 'Kaze', 'Zeni', 'Stream', 'Streams', 'Woche', 'Quests', 'Quest', 'Rangliste', 'Clip', 'Clips', 'Watchtime', 'Chat', 'Shop', 'Profil', 'Erfolge', 'Abzeichen', 'Geburtstag', 'Umfrage', 'Spiel', 'Spiele', 'Monat', 'Jahr', 'Dezember', 'Januar', 'Rang', 'Ränge', 'Titel', 'Rahmen', 'Banner', 'Wrapped', 'Community', 'VIP', 'Glücks-Knopf', 'Idee', 'Ideen', 'Zeitung', 'Ausgabe', 'Bereich', 'Kalender'];
+  var NOMEN = ['Adventskalender', 'Türchen', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Spenden', 'Gift Subs', 'Bits', 'Monats', 'Monde', 'Wochen', 'Vitrine', 'Ränge', 'Pinnwand', 'Steckbrief', 'Sammlung', 'Verlauf', 'Ziele', 'Serie', 'Rahmenfarbe', 'Namensfarbe', 'Lieblingsspiel', 'Über mich', 'Kampfkraft', 'Auslage', 'Design', 'Saison', 'Hintergründe', 'Effekte', 'Namenseffekte', 'Wunschliste', 'Angebot', 'Profil-Hintergrund', 'Farbthema', 'Schrift', 'Animationen', 'Freunde', 'Codes', 'Inventar', 'Abzeichen', 'Stempelheft', 'Saisonpass', 'Kazetopia', 'Kaze', 'Zeni', 'Stream', 'Streams', 'Woche', 'Quests', 'Quest', 'Rangliste', 'Clip', 'Clips', 'Watchtime', 'Chat', 'Shop', 'Profil', 'Erfolge', 'Abzeichen', 'Geburtstag', 'Umfrage', 'Spiel', 'Spiele', 'Monat', 'Jahr', 'Dezember', 'Januar', 'Rang', 'Ränge', 'Titel', 'Rahmen', 'Banner', 'Wrapped', 'Community', 'VIP', 'Glücks-Knopf', 'Idee', 'Ideen', 'Zeitung', 'Ausgabe', 'Bereich', 'Kalender'];
   function schoen(t) {
     var k = t.trim(); if (TITEL[k]) return TITEL[k];
     if (k !== k.toUpperCase() || !/[A-ZÄÖÜ]{3}/.test(k)) return t;
@@ -8885,6 +8885,10 @@ body.istart #liste > .gfkarte { order: 6; }
       var e = m[1].replace('️', ''), p = IC[e]; if (!p) { n.nodeValue = m[0] + n.nodeValue; return; }
       var sp = document.createElement('span'); sp.className = 'hico' + (e === '🔴' ? ' live' : ''); sp.innerHTML = svg(p);
       h.insertBefore(sp, h.firstChild);
+    });
+    document.querySelectorAll('.advkarte .advkz b:not([data-ic])').forEach(function (b) {
+      b.setAttribute('data-ic', '1'); var n = b.firstChild; if (!n || n.nodeType !== 3) return;
+      n.nodeValue = n.nodeValue.split(' · ').map(schoen).join(' · ');
     });
     document.querySelectorAll('.mwoche .mw-t:not([data-ic]), .wochenkopf:not([data-ic])').forEach(function (h) {
       h.setAttribute('data-ic', '1'); var n = h.firstChild; if (!n || n.nodeType !== 3) return;
