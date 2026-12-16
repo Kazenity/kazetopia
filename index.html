@@ -2477,7 +2477,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 .tplus { color: #8fe0b0; } .tminus { color: var(--grau); }
 .tlsg { margin-top: 8px; font-size: 14px; }
 .tgew { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--grau); }
-.tgew span { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.tgew span { display: inline-flex; align-items: center; gap: 6px; }
 .tgew .av { width: 22px; height: 22px; }
 .tgew i { font-style: normal; font-weight: 700; }
 .tlogin { margin-top: 10px; }
@@ -6901,8 +6901,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni · richtig = doppelter Einsatz minus 10 %</span></div>';
       }
     }
-    if (f.status === 'ausgewertet' && f.gewinner && f.gewinner.length)
-      h += '<div class="tgew">' + f.gewinner.slice(0, 3).map(function (g) { return '<span' + dl(g.l) + '>' + bild(g.l) + '<i' + fs(g.l) + '>' + esc(prof(g.l).n || g.l) + '</i> +' + zahl(g.aus) + '</span>'; }).join('') + '</div>';
+    if (f.status === 'ausgewertet' && typeof f.gew_anzahl === 'number')
+      h += '<div class="tgew"><span>' + (f.gew_anzahl ? '🏆 ' + (f.gew_anzahl === 1 ? '1 Person lag' : zahl(f.gew_anzahl) + ' Leute lagen') + ' richtig' : '😅 Diesmal lag niemand richtig') + (f.anzahl ? ' · ' + zahl(f.anzahl) + ' Tipps insgesamt' : '') + '</span></div>';
     return h + '</div>';
   }
   function tippKarte() {
