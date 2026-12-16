@@ -189,6 +189,14 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .spiel .t span { font-size: 11.5px; color: var(--grau); }
   .spiel .yt { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 800; color: var(--dunkel); background: var(--rosa); border-radius: 7px; padding: 3px 8px; text-decoration: none; }
   .spiel .lv { position: absolute; top: 8px; left: 8px; font-size: 10.5px; font-weight: 800; background: #ff3b5c; color: #fff; border-radius: 6px; padding: 2px 7px; }
+  .orakelbox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; margin-top: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(180,140,255,.35); background: linear-gradient(135deg, rgba(150,110,255,.12), rgba(255,122,217,.06)); }
+  .orakelbox > div:first-child { flex: 1 1 240px; display: flex; flex-direction: column; gap: 3px; }
+  .orakelbox small { color: var(--grau); font-size: 12.5px; line-height: 1.45; }
+  .orakelbox.fertig small { color: var(--hell); font-size: 13.5px; }
+  .orakelbox .orakinfo { flex-basis: 100%; }
+  .orakelbox .orakinfo:empty { display: none; }
+  .gehk.orak { border-color: rgba(180,140,255,.45); }
+  .gehk.orak small { color: var(--hell); }
   .socials { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 26px; }
   .socials a { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--hell); text-decoration: none; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 999px; padding: 8px 14px; }
   .socials a:hover { border-color: var(--rosa); color: var(--rosa); }
@@ -3315,6 +3323,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var kachelAnsicht = shopF.typ === '' && !shopF.leisten && !shopF.stufe;
     if (gut.length && !shopF.leisten && !kachelAnsicht) { h += '<h3 class="shoph"><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg></span>Eigenes Design <span class="shopunter">dein Entwurf, nur für dich</span></h3><div class="shopgrid dgutgrid">' + gut.map(designKarte).join('') + '</div>'; gezeigt += gut.length; }
     h += bereich('<span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Saison', 'nur für kurze Zeit', sh.artikel.filter(function (a) { return a.kaufbar !== false && a.saisonBis; }), false);
+    if (kachelAnsicht && me) h += orakelBox(me);
     if (kachelAnsicht) {
       var KN = { rahmen: 'Rahmen', banner: 'Banner', hintergrund: 'Hintergründe', titel: 'Titel', effekt: 'Namenseffekte' };
       var kach = TYPEN.map(function (t) {
@@ -6112,7 +6121,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     fetch(SB_URL + '/rest/v1/rpc/geheim_alle', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
       .then(function (r) { return r.ok ? r.json() : {}; }).then(function (r) { geheimHat = r || {}; }).catch(function () { });
   }
-  geheimAlleLaden();
+  geheimAlleLaden(); orakelLaden();
   function geheimDa(login, id) { return (geheimHat[login] || []).indexOf(id) >= 0; }
   function geheimToast(id) {
     var g = GEHEIM.filter(function (x) { return x.id === id; })[0]; if (!g) return;
@@ -7181,15 +7190,48 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var verdeckt = eigen ? 0 : hat.filter(function (g) { return !offen(g); }).length;
     return kopf + ' · ' + hat.length + '/' + ALLE.length + (hat.length === ALLE.length ? ' ✓' : '') + '</h4><div class="gehgitter">' + liste.filter(function (g) { return eigen || offen(g); }).map(function (g) {
       return (eigen ? geheimDa(login, g.id) : true) ? '<div class="gehk ja" title="' + esc(g.text) + '"><span>' + g.icon + '</span><div><b>' + esc(g.name) + '</b><small>' + esc(g.text) + '</small></div></div>'
-        : '<div class="gehk"><span>❓</span><div><b>???</b><small>' + esc(g.tipp || 'Ganz geheim – kein Hinweis.') + '</small></div></div>';
+        : (eigen && orakel.tipps[g.id] ? '<div class="gehk orak"><span>🔮</span><div><b>???</b><small>' + esc(orakel.tipps[g.id]) + '</small></div></div>' : '<div class="gehk"><span>❓</span><div><b>???</b><small>' + esc(g.tipp || 'Ganz geheim – kein Hinweis.') + '</small></div></div>');
     }).join('') + (verdeckt ? '<div class="gehk"><span>🔒</span><div><b>' + verdeckt + (verdeckt === 1 ? ' weiterer' : ' weitere') + '</b><small>' + (ichSelbst ? 'Die hast du selbst noch nicht – kein Spoiler 😉' : 'Melde dich an, um zu sehen, welche du auch hast.') + '</small></div></div>' : '') + '</div>' +
       (eigen && hat.length < ALLE.length ? '<div class="leise" style="margin-top:6px">Was genau man tun muss, verrät erst das Freischalten. Nur Abzeichen, keine Zeni.</div>' : '');
   }
   function geheimHtml(login) {
     var r1 = GEHEIM.filter(function (g) { return !g.r; }), r2 = GEHEIM.filter(function (g) { return g.r === 2; });
     var a = geheimReihe(login, r1, '<h4><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></span>Geheime Erfolge · Reihe 1'), b = geheimReihe(login, r2, '<h4><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></span>Reihe 2');
-    return a + b;
+    return a + b + orakelBox(login);
   }
+  // 🔮 Orakel: 1× am Tag für 10.000 Zeni einen deutlicheren Tipp zu einem noch fehlenden geheimen Erfolg (Idee von gojynku)
+  var orakel = { an: false, heute: false, tipps: {}, preis: 10000, fuer: null };
+  function orakelLaden() {
+    var fuer = sitzung && sitzung.name || '';
+    return rpcOeff('orakel_meine', {}).then(function (r) {
+      if (!r) return;
+      var vorher = orakel.fuer;
+      orakel = { an: !!r.an, heute: !!r.heute, tipps: r.tipps || {}, preis: r.preis || 10000, fuer: fuer };
+      var hm = location.hash.match(/^#profil=(.+)$/);
+      if (fuer && vorher !== fuer && hm && decodeURIComponent(hm[1]) === fuer && $('kartebg').className.indexOf('offen') >= 0) profilZeigen(fuer);
+    }).catch(function () { });
+  }
+  function orakelBox(login) {
+    if (sitzung && sitzung.name === login && orakel.fuer !== login && !orakel.laedt) { orakel.laedt = true; orakelLaden(); }
+    if (!orakel.an || !sitzung || sitzung.name !== login) return '';
+    var fehlt = GEHEIM.filter(function (g) { return !geheimDa(login, g.id) && !orakel.tipps[g.id]; }).length;
+    if (!fehlt) return '';
+    return '<div class="orakelbox"><div><b>🔮 Das Orakel</b><small>Für ' + zahl(orakel.preis) + ' Zeni verrät es dir einen deutlicheren Tipp zu einem zufälligen geheimen Erfolg, den du noch nicht hast – die Lösung bleibt geheim. Einmal am Tag.</small></div>' +
+      (orakel.heute ? '<button class="vlink" disabled>Morgen wieder 🌙</button>' : '<button class="vtw" data-orakel>🔮 Befragen · ' + zahl(orakel.preis) + ' Zeni</button>') + '<div class="leise orakinfo"></div></div>';
+  }
+  function orakelKaufen(k) {
+    var info = k.parentNode.querySelector('.orakinfo');
+    if (!k.dataset.sicher) { k.dataset.sicher = '1'; k.textContent = '✓ Ja, ' + zahl(orakel.preis) + ' Zeni zahlen'; if (info) info.textContent = 'Nochmal tippen zum Bestätigen.'; return; }
+    k.disabled = true; if (info) info.textContent = 'Das Orakel schaut in die Zukunft …';
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/orakel_kaufen', { method: 'POST', body: {} }); })
+      .then(function (r) {
+        if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); }
+        if (r && r.geheim) { orakel.tipps[r.geheim] = r.text; orakel.heute = true; }
+        var box = k.closest('.orakelbox'); if (box) box.outerHTML = '<div class="orakelbox fertig"><div><b>🔮 Das Orakel spricht:</b><small>„' + esc(r.text) + '“</small></div></div>';
+      })
+      .catch(function (x) { k.disabled = false; delete k.dataset.sicher; k.textContent = '🔮 Befragen · ' + zahl(orakel.preis) + ' Zeni'; if (info) info.textContent = '❌ ' + x.message; });
+  }
+  document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-orakel]'); if (k) { e.preventDefault(); orakelKaufen(k); } });
 
 
   // 🤝 Freunde (gegenseitig) und „Hat X Leute gebracht“ – öffentlich nur gegenseitige Freundschaften
