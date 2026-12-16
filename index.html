@@ -4220,7 +4220,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     neuFrisch = true;
     var neuVorher = ''; try { var gs = JSON.parse(localStorage.getItem('kz_neu_gesehen') || '{}'); if (gs.n === neuste) { neuFrisch = gs.d === heuteIso(); neuVorher = gs.v || ''; } else { neuVorher = gs.n || ''; localStorage.setItem('kz_neu_gesehen', JSON.stringify({ n: neuste, d: heuteIso(), v: neuVorher })); } } catch (e) { }
     if (testNeu) neuFrisch = true;
-    var nOben = neuFrisch ? Math.max(1, Math.min(2, L.filter(function (x) { return !neuVorher || x.t > neuVorher; }).length)) : 3;
+    // v16.12.2026: immer mind. 2 Einträge sichtbar, dazu alles aus den letzten 3 Tagen (höchstens 4) – Rest unter „weitere anzeigen“
+    var drei = Date.now() - 3 * 86400000;
+    var nOben = Math.max(2, Math.min(4, L.filter(function (x) { return new Date(x.t).getTime() >= drei; }).length));
     var testNeu = /[?&]__testmodus_aus__=/.test(location.search);
     if (weg && neuste <= weg && !testNeu) return '';
     var dat = function (t) { return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); };
