@@ -6812,7 +6812,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   // ==========================================================
   // 🎯 Tippspiel + ⚔️ Herausforderungen (Supabase-Update 92, Bot v20.64)
   //    Tippspiel: Kaze stellt im Admin Fragen zum Stream, man setzt 100–5.000 Zeni auf eine Antwort.
-  //    Alle Einsätze landen in einem Topf, wer richtig liegt, teilt sich 90 % (nach Einsatz). Liegt niemand richtig, ist der Topf weg.
+  //    Jeder wettet für sich: richtig = doppelter Einsatz minus 10 % (×1,8), falsch = Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist.
   //    Herausforderungen: Zuschauer fordern sich gegenseitig heraus (Watchtime, Streams, Tippspiel-Gewinn), 7 Tage, Sieger bekommt beide Einsätze minus 10 %.
   // ==========================================================
   var tippD = null, duellD = null, tippWahl = {};
@@ -6843,16 +6843,15 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function tAntwort(f, w) { return f.art === 'zahl' ? zahl(w) : (tOptionen(f)[w] || '?'); }
   function tippFrageHtml(f) {
     var offen = f.status === 'offen' && new Date(f.schluss) > new Date(), mein = f.mein, an = !!(sitzung && sitzung.name), topf = +f.topf || 0;
-    var h = '<div class="tfrage" data-tf="' + f.id + '"><div class="tfkopf"><b>' + esc(f.frage) + '</b><span class="leise">🪙 Topf <b>' + zahl(topf) + ' Zeni</b> · ' + (f.anzahl || 0) + (f.anzahl === 1 ? ' Tipp' : ' Tipps') + ' · ' +
+    var h = '<div class="tfrage" data-tf="' + f.id + '"><div class="tfkopf"><b>' + esc(f.frage) + '</b><span class="leise">🪙 ' + zahl(topf) + ' Zeni gesetzt · ' + (f.anzahl || 0) + (f.anzahl === 1 ? ' Tipp' : ' Tipps') + ' · ' +
       (f.status === 'offen' ? tSchluss(f.schluss) : f.status === 'abgebrochen' ? 'abgebrochen – Einsätze zurück' : 'ausgewertet') + '</span></div>';
     if (f.art !== 'zahl') {
       var v = f.verteilung || [], zs = v.reduce(function (s, x) { return s + (+x.z || 0); }, 0) || 0;
       h += '<div class="topts">' + tOptionen(f).map(function (o, i) {
         var x = v[i] || { n: 0, z: 0 }, pz = zs ? Math.round((+x.z || 0) / zs * 100) : 0;
-        var quote = (+x.z || 0) > 0 ? (topf * 0.9 / x.z) : 0;
         var richtig = f.status === 'ausgewertet' && +f.loesung === i, gew = mein && +mein.wahl === i, gewaehlt = offen && !mein && tippWahl[f.id] === i;
         return '<button class="topt' + (richtig ? ' richtig' : '') + (gew ? ' mein' : '') + (gewaehlt ? ' gewaehlt' : '') + '"' + (offen && !mein && an ? ' data-topt="' + f.id + ':' + i + '"' : ' disabled') + '>' +
-          '<span class="tbar" style="width:' + pz + '%"></span><span class="tlbl">' + (richtig ? '✓ ' : '') + esc(o) + '</span><span class="tzahl">' + pz + ' %' + (quote ? ' · ×' + quote.toFixed(quote < 10 ? 1 : 0).replace('.', ',') : '') + '</span></button>';
+          '<span class="tbar" style="width:' + pz + '%"></span><span class="tlbl">' + (richtig ? '✓ ' : '') + esc(o) + '</span><span class="tzahl">' + pz + ' % · ' + (x.n || 0) + (x.n === 1 ? ' Tipp' : ' Tipps') + '</span></button>';
       }).join('') + '</div>';
     } else if (f.status === 'ausgewertet') {
       h += '<div class="tlsg">✓ Richtig: <b>' + zahl(f.loesung) + '</b>' + (f.zahlen && f.zahlen.length ? ' · Tipps von ' + zahl(f.zahlen[0].w) + ' bis ' + zahl(f.zahlen[f.zahlen.length - 1].w) : '') + '</div>';
@@ -6861,8 +6860,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var txt = 'Dein Tipp: <b>' + esc(tAntwort(f, mein.wahl)) + '</b> · ' + zahl(mein.einsatz) + ' Zeni';
       if (f.status === 'ausgewertet') txt += (+mein.aus > 0 ? ' · <b class="tplus">+' + zahl(mein.aus) + ' Zeni zurück</b> 🎉' : ' · <span class="tminus">leider daneben</span>');
       else if (f.status === 'abgebrochen') txt += ' · Einsatz zurück';
-      else if (f.art !== 'zahl') { var mz = +((f.verteilung || [])[mein.wahl] || {}).z || 0; if (mz) txt += ' · stimmt dein Tipp: ca. <b>' + zahl(Math.floor(topf * 0.9 * mein.einsatz / mz)) + ' Zeni</b>'; }
-      else txt += ' · wer am nächsten dran ist, gewinnt';
+      else txt += ' · stimmt dein Tipp: <b>' + zahl(Math.floor(mein.einsatz * 1.8)) + ' Zeni</b>' + (f.art === 'zahl' ? ' (wer am nächsten dran ist)' : '');
       h += '<div class="tmein">' + txt + '</div>';
     } else if (offen) {
       if (!an) h += '<button class="vtw tlogin" data-tlogin="1">Mit Twitch anmelden und mittippen</button>';
@@ -6872,7 +6870,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         h += '<div class="tsetz">' + (f.art === 'zahl' ? '<input class="codefeld" type="number" inputmode="numeric" min="0" step="1" placeholder="Dein Tipp (Zahl)" data-tzahl="' + f.id + '">' : '') +
           '<input class="codefeld" type="number" inputmode="numeric" min="100" max="5000" step="100" placeholder="Einsatz (100 – 5.000)" data-tein="' + f.id + '" value="' + Math.min(5000, Math.max(100, Math.min(1000, Math.floor(frei / 100) * 100))) + '">' +
           '<div class="tschnell">' + [100, 500, 1000, 5000].map(function (b) { return '<button class="vlink" data-tschnell="' + f.id + ':' + b + '">' + zahl(b) + '</button>'; }).join('') + '</div>' +
-          '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni</span></div>';
+          '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni · richtig = doppelter Einsatz minus 10 %</span></div>';
       }
     }
     if (f.status === 'ausgewertet' && f.gewinner && f.gewinner.length)
@@ -6884,7 +6882,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var fr = tippD.fragen;
     return '<div class="sbox tippkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>Tippspiel <span class="leise">' + (fr.some(function (f) { return f.status === 'offen'; }) ? 'setz Zeni auf den nächsten Stream' : 'Ergebnisse') + '</span></h3>' +
       fr.map(tippFrageHtml).join('') +
-      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Alle Einsätze landen in einem Topf. Wer richtig liegt, teilt sich <b>90 %</b> davon – je mehr du gesetzt hast, desto größer dein Anteil. Bei Zahlen gewinnt, wer am nächsten dran ist. Liegt niemand richtig, ist der Topf weg. Getippt wird bis zum Streamstart, 100 bis 5.000 Zeni pro Frage.</p></details></div>';
+      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 5.000 Zeni pro Frage.</p></details></div>';
   }
   function tippSetzen(id, k) {
     var f = (tippD.fragen || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
@@ -7592,7 +7590,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         var offen = F.filter(function (f) { return f.status === 'offen'; });
         h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>Offene Fragen</h3>' + (offen.length ? offen.map(function (f) {
           var zu = new Date(f.schluss) <= new Date(), v = f.verteilung || [];
-          return '<div class="tpadm"><b>' + esc(f.frage) + '</b><div class="leise">' + (f.anzahl || 0) + ' Tipps · Topf ' + zahl(f.topf) + ' Zeni · ' + (zu ? 'geschlossen – jetzt auswerten' : 'Tippen bis ' + wann(f.schluss)) + '</div>' +
+          return '<div class="tpadm"><b>' + esc(f.frage) + '</b><div class="leise">' + (f.anzahl || 0) + ' Tipps · ' + zahl(f.topf) + ' Zeni gesetzt · ' + (zu ? 'geschlossen – jetzt auswerten' : 'Tippen bis ' + wann(f.schluss)) + '</div>' +
             (f.art !== 'zahl' ? '<div class="leise">' + opts(f).map(function (o, i) { var x = v[i] || {}; return esc(o) + ': ' + (x.n || 0) + ' · ' + zahl(x.z || 0) + ' Zeni'; }).join(' · ') + '</div>' : '') +
             (zu ? '<div class="edknoepfe">' + (f.art === 'zahl' ? '<input class="codefeld" type="number" min="0" id="tpz' + f.id + '" placeholder="Richtige Zahl"><button class="vtw" data-tpauf="' + f.id + '">Auswerten</button>'
               : opts(f).map(function (o, i) { return '<button class="vtw" data-tpauf="' + f.id + ':' + i + '">✓ „' + esc(o) + '“ war richtig</button>'; }).join('')) + '</div>' : '') +
@@ -7600,7 +7598,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         }).join('') : '<p class="leise">Keine offene Frage. Stell vor jedem Stream eine bis drei Fragen.</p>') + '</div>';
         var alt = F.filter(function (f) { return f.status !== 'offen'; });
         if (alt.length) h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scroll-text"/></svg></span>Frühere Fragen</h3>' + alt.slice(0, 15).map(function (f) {
-          return '<div class="tpadm alt"><span><b>' + esc(f.frage) + '</b><br><span class="leise">' + (f.status === 'abgebrochen' ? 'abgebrochen' : '✓ ' + esc(f.art === 'zahl' ? zahl(f.loesung) : opts(f)[f.loesung] || '?')) + ' · ' + (f.anzahl || 0) + ' Tipps · Topf ' + zahl(f.topf) + ' Zeni</span></span><button class="vlink" data-tpneu="' + f.id + '">Nochmal stellen</button></div>';
+          return '<div class="tpadm alt"><span><b>' + esc(f.frage) + '</b><br><span class="leise">' + (f.status === 'abgebrochen' ? 'abgebrochen' : '✓ ' + esc(f.art === 'zahl' ? zahl(f.loesung) : opts(f)[f.loesung] || '?')) + ' · ' + (f.anzahl || 0) + ' Tipps · ' + zahl(f.topf) + ' Zeni gesetzt</span></span><button class="vlink" data-tpneu="' + f.id + '">Nochmal stellen</button></div>';
         }).join('') + '</div>';
         $('adm').innerHTML = h;
         var artW = function () { $('tpopts').hidden = $('tpart').value !== 'auswahl'; };
@@ -7626,7 +7624,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           if (l === null || isNaN(l)) { info.textContent = 'Bitte die richtige Zahl eintragen.'; return; }
           if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = 'Sicher? Nochmal klicken – wird sofort ausgezahlt'; return; }
           b.disabled = true;
-          rpc('admin_tipp_aufloesen', { p_id: id, p_loesung: l }).then(function (r) { info.textContent = '✓ ' + r.gewinner + ' Gewinner · ' + zahl(r.verfallen) + ' Zeni aus dem Umlauf'; tippLaden(); setTimeout(function () { adminOeffnen('tipps'); }, 1500); })
+          rpc('admin_tipp_aufloesen', { p_id: id, p_loesung: l }).then(function (r) { info.textContent = '✓ ' + r.gewinner + ' richtig · ' + (r.verfallen >= 0 ? zahl(r.verfallen) + ' Zeni aus dem Umlauf' : zahl(-r.verfallen) + ' Zeni neu entstanden'); tippLaden(); setTimeout(function () { adminOeffnen('tipps'); }, 1500); })
             .catch(function (x) { b.disabled = false; info.textContent = '❌ ' + x.message; });
         }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-tpab]'), function (b) { b.onclick = function () {
