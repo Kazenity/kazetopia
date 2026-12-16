@@ -4961,7 +4961,12 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!vip || !vip.length) return;
     pinnRpc('admin_vip_wahlen', {}).then(function (l) {
       vipWahlen = {}; (l || []).forEach(function (w) { vipWahlen[w.l + '|' + w.d] = w; });
-      Array.prototype.forEach.call(document.querySelectorAll('.admvipbox'), function (b) { b.innerHTML = '<h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gem"/></svg></span>VIP gewonnen</h3>' + vip.map(vipAdminZeile).join(''); });
+      Array.prototype.forEach.call(document.querySelectorAll('.admvipbox'), function (b) {
+        // v16.12.2026: unter „Heute“ nur, wenn wirklich etwas zu tun ist – erledigte/„10.000 Zeni gewählt“ stehen nur noch unter „Nutzung & Buchungen“
+        var liste = b.id === 'admvip' ? vip.filter(vipIstOffen) : vip;
+        if (!liste.length) { b.remove(); return; }
+        b.innerHTML = '<h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gem"/></svg></span>VIP gewonnen</h3>' + liste.map(vipAdminZeile).join('');
+      });
       Array.prototype.forEach.call(document.querySelectorAll('[data-viperl]'), function (k) { k.onclick = function () {
         var t = k.getAttribute('data-viperl').split('|'); k.disabled = true;
         pinnRpc('admin_vip_erledigt', { p_login: t[0], p_tag: t[1] }).then(function () { vipWahlen[t[0] + '|' + t[1]].erledigt = true; vipAdminLaden(vip); }).catch(function () { k.disabled = false; });
