@@ -6868,8 +6868,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       else {
         var frei = Math.max(0, +(tippD && tippD.zeni) || 0);
         h += '<div class="tsetz">' + (f.art === 'zahl' ? '<input class="codefeld" type="number" inputmode="numeric" min="0" step="1" placeholder="Dein Tipp (Zahl)" data-tzahl="' + f.id + '">' : '') +
-          '<input class="codefeld" type="number" inputmode="numeric" min="100" max="5000" step="100" placeholder="Einsatz (100 – 5.000)" data-tein="' + f.id + '" value="' + Math.min(5000, Math.max(100, Math.min(1000, Math.floor(frei / 100) * 100))) + '">' +
-          '<div class="tschnell">' + [100, 500, 1000, 5000].map(function (b) { return '<button class="vlink" data-tschnell="' + f.id + ':' + b + '">' + zahl(b) + '</button>'; }).join('') + '</div>' +
+          '<input class="codefeld" type="number" inputmode="numeric" min="100" max="100000" step="100" placeholder="Einsatz (100 – 100.000)" data-tein="' + f.id + '" value="' + Math.max(100, Math.min(1000, Math.floor(frei / 100) * 100)) + '">' +
+          '<div class="tschnell">' + [1000, 10000, 50000].filter(function (b) { return b <= frei; }).map(function (b) { return '<button class="vlink" data-tschnell="' + f.id + ':' + b + '">' + zahl(b) + '</button>'; }).join('') + (frei >= 100 ? '<button class="vlink" data-tschnell="' + f.id + ':' + Math.min(100000, Math.floor(frei / 100) * 100) + '">Max</button>' : '') + '</div>' +
           '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni · richtig = doppelter Einsatz minus 10 %</span></div>';
       }
     }
@@ -6882,14 +6882,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var fr = tippD.fragen;
     return '<div class="sbox tippkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>Tippspiel <span class="leise">' + (fr.some(function (f) { return f.status === 'offen'; }) ? 'setz Zeni auf den nächsten Stream' : 'Ergebnisse') + '</span></h3>' +
       fr.map(tippFrageHtml).join('') +
-      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 5.000 Zeni pro Frage.</p></details></div>';
+      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 100.000 Zeni pro Frage.</p></details></div>';
   }
   function tippSetzen(id, k) {
     var f = (tippD.fragen || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
     var info = document.querySelector('[data-tinfo="' + id + '"]'), ein = Math.floor(+(document.querySelector('[data-tein="' + id + '"]') || {}).value || 0), wahl;
     if (f.art === 'zahl') { var zf = document.querySelector('[data-tzahl="' + id + '"]'); wahl = zf && zf.value !== '' ? Math.floor(+zf.value) : null; if (wahl === null || isNaN(wahl) || wahl < 0) { info.textContent = 'Bitte eine Zahl eintragen.'; return; } }
     else { wahl = tippWahl[id]; if (wahl === undefined) { info.textContent = 'Bitte zuerst eine Antwort antippen.'; return; } }
-    if (ein < 100 || ein > 5000) { info.textContent = 'Einsatz zwischen 100 und 5.000 Zeni.'; return; }
+    if (ein < 100 || ein > 100000) { info.textContent = 'Einsatz zwischen 100 und 100.000 Zeni.'; return; }
     if (!k.dataset.sicher) { k.dataset.sicher = '1'; k.textContent = '✓ ' + zahl(ein) + ' Zeni auf „' + tAntwort(f, wahl) + '“?'; info.textContent = 'Nochmal tippen zum Bestätigen – danach nicht mehr änderbar.'; return; }
     k.disabled = true; info.textContent = 'Setze …';
     sFrisch().then(function () { return sbFetch('/rest/v1/rpc/tipp_setzen', { method: 'POST', body: { p_frage: id, p_wahl: wahl, p_einsatz: ein } }); })
@@ -6909,8 +6909,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   });
 
   // ⚔️ Herausforderungen
-  var DUELL_ART = { watchtime: ['⏱️', 'Watchtime', 'Wer schaut in 7 Tagen mehr Stunden?'], streams: ['📺', 'Streams dabei', 'Wer ist in 7 Tagen bei mehr Streams?'], tipps: ['🎯', 'Tippspiel', 'Wer gewinnt in 7 Tagen mehr Zeni im Tippspiel?'] };
-  function duellWert(art, w) { w = +w || 0; return art === 'watchtime' ? zahl(Math.round(w * 10) / 10) + ' Std.' : art === 'streams' ? zahl(w) + (w === 1 ? ' Stream' : ' Streams') : (w > 0 ? '+' : '') + zahl(w) + ' Zeni'; }
+  var DUELL_ART = { watchtime: ['⏱️', 'Watchtime', 'Wer schaut in 7 Tagen mehr Stunden?'], tipps: ['🎯', 'Tippspiel', 'Wer gewinnt in 7 Tagen mehr Zeni im Tippspiel?'] };
+  function duellWert(art, w) { w = +w || 0; return art === 'watchtime' ? zahl(Math.round(w * 10) / 10) + ' Std.' : (w > 0 ? '+' : '') + zahl(w) + ' Zeni'; }
   function duellOffenFuerMich() { var ich = sitzung && sitzung.name; return duellD && duellD.liste ? duellD.liste.filter(function (d) { return d.status === 'angefragt' && d.am_zug === ich; }) : []; }
   function duellKurz() {
     if (!duellD || !duellD.liste) return 'fordere andere heraus';
@@ -6951,7 +6951,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     gruppe('📨 Du bist dran', L.filter(function (d) { return d.status === 'angefragt' && d.am_zug === ich; }), function (d) {
       return '<div class="dkarte" data-did="' + d.id + '"><div class="dzeile">' + bild(gegner(d)) + '<span>' + name(gegner(d)) + (d.runde > 1 ? ' macht dir einen Gegenvorschlag' : ' fordert dich heraus') + '<br><span class="leise">' + DUELL_ART[d.art][0] + ' ' + DUELL_ART[d.art][2] + ' · Einsatz je <b>' + zahl(d.einsatz) + ' Zeni</b> · Gewinn ' + zahl(Math.floor(d.einsatz * 1.8)) + ' Zeni</span></span></div>' +
         '<div class="edknoepfe"><button class="vtw" data-dakt="annehmen:' + d.id + '">✓ Annehmen</button><button class="vlink" data-dgegen="' + d.id + '">↔️ Gegenvorschlag</button><button class="vlink" data-dakt="ablehnen:' + d.id + '">✕ Ablehnen</button></div>' +
-        '<div class="dgegen" id="dgegen' + d.id + '" hidden>' + artSel('dgart' + d.id, d.art) + '<input class="codefeld" type="number" min="100" max="25000" step="100" id="dgein' + d.id + '" value="' + d.einsatz + '"><button class="vtw" data-dakt="gegen:' + d.id + '">Vorschlag schicken</button></div><p class="leise" data-dinfo="' + d.id + '"></p></div>';
+        '<div class="dgegen" id="dgegen' + d.id + '" hidden>' + artSel('dgart' + d.id, d.art) + '<input class="codefeld" type="number" min="100" max="100000" step="100" id="dgein' + d.id + '" value="' + d.einsatz + '"><button class="vtw" data-dakt="gegen:' + d.id + '">Vorschlag schicken</button></div><p class="leise" data-dinfo="' + d.id + '"></p></div>';
     });
     gruppe('🔥 Läuft', L.filter(function (d) { return d.status === 'laeuft'; }), function (d) {
       var me = +(d.von === ich ? d.von_wert : d.an_wert) || 0, er = +(d.von === ich ? d.an_wert : d.von_wert) || 0, sum = Math.abs(me) + Math.abs(er), p = sum ? Math.round(Math.max(0, me) / Math.max(1e-9, Math.max(0, me) + Math.max(0, er)) * 100) : 50;
@@ -6970,7 +6970,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var namen = Object.keys(daten.spieler || {}).filter(function (k) { return k !== ich && k !== 'kazenity'; }).sort();
     h += '<div class="dgruppe"><div class="dtitel">⚔️ Neue Herausforderung</div><div class="dneu">' +
       '<input class="codefeld" id="dnan" list="dnliste" placeholder="Twitch-Name" value="' + esc(vorAn || '') + '"><datalist id="dnliste">' + namen.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>' +
-      artSel('dnart', 'watchtime') + '<input class="codefeld" type="number" inputmode="numeric" min="100" max="25000" step="100" id="dnein" placeholder="Einsatz (100 – 25.000)" value="1000">' +
+      artSel('dnart', 'watchtime') + '<input class="codefeld" type="number" inputmode="numeric" min="100" max="100000" step="100" id="dnein" placeholder="Einsatz (100 – 100.000)" value="1000">' +
       '<button class="vtw" id="dngo">⚔️ Herausfordern</button></div><p class="leise" id="dninfo">Du hast ' + zahl(duellD.zeni || 0) + ' Zeni. Der Einsatz wird erst abgebucht, wenn beide zugestimmt haben.</p>' +
       '<details class="tregeln"><summary>Regeln</summary><p>Ihr setzt beide gleich viel. Gezählt wird 7 Tage ab dem Annehmen. Der Sieger bekommt beide Einsätze minus 10 %, bei Gleichstand gibt es den Einsatz zurück. Eine Anfrage verfällt nach 24 Stunden. Jeder kann höchstens 3 Herausforderungen gleichzeitig offen haben.</p></details></div>';
     el.innerHTML = h;
@@ -6990,7 +6990,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     $('dngo').onclick = function () {
       var b = this, an = ($('dnan').value || '').trim().replace('@', '').toLowerCase(), ein = Math.floor(+$('dnein').value || 0);
       if (!an) { $('dninfo').textContent = 'Wen willst du herausfordern?'; return; }
-      if (ein < 100 || ein > 25000) { $('dninfo').textContent = 'Einsatz zwischen 100 und 25.000 Zeni.'; return; }
+      if (ein < 100 || ein > 100000) { $('dninfo').textContent = 'Einsatz zwischen 100 und 100.000 Zeni.'; return; }
       b.disabled = true;
       sFrisch().then(function () { return sbFetch('/rest/v1/rpc/duell_fordern', { method: 'POST', body: { p_an: an, p_art: $('dnart').value, p_einsatz: ein } }); })
         .then(neu).catch(fehl(b, 0));
