@@ -2292,6 +2292,7 @@ body.xcd header .xdeko { display: none !important; }
 .skv.rah img { height: 70px; width: 70px; object-fit: contain; }
 .skv.bnr { background-size: cover; background-position: right center; }
 .skv.txt { font-weight: 800; font-size: 14px; padding: 0 8px; text-align: center; }
+.skv.ork { font-size: 32px; background: radial-gradient(circle at 50% 45%, rgba(170,130,255,.35), transparent 70%); }
 .skv.dg { font-size: 30px; border: 2px dashed color-mix(in srgb, var(--rosa) 60%, transparent); }
 .skn b { display: block; font-family: var(--disp); font-size: 15px; }
 .skn small { display: block; font-size: 12px; color: var(--grau); margin-top: 2px; }
@@ -3323,7 +3324,6 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var kachelAnsicht = shopF.typ === '' && !shopF.leisten && !shopF.stufe;
     if (gut.length && !shopF.leisten && !kachelAnsicht) { h += '<h3 class="shoph"><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg></span>Eigenes Design <span class="shopunter">dein Entwurf, nur für dich</span></h3><div class="shopgrid dgutgrid">' + gut.map(designKarte).join('') + '</div>'; gezeigt += gut.length; }
     h += bereich('<span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Saison', 'nur für kurze Zeit', sh.artikel.filter(function (a) { return a.kaufbar !== false && a.saisonBis; }), false);
-    if (kachelAnsicht && me) h += orakelBox(me);
     if (kachelAnsicht) {
       var KN = { rahmen: 'Rahmen', banner: 'Banner', hintergrund: 'Hintergründe', titel: 'Titel', effekt: 'Namenseffekte' };
       var kach = TYPEN.map(function (t) {
@@ -3340,6 +3340,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         return '<button class="skat" data-sft="' + t[0] + '">' + v + '<span class="skn"><b>' + KN[t[0]] + '</b><small>' + l.length + ' Artikel · ab ' + zahl(Math.min.apply(null, l.map(preisVon))) + ' Zeni' + (neu ? ' · ' + neu + ' neu' : '') + '</small></span></button>';
       }).join('');
       if (gut.length && !shopF.leisten) kach += '<button class="skat" data-sft="design"><span class="skv dg">🎨</span><span class="skn"><b>Eigenes Design</b><small>Rahmen oder Banner nach deinem Entwurf · ab ' + zahl(Math.min.apply(null, gut.map(preisVon))) + ' Zeni</small></span></button>';
+      if (orakel.an && !shopF.leisten) kach += '<button class="skat" data-orakelkachel><span class="skv ork">🔮</span><span class="skn"><b>Orakel</b><small>Tipp zu einem geheimen Erfolg · ' + zahl(orakel.preis) + ' Zeni · 1× am Tag</small></span></button>';
       if (kach) h += '<h3 class="shoph"><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shopping-bag"/></svg></span>Sortiment <span class="shopunter">immer erhältlich</span></h3><div class="skats">' + kach + '</div>';
     } else TYPEN.forEach(function (t) {
       h += bereich(t[1], '', sh.artikel.filter(function (a) { return (a.kaufbar !== false || a.thron) && !a.auslage && !a.saisonBis && a.id.indexOf(t[0] + '_') === 0; }), false);
@@ -7214,7 +7215,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function orakelBox(login) {
     if (sitzung && sitzung.name === login && orakel.fuer !== login && !orakel.laedt) { orakel.laedt = true; orakelLaden(); }
     if (!orakel.an || !sitzung || sitzung.name !== login) return '';
-    var fehlt = GEHEIM.filter(function (g) { return !geheimDa(login, g.id) && !orakel.tipps[g.id]; }).length;
+    var jetzt = new Date(), dez = jetzt.getMonth() === 11 || (jetzt.getMonth() === 0 && jetzt.getDate() === 1);
+    var fehlt = GEHEIM.filter(function (g) { return !geheimDa(login, g.id) && !orakel.tipps[g.id] && (dez || (g.id !== 'engel' && g.id !== 'neujahr')); }).length;
     if (!fehlt) return '';
     return '<div class="orakelbox"><div><b>🔮 Das Orakel</b><small>Für ' + zahl(orakel.preis) + ' Zeni verrät es dir einen deutlicheren Tipp zu einem zufälligen geheimen Erfolg, den du noch nicht hast – die Lösung bleibt geheim. Einmal am Tag.</small></div>' +
       (orakel.heute ? '<button class="vlink" disabled>Morgen wieder 🌙</button>' : '<button class="vtw" data-orakel>🔮 Befragen · ' + zahl(orakel.preis) + ' Zeni</button>') + '<div class="leise orakinfo"></div></div>';
@@ -7231,7 +7233,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       })
       .catch(function (x) { k.disabled = false; delete k.dataset.sicher; k.textContent = '🔮 Befragen · ' + zahl(orakel.preis) + ' Zeni'; if (info) info.textContent = '❌ ' + x.message; });
   }
-  document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-orakel]'); if (k) { e.preventDefault(); orakelKaufen(k); } });
+  document.addEventListener('click', function (e) {
+    var k = e.target.closest && e.target.closest('[data-orakel]'); if (k) { e.preventDefault(); orakelKaufen(k); return; }
+    var t = e.target.closest && e.target.closest('[data-orakelkachel]'); if (!t) return;
+    e.preventDefault();
+    if (!sitzung || !sitzung.name) { einloggenFragen(); return; }
+    profilZeigen(sitzung.name, 'erf');
+    setTimeout(function () { var z = document.querySelector('.karte .orakelbox') || document.querySelector('.orakelbox') || document.querySelector('[data-psek="erf"] h4:last-of-type'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
+  });
 
 
   // 🤝 Freunde (gegenseitig) und „Hat X Leute gebracht“ – öffentlich nur gegenseitige Freundschaften
