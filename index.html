@@ -6905,12 +6905,16 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       h += '<div class="tgew"><span>' + (f.gew_anzahl ? '🏆 ' + (f.gew_anzahl === 1 ? '1 Person lag' : zahl(f.gew_anzahl) + ' Leute lagen') + ' richtig' : '😅 Diesmal lag niemand richtig') + (f.anzahl ? ' · ' + zahl(f.anzahl) + ' Tipps insgesamt' : '') + '</span></div>';
     return h + '</div>';
   }
+  // Ergebnisse sieht man einmal: beim nächsten Seitenbesuch sind sie weg (wer mitgetippt hat, hat es im Posteingang)
+  var tippGesehenAlt = (function () { try { return JSON.parse(localStorage.getItem('kz_tipp_gesehen') || '[]'); } catch (x) { return []; } })();
   function tippKarte() {
     if (!tippD || !tippD.an || !tippD.fragen || !tippD.fragen.length) return '';
-    var fr = tippD.fragen;
+    var fr = tippD.fragen.filter(function (f) { return f.status === 'offen' || tippGesehenAlt.indexOf(f.id) < 0; });
+    if (!fr.length) return '';
+    try { var gs = JSON.parse(localStorage.getItem('kz_tipp_gesehen') || '[]'); fr.forEach(function (f) { if (f.status !== 'offen' && gs.indexOf(f.id) < 0) gs.push(f.id); }); localStorage.setItem('kz_tipp_gesehen', JSON.stringify(gs.slice(-50))); } catch (x) { }
     return '<div class="sbox tippkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>Tippspiel <span class="leise">' + (fr.some(function (f) { return f.status === 'offen'; }) ? 'setz Zeni auf den nächsten Stream' : 'Ergebnisse') + '</span></h3>' +
-      fr.map(tippFrageHtml).join('') +
-      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 100.000 Zeni pro Frage.</p></details></div>';
+      fr.map(tippFrageHtml).join('') + (!fr.some(function (f) { return f.status === 'offen'; }) ? '' :
+      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 100.000 Zeni pro Frage.</p></details>') + '</div>';
   }
   function tippSetzen(id, k) {
     var f = (tippD.fragen || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
@@ -9424,6 +9428,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       e.push({ id: 'gs:' + g.id, t: g.t, art: 'geschenk', an: g.von, text: txt });
     });
     // 💌 Persönliche Post von Kaze (optional mit Zeni)
+    // 🎯 Tippspiel-Ergebnisse (nur für die, die mitgetippt haben)
+    (post.tipps || []).forEach(function (x) {
+      var fr = '„' + esc(x.frage) + '“', txt;
+      if (x.status === 'ausgewertet' && x.aus > 0) txt = '🎯 <b>Tippspiel ' + fr + '</b>: Du lagst richtig mit „' + esc(tAntwort(x, x.wahl)) + '“ – <b>+' + zahl(x.aus) + ' Zeni</b>';
+      else if (x.status === 'ausgewertet') txt = '🎯 <b>Tippspiel ' + fr + '</b>: Leider daneben – richtig war „' + esc(tAntwort(x, x.loesung)) + '“. Dein Einsatz von ' + zahl(x.einsatz) + ' Zeni ist weg.';
+      else txt = '🎯 <b>Tippspiel ' + fr + '</b> wurde abgebrochen – dein Einsatz von <b>' + zahl(x.einsatz) + ' Zeni</b> ist zurück.';
+      e.push({ id: 'tp:' + x.id, t: x.t, text: txt });
+    });
     (post.kaze || []).forEach(function (k) {
       e.push({ id: 'kp:' + k.id, t: k.t, text: '💌 <b>Post von Kaze:</b><span class="pmsg">„' + esc(k.x) + '“</span>' + ((+k.z || 0) > 0 ? '<span style="display:block;margin-top:4px"><b>+' + zahl(k.z) + ' Zeni</b></span>' : '') });
     });
@@ -9462,7 +9474,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var dk = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_kaze_post', { method: 'POST', body: {} }); }).then(function (r) { post.kaze = r || []; }).catch(function () { });
     var dp = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_pinnwand_post', { method: 'POST', body: {} }); }).then(function (r) { post.pinn = r || []; }).catch(function () { });
     var w = wuenscheLaden(); umfragenLaden();
-    Promise.all([a, b, c, d, dk, dp, w]).then(fertig);
+    var dt = sFrisch().then(function () { return sbFetch('/rest/v1/rpc/meine_tipp_ergebnisse', { method: 'POST', body: {} }); }).then(function (r) { post.tipps = r || []; }).catch(function () { });
+    Promise.all([a, b, c, d, dk, dp, dt, w]).then(fertig);
   }
   function posteingangOeffnen() {
     if (!sitzung) { einloggenFragen(); return; }
