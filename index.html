@@ -2477,6 +2477,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 .tplus { color: #8fe0b0; } .tminus { color: var(--grau); }
 .tlsg { margin-top: 8px; font-size: 14px; }
 .tgew { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--grau); }
+.qtausch { margin-left: 8px; padding: 2px 8px !important; font-size: 12px !important; }
+.qgetauscht { color: var(--rosa); font-weight: 700; }
 .tgew span { display: inline-flex; align-items: center; gap: 6px; }
 .tgew .av { width: 22px; height: 22px; }
 .tgew i { font-style: normal; font-weight: 700; }
@@ -4729,6 +4731,24 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (z.length + (clip ? 1 : 0) < 2) return '';
     return '<div class="sbox kwoche"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-newspaper"/></svg></span>Diese Woche in Kazetopia <span class="leise">seit Sonntag</span></h3><div class="kwgrid">' + z.join('') + '</div>' + clip + '</div>';
   }
+  // 🔄 Quest-Tausch (Idee von theashborn0): einmal pro Woche eine eigene Quest gegen eine andere, passende tauschen – nur ohne Fortschritt
+  var qTausch = null, qTauschFuer = null;
+  function qTauschLaden(neu) {
+    var l = sitzung && sitzung.name; if (!l) return;
+    if (!neu && qTauschFuer === l) return;
+    qTauschFuer = l;
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/mein_quest_tausch', { method: 'POST', body: {} }); })
+      .then(function (r) { qTausch = r || null; var k = document.getElementById('questkarte'); if (k) { var auf = k.open; k.outerHTML = questKarte(); var n = document.getElementById('questkarte'); if (n && auf) n.open = true; } }).catch(function () { });
+  }
+  function questTauschen(k) {
+    var g = +k.getAttribute('data-qtausch'), info = k.parentNode.querySelector('.qtinfo') || k;
+    if (!k.dataset.sicher) { k.dataset.sicher = '1'; k.textContent = '✓ Wirklich tauschen?'; return; }
+    k.disabled = true; k.textContent = 'Tausche …';
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/quest_tauschen', { method: 'POST', body: { p_gruppe: g } }); })
+      .then(function (r) { qTausch = qTausch || {}; qTausch.getauscht = { g: r.g, q: r.q }; qTausch.tauschbar = []; var kk = document.getElementById('questkarte'); if (kk) { kk.outerHTML = questKarte(); var n = document.getElementById('questkarte'); if (n) n.open = true; } })
+      .catch(function (x) { k.disabled = false; delete k.dataset.sicher; k.textContent = '🔄 Tauschen'; var i = document.createElement('div'); i.className = 'leise'; i.textContent = '❌ ' + x.message; k.parentNode.appendChild(i); });
+  }
+  document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-qtausch]'); if (k) { e.preventDefault(); e.stopPropagation(); questTauschen(k); } });
   function questKarte() {
     var q = daten.quests; if (!q) return '';
     function tag(d) { var x = new Date(d + 'T00:00:00'); return WTAG[x.getDay()] + ', ' + x.getDate() + '.' + (x.getMonth() + 1) + '.'; }
@@ -4738,10 +4758,15 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var eigene = q.pro && l && q.pro[l] && q.pro[l].length;
     var starter = q.pro && !eigene && q.starter && q.starter.length && !(l && rolle(l) === 'streamer');
     var meine = q.pro ? (eigene ? q.pro[l] : starter ? q.starter : []).map(function (id) { return typeof id === 'string' ? (q.q || {})[id] : id; }).filter(Boolean) : (q.liste || []);
+    // Quest-Tausch: eigene Quests, angemeldet → Stand holen; frisch getauschte Quest anzeigen, bis der Bot sie übernommen hat
+    var ichSelbst = eigene && sitzung && sitzung.name === l, qt = ichSelbst ? qTausch : null, qtNeu = -1;
+    if (ichSelbst) qTauschLaden();
+    if (qt && qt.getauscht && qt.getauscht.q && meine[qt.getauscht.g] && meine[qt.getauscht.g].text !== qt.getauscht.q.text) { meine = meine.slice(); meine[qt.getauscht.g] = qt.getauscht.q; qtNeu = qt.getauscht.g; }
     var rest = Math.max(0, Math.ceil((new Date(q.ende + 'T00:00:00') - Date.now()) / 86400000));
     var fq = q.freund, fs0 = fq && l ? (fq.stand || {})[l] : null, fFertig = !!(fs0 && fs0.mit && fs0.v >= fq.ziel && fs0.pv >= fq.ziel);
     // kompakt: eine Zeile mit Fortschritt, Details aufklappbar (Zustand wird im Browser gemerkt)
     var auf = false; try { auf = localStorage.getItem('kz_quest_auf') === '1'; } catch (x) { }
+    if (qtNeu >= 0 && f) { f = f.slice(); f[qtNeu] = 0; }
     var nFertig = 0; meine.forEach(function (x, i) { if (f && (f[i] || 0) >= x.ziel) nFertig++; });
     var sum = [];
     if (f) sum.push((nFertig + (fFertig ? 1 : 0)) + '/' + (meine.length + (fq ? 1 : 0)) + ' ✓');
@@ -4763,11 +4788,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         '<div class="qlohn">🎁 ' + esc(fq.lohn) + (fFertig ? ' · erhalten' : ' · für euch beide') + '</div></div>';
     }
     if (starter) h += '<div class="leise qinfo">🌱 Starter-Quests für neue Zuschauer.</div>';
+    if (qt && qt.an && !qt.getauscht && (qt.tauschbar || []).length) h += '<div class="leise qinfo">🔄 Einmal pro Woche kannst du eine Quest gegen eine andere tauschen – solange du bei ihr noch keinen Fortschritt hast.</div>';
     meine.forEach(function (x, i) {
       var v = f ? (f[i] || 0) : null, fertig = v !== null && v >= x.ziel, pr = v !== null ? Math.min(100, v / Math.max(1, x.ziel) * 100) : 0;
       var qid = ((eigene ? q.pro[l] : starter ? q.starter : [])[i]) || '', kw = !fertig && l && /^p_k\|/.test(qid) && q.kwarte ? (q.kwarte[l] || 0) : 0;
       h += '<div class="qe' + (fertig ? ' fertig' : '') + '"><div class="qkopf"><b>' + (fertig ? '✅ ' : '') + esc(x.text) + '' + '</b>' + (v !== null ? '<span>' + zahl(Math.min(v, x.ziel)) + ' / ' + zahl(x.ziel) + (x.einheit ? ' ' + esc(x.einheit) : '') + '</span>' : '') + '</div>' +
-        (v !== null ? '<div class="qbar"><i style="width:' + pr + '%"></i></div>' : '') + (kw ? '<div class="qwarte">⏳ ' + (kw === 1 ? 'Dein Clip wartet' : kw + ' Clips warten') + ' auf Kazes Freigabe</div>' : '') + '<div class="qlohn">🎁 ' + esc(x.lohn) + (fertig ? ' · erhalten' : '') + '</div></div>';
+        (v !== null ? '<div class="qbar"><i style="width:' + pr + '%"></i></div>' : '') + (kw ? '<div class="qwarte">⏳ ' + (kw === 1 ? 'Dein Clip wartet' : kw + ' Clips warten') + ' auf Kazes Freigabe</div>' : '') + '<div class="qlohn">🎁 ' + esc(x.lohn) + (fertig ? ' · erhalten' : '') +
+        (qt && qt.getauscht && qt.getauscht.g === i ? ' · <span class="qgetauscht">🔄 getauscht</span>' : '') +
+        (qt && qt.an && !qt.getauscht && !fertig && !v && (qt.tauschbar || []).indexOf(i) >= 0 ? '<button class="vlink qtausch" data-qtausch="' + i + '">🔄 Tauschen</button>' : '') + '</div></div>';
     });
     if (!l) h += '<div class="leise qinfo">' + (q.pro ? 'Jeder bekommt eigene Quests. ' : '') + 'Melde dich an oder tipp bei deinem Namen auf <b>⭐ Das bin ich</b>, um ' + (q.pro ? 'deine Quests' : 'deinen Fortschritt') + ' zu sehen.</div>';
 
@@ -6941,8 +6969,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   });
 
   // ⚔️ Herausforderungen
-  var DUELL_ART = { watchtime: ['⏱️', 'Watchtime', 'Wer schaut in 7 Tagen mehr Stunden?'], tipps: ['🎯', 'Tippspiel', 'Wer gewinnt in 7 Tagen mehr Zeni im Tippspiel?'] };
-  function duellWert(art, w) { w = +w || 0; return art === 'watchtime' ? zahl(Math.round(w * 10) / 10) + ' Std.' : (w > 0 ? '+' : '') + zahl(w) + ' Zeni'; }
+  var DUELL_ART = { watchtime: ['⏱️', 'Watchtime', 'Wer schaut in 7 Tagen mehr Stunden?'], tipps: ['🎯', 'Tippspiel', 'Wer gewinnt in 7 Tagen mehr Zeni im Tippspiel?'], chat: ['💬', 'Chat-Minuten', 'Wer schreibt in 7 Tagen in mehr verschiedenen Minuten im Chat? (Spam zählt nicht – pro Minute zählt nur eine Nachricht)'] };
+  function duellWert(art, w) { w = +w || 0; return art === 'watchtime' ? zahl(Math.round(w * 10) / 10) + ' Std.' : art === 'chat' ? zahl(w) + ' Min.' : (w > 0 ? '+' : '') + zahl(w) + ' Zeni'; }
   function duellOffenFuerMich() { var ich = sitzung && sitzung.name; return duellD && duellD.liste ? duellD.liste.filter(function (d) { return d.status === 'angefragt' && d.am_zug === ich; }) : []; }
   function duellKurz() {
     if (!duellD || !duellD.liste) return 'fordere andere heraus';
