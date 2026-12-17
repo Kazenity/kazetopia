@@ -9491,7 +9491,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function postUngelesen() { if (!sitzung) return 0; var g = postGelesen(); return postEintraege().filter(function (x) { return !g[x.id]; }).length; }
   function posteingangAktualisieren() {
     if (!sitzung) { punkteSetzen(); return; }
-    var fertig = function () { var n = postUngelesen(), z = $('glzahl'); if (z) { z.textContent = n ? (n > 9 ? '9+' : n) : ''; z.style.display = n ? 'block' : 'none'; } punkteSetzen(); };
+    var fertig = function () { var n = postUngelesen(), z = $('glzahl'); if (z) { z.textContent = n ? (n > 9 ? '9+' : n) : ''; z.style.display = n ? 'block' : 'none'; }
+      var pk = document.querySelector('.ichk[data-ich-k="post"]'); if (pk) { pk.querySelector('b').textContent = 'Posteingang' + (n ? ' (' + n + ')' : ''); pk.querySelector('small').textContent = n ? n + ' neue Nachrichten' : 'Anfragen, Geschenke, Antworten'; }
+      punkteSetzen(); };
     fertig();
     if (Date.now() - post.zeit < 60000) return;
     post.zeit = Date.now();
