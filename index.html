@@ -2182,7 +2182,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .ichgrid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .ichk { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; padding: 12px !important; min-height: 64px; }
     .ichk > span:first-child { grid-row: 1 / span 2; font-size: 22px; }
-    .ichk b { font-size: 13.5px !important; line-height: 1.2; } .ichk small { font-size: 11px !important; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ichk b { font-size: 13.5px !important; line-height: 1.2; min-width: 0; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; } .ichk small { font-size: 11px !important; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
   /* Profilseite am Handy: Banner fast vollständig zeigen statt stark beschneiden, Name in der runden Schrift */
   @media (max-width: 759px) {
