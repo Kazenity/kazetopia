@@ -1386,6 +1386,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .bwfuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fzcomm { margin-top: 4px; font-size: 13px; } .fzcomm b { color: #9be7ff; }
   /* 💬 Kazes Fazit */
+  .spiel .spstd { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--hell); opacity: .85; }
   .spiel .urt { display: block; font-size: 11.5px; font-weight: 700; color: var(--grau); letter-spacing: .3px; text-transform: uppercase; }
   .fzknopf { margin-top: 6px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: inherit; border-radius: 999px; padding: 4px 10px; font: 700 12px inherit; font-family: inherit; cursor: pointer; }
   .fzknopf:hover { background: rgba(255,255,255,.16); }
@@ -5356,6 +5357,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   }
   function eventStufe(sp, g) { var c = sp.e || [], best = null; g.codes.forEach(function (x) { if (c.indexOf(x) >= 0) best = x; }); return best; }
 
+  // ⏱️ Spielstunden (x.h, Bot v20.70): automatisch aus den Streams ab 08.11.2026 oder von Kaze eingetragen
+  function spStd(x) { return x && x.h > 0 ? '<span class="spstd">⏱ ' + zahl(x.h) + ' Std. gespielt</span>' : ''; }
   function zahl(v) { return Number(v).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
   function tageSeit(d) { var t = Date.parse(d); return isNaN(t) ? 0 : Math.floor((Date.now() - t) / 86400000); }
   function dauerText(t) {
@@ -9732,7 +9735,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var sp = daten.spiele || [];
       var hs = '';
       sp.forEach(function (x, si) {
-        hs += '<div class="spiel">' + (x.live ? '<div class="lv">● LIVE</div>' : '') + '<div class="cv">' + (sicher(x.b) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.b)) + '">' : '🎮') + '</div><div class="t"><b title="' + esc(x.n) + '">' + esc(x.n) + '</b>' + (x.r ? '<span class="rt">⭐ ' + esc(x.r) + '</span><span class="urt">' + esc(urteil(x.r)) + '</span>' + (fazitD[x.n] ? '<button class="fzknopf" data-fazit="' + si + '">💬 Kazes Fazit</button>' : '') + bewZeile(x, si) : '<span class="rt laeuft">▶ Läuft gerade</span>') + (x.link ? '<br><a class="yt" href="' + esc(x.link) + '" target="_blank" rel="noopener">▶ YouTube</a>' : '') + '</div></div>';
+        hs += '<div class="spiel">' + (x.live ? '<div class="lv">● LIVE</div>' : '') + '<div class="cv">' + (sicher(x.b) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.b)) + '">' : '🎮') + '</div><div class="t"><b title="' + esc(x.n) + '">' + esc(x.n) + '</b>' + (x.r ? '<span class="rt">⭐ ' + esc(x.r) + '</span><span class="urt">' + esc(urteil(x.r)) + '</span>' + spStd(x) + (fazitD[x.n] ? '<button class="fzknopf" data-fazit="' + si + '">💬 Kazes Fazit</button>' : '') + bewZeile(x, si) : '<span class="rt laeuft">▶ Läuft gerade</span>' + spStd(x)) + (x.link ? '<br><a class="yt" href="' + esc(x.link) + '" target="_blank" rel="noopener">▶ YouTube</a>' : '') + '</div></div>';
       });
       $('liste').className = '';
       $('liste').innerHTML = umfragenHtml() + spieleZeile() + (sp.length ? '<div class="kacheln spiele">' + hs + '</div>' : '<div class="liste"><div class="leer">Noch keine Spiele eingetragen.</div></div>');
