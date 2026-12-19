@@ -3959,6 +3959,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     setTimeout(function () { t.classList.add('weg'); }, 9000); setTimeout(function () { t.remove(); }, 9700);
   }
   // 📈 Aufsteiger der Woche: wer in der Watchtime-Rangliste (gesamt) seit Sonntag die meisten Plätze gutgemacht hat
+  // 👻 Geister-Konten (Bot v20.71, Rangliste\\geister.txt): nicht bei Watch-Streak und Aufsteiger der Woche
+  function istGeist(l) { return ((daten && daten.geister) || []).indexOf(String(l || '').toLowerCase()) >= 0; }
   function aufsteigerListe() {
     var sp = daten.spieler || {}, a = [], irgendwas = false;
     Object.keys(sp).forEach(function (k) {
@@ -3970,7 +3972,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     a.slice().sort(function (p, q) { return q.jetzt - p.jetzt; }).forEach(function (x, i) { x.pn = i + 1; });
     a.slice().sort(function (p, q) { return q.vor - p.vor; }).forEach(function (x, i) { x.pv = i + 1; });
     // nur Follower mit mind. 3 Std. in dieser Woche (Bot v20.58) – keine Kurz-Besucher
-    return a.filter(function (x) { var s = sp[x.l]; return x.vor >= 1 && x.wo >= 3 && s && s.f && x.pv > x.pn; })
+    return a.filter(function (x) { var s = sp[x.l]; return !istGeist(x.l) && x.vor >= 1 && x.wo >= 3 && s && s.f && x.pv > x.pn; })
       .sort(function (p, q) { return (q.pv - q.pn) - (p.pv - p.pn) || q.wo - p.wo; });
   }
   function aufsteigerKarte(kl) {
@@ -4578,8 +4580,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     h += votingBox('nur-schmal');
     h += '</div>';
     // 🔥 Diese Woche (seit Sonntag) statt der Gesamt-Ranglisten – die stehen unter „Ränge“
-    function woche(f) { var a = []; Object.keys(daten.spieler || {}).forEach(function (k) { var x = daten.spieler[k], v = x ? f(x) : 0; if (v > 0) a.push({ n: x.n || k, w: v }); }); return a.sort(function (p, q) { return q.w - p.w; }); }
-    var wW = woche(function (x) { return x.wo ? x.wo.w : 0; }), wC = woche(function (x) { return x.wo ? x.wo.c : 0; }), wT = woche(function (x) { return x.ds || 0; });
+    function woche(f, ohneGeister) { var a = []; Object.keys(daten.spieler || {}).forEach(function (k) { var x = daten.spieler[k], v = x ? f(x) : 0; if (ohneGeister && istGeist(k)) return; if (v > 0) a.push({ n: x.n || k, w: v }); }); return a.sort(function (p, q) { return q.w - p.w; }); }
+    var wW = woche(function (x) { return x.wo ? x.wo.w : 0; }), wC = woche(function (x) { return x.wo ? x.wo.c : 0; }), wT = woche(function (x) { return x.ds || 0; }, true);
     var al = aufsteigerListe(), lwz = letzteWocheZeile();
     var gleich = function (l, f) { if (l.length <= 3) return ''; var w3 = l[2].w, n = l.slice(3).filter(function (x) { return x.w === w3; }).length; return n ? '<div class="leise" style="margin-top:6px">+ ' + n + ' weitere mit ' + f(w3) + '</div>' : ''; };
     var stxt = function (w) { return w + (w === 1 ? ' Stream' : ' Streams'); };
