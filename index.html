@@ -6937,6 +6937,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       else if (f.status === 'abgebrochen') txt += ' · Einsatz zurück';
       else txt += ' · stimmt dein Tipp: <b>' + zahl(Math.floor(mein.einsatz * 1.8)) + ' Zeni</b>' + (f.art === 'zahl' ? ' (wer am nächsten dran ist)' : '');
       h += '<div class="tmein">' + txt + '</div>';
+      if (offen && an && sitzung.name !== 'kazenity' && +mein.einsatz < 100000) {
+        var frei2 = Math.max(0, +(tippD && tippD.zeni) || 0), rest2 = Math.min(100000 - +mein.einsatz, Math.floor(frei2 / 100) * 100);
+        if (rest2 >= 100) h += '<div class="tsetz tnach"><input class="codefeld" type="number" inputmode="numeric" min="100" max="' + rest2 + '" step="100" placeholder="Nachlegen (100 – ' + zahl(rest2) + ')" data-tein="' + f.id + '" value="' + Math.min(1000, rest2) + '">' +
+          '<button class="vtw" data-tnach="' + f.id + '">➕ Nachlegen</button><span class="leise tinfo" data-tinfo="' + f.id + '">Mehr Zeni auf „' + esc(tAntwort(f, mein.wahl)) + '“ – umentscheiden oder zurücknehmen geht nicht</span></div>';
+      }
     } else if (offen) {
       if (!an) h += '<button class="vtw tlogin" data-tlogin="1">Mit Twitch anmelden und mittippen</button>';
       else if (sitzung.name === 'kazenity') h += '<p class="leise">Du stellst die Fragen – tippen dürfen nur die anderen 😄</p>';
@@ -6961,7 +6966,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     try { var gs = JSON.parse(localStorage.getItem('kz_tipp_gesehen') || '[]'); fr.forEach(function (f) { if (f.status !== 'offen' && gs.indexOf(f.id) < 0) gs.push(f.id); }); localStorage.setItem('kz_tipp_gesehen', JSON.stringify(gs.slice(-50))); } catch (x) { }
     return '<div class="sbox tippkarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>Tippspiel <span class="leise">' + (fr.some(function (f) { return f.status === 'offen'; }) ? 'setz Zeni auf den nächsten Stream' : 'Ergebnisse') + '</span></h3>' +
       fr.map(tippFrageHtml).join('') + (!fr.some(function (f) { return f.status === 'offen'; }) ? '' :
-      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 100.000 Zeni pro Frage.</p></details>') + '</div>';
+      '<details class="tregeln"><summary>So funktioniert’s</summary><p>Jeder wettet für sich: Liegst du richtig, bekommst du deinen <b>doppelten Einsatz minus 10 %</b> zurück (aus 1.000 werden 1.800). Liegst du falsch, ist dein Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist. Getippt wird bis zum Streamstart, 100 bis 100.000 Zeni pro Frage. Bis zum Schluss kannst du auf deine Antwort noch Zeni nachlegen – umentscheiden geht nicht.</p></details>') + '</div>';
   }
   function tippSetzen(id, k) {
     var f = (tippD.fragen || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
@@ -6975,8 +6980,19 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       .then(function (r) { if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); } delete tippWahl[id]; return tippLaden(); }).then(function () { zeigen(); })
       .catch(function (x) { k.disabled = false; delete k.dataset.sicher; k.textContent = '🎯 Tipp abgeben'; info.textContent = '❌ ' + x.message; });
   }
+  function tippNachlegen(id, k) {
+    var f = (tippD.fragen || []).filter(function (x) { return x.id === id; })[0]; if (!f || !f.mein) return;
+    var info = document.querySelector('[data-tinfo="' + id + '"]'), ein = Math.floor(+(document.querySelector('[data-tein="' + id + '"]') || {}).value || 0);
+    if (ein < 100 || +f.mein.einsatz + ein > 100000) { info.textContent = 'Mindestens 100 Zeni, insgesamt höchstens 100.000 pro Frage.'; return; }
+    if (!k.dataset.sicher) { k.dataset.sicher = '1'; k.textContent = '✓ ' + zahl(ein) + ' Zeni nachlegen?'; info.textContent = 'Nochmal tippen zum Bestätigen – nicht zurücknehmbar.'; return; }
+    k.disabled = true; info.textContent = 'Lege nach …';
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/tipp_setzen', { method: 'POST', body: { p_frage: id, p_wahl: f.mein.wahl, p_einsatz: ein } }); })
+      .then(function (r) { if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); } return tippLaden(); }).then(function () { zeigen(); })
+      .catch(function (x) { k.disabled = false; delete k.dataset.sicher; k.textContent = '➕ Nachlegen'; info.textContent = '❌ ' + x.message; });
+  }
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest; if (!t) return;
+    var nl = e.target.closest('[data-tnach]'); if (nl) { tippNachlegen(+nl.getAttribute('data-tnach'), nl); return; }
     var o = e.target.closest('[data-topt]');
     if (o) { var p = o.getAttribute('data-topt').split(':'); tippWahl[+p[0]] = +p[1]; Array.prototype.forEach.call(document.querySelectorAll('[data-topt^="' + p[0] + ':"]'), function (b) { b.classList.toggle('gewaehlt', b === o); }); var g = document.querySelector('[data-tgo="' + p[0] + '"]'); if (g) { delete g.dataset.sicher; g.textContent = '🎯 Tipp abgeben'; } return; }
     var s = e.target.closest('[data-tschnell]');
@@ -7763,7 +7779,13 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
             (f.art !== 'zahl' ? '<div class="leise">' + opts(f).map(function (o, i) { var x = v[i] || {}; return esc(o) + ': ' + (x.n || 0) + ' · ' + zahl(x.z || 0) + ' Zeni'; }).join(' · ') + '</div>' : '') +
             (zu ? '<div class="edknoepfe">' + (f.art === 'zahl' ? '<input class="codefeld" type="number" min="0" id="tpz' + f.id + '" placeholder="Richtige Zahl"><button class="vtw" data-tpauf="' + f.id + '">Auswerten</button>'
               : opts(f).map(function (o, i) { return '<button class="vtw" data-tpauf="' + f.id + ':' + i + '">✓ „' + esc(o) + '“ war richtig</button>'; }).join('')) + '</div>' : '') +
-            tipper(f, true) + '<div class="edknoepfe"><button class="vlink" data-tpab="' + f.id + '">Abbrechen (alle bekommen ihren Einsatz zurück)</button></div><p class="leise" data-tpi="' + f.id + '"></p></div>';
+            tipper(f, true) + '<div class="edknoepfe"><button class="vlink" data-tped="' + f.id + '">✏️ Bearbeiten</button><button class="vlink" data-tpab="' + f.id + '">Abbrechen (alle bekommen ihren Einsatz zurück)</button></div>' +
+            '<div class="tpform" data-tpedf="' + f.id + '" hidden>' + (f.anzahl ? '<p class="leise">Es wurde schon getippt – Frage und Antworten bleiben fest, damit es fair bleibt. Die Zeit kannst du verschieben.</p>' : '') +
+              '<input maxlength="140" data-tpedt="' + f.id + '" value="' + esc(f.frage) + '"' + (f.anzahl ? ' disabled' : '') + '>' +
+              (f.art === 'auswahl' ? opts(f).concat(['', '', '', '']).slice(0, 4).map(function (o, i) { return '<input class="tpeo' + f.id + '" maxlength="40" placeholder="Antwort ' + (i + 1) + (i > 1 ? ' (optional)' : '') + '" value="' + esc(o) + '"' + (f.anzahl ? ' disabled' : '') + '>'; }).join('') : '') +
+              '<label class="tpbis">Tippen bis <input type="datetime-local" data-tpeds="' + f.id + '" value="' + lokal(new Date(f.schluss)) + '"></label>' +
+              '<button class="vtw" data-tpsave="' + f.id + '">Speichern</button></div>' +
+            '<p class="leise" data-tpi="' + f.id + '"></p></div>';
         }).join('') : '<p class="leise">Keine offene Frage. Stell vor jedem Stream eine bis drei Fragen.</p>') + '</div>';
         var alt = F.filter(function (f) { return f.status !== 'offen'; });
         if (alt.length) h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scroll-text"/></svg></span>Frühere Fragen</h3>' + alt.slice(0, 15).map(function (f) {
@@ -7794,6 +7816,18 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = 'Sicher? Nochmal klicken – wird sofort ausgezahlt'; return; }
           b.disabled = true;
           rpc('admin_tipp_aufloesen', { p_id: id, p_loesung: l }).then(function (r) { info.textContent = '✓ ' + r.gewinner + ' richtig · ' + (r.verfallen >= 0 ? zahl(r.verfallen) + ' Zeni aus dem Umlauf' : zahl(-r.verfallen) + ' Zeni neu entstanden'); tippLaden(); setTimeout(function () { adminOeffnen('tipps'); }, 1500); })
+            .catch(function (x) { b.disabled = false; info.textContent = '❌ ' + x.message; });
+        }; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-tped]'), function (b) { b.onclick = function () { var fm = document.querySelector('[data-tpedf="' + b.getAttribute('data-tped') + '"]'); fm.hidden = !fm.hidden; }; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-tpsave]'), function (b) { b.onclick = function () {
+          var id = +b.getAttribute('data-tpsave'), f = F.filter(function (x) { return x.id === id; })[0], info = document.querySelector('[data-tpi="' + id + '"]');
+          var s = document.querySelector('[data-tpeds="' + id + '"]').value, t = document.querySelector('[data-tpedt="' + id + '"]').value.trim();
+          var o = f.art === 'auswahl' ? Array.prototype.map.call(document.querySelectorAll('.tpeo' + id), function (i) { return i.value.trim(); }).filter(Boolean) : null;
+          if (!t) { info.textContent = 'Bitte eine Frage eintragen.'; return; }
+          if (!s) { info.textContent = 'Bitte den Tipp-Schluss setzen.'; return; }
+          if (o && o.length < 2) { info.textContent = 'Bitte mindestens 2 Antworten.'; return; }
+          b.disabled = true;
+          rpc('admin_tipp_aendern', { p_id: id, p_frage: t, p_optionen: o, p_schluss: new Date(s).toISOString() }).then(function () { tippLaden(); adminOeffnen('tipps'); })
             .catch(function (x) { b.disabled = false; info.textContent = '❌ ' + x.message; });
         }; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-tpab]'), function (b) { b.onclick = function () {
