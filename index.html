@@ -5749,7 +5749,12 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       // längster Stream (aus dem Verlauf, nur Streamtage)
       if (U) {
         var best = null, st = V.streams || [];
-        for (var q = 1; q <= idx; q++) { if (st.indexOf(tage[q]) < 0) continue; var a1 = U.w[q], a0 = wrWert(U.w, q - 1); if (a1 == null || a0 == null) continue; var d = a1 - a0; if (d > 0.2 && (!best || d > best.d)) best = { d: d, t: tage[q] }; }
+        // Der Verlauf-Wert eines Tages ist der Stand am MORGEN – der Zuwachs zwischen zwei Tagen gehört also zum Streamtag davor
+        for (var q = 1; q <= idx; q++) {
+          var a1 = U.w[q], a0 = wrWert(U.w, q - 1); if (a1 == null || a0 == null) continue; var d = a1 - a0; if (d <= 0.2) continue;
+          var sd = st.filter(function (x) { return x >= tage[q - 1] && x < tage[q]; }); if (!sd.length) continue;
+          if (!best || d > best.d) best = { d: d, t: sd[sd.length - 1] };
+        }
         if (best) {
           var mo = (S.momente || []).filter(function (m) { return m.d === best.t; })[0];
           K.push({ art: 'p', bg: 'tv', e: '📺', k: 'DEIN LÄNGSTER STREAMTAG', big: wrStd(best.d), einheit: 'Stunden dabei', sub: new Date(best.t + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), zeilen: [mo ? '✨ ' + mo.n + ' – und du warst dabei!' : 'An keinem Tag warst du länger dabei.', '(gezählt ' + seitTxt + ')'] });
@@ -5763,7 +5768,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var c = s.c || (U ? (wrWert(U.c, idx) || 0) : 0);
       if (c >= 10) {
         var mitC = alle.filter(function (k) { return (sp[k].c || 0) > 0; }), rangC = mitC.filter(function (k) { return (sp[k].c || 0) > c; }).length + 1;
-        K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten insgesamt', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [plus[login] && plus[login].c > 0 ? '+' + zahl(Math.round(plus[login].c)) + ' Nachrichten ' + seitTxt : '', s.sg ? 'In ' + zahl(s.sg) + ' Streams hast du schon mitgeschrieben' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes (seit November) 😄' : ''] });
+        K.push({ art: 'p', bg: 'chat', e: '💬', k: 'DEIN CHAT', big: zahl(c), einheit: 'Nachrichten insgesamt', sub: 'Platz #' + zahl(rangC) + ' im Chat', zeilen: [plus[login] && plus[login].c > 0 ? '+' + zahl(Math.round(plus[login].c)) + ' Nachrichten ' + seitTxt : '', s.sg ? '📺 Bei ' + zahl(s.sg) + ' Streams warst du schon dabei' : '', s.em ? zahl(s.em) + ' Nachrichten mit Kanal-Emotes (seit November) 😄' : ''] });
       }
       var zj = U ? wrWert(U.z, idx) : null;
       var zz = ['Im Shop ausgegeben: ' + zahl(M.ausgegeben || 0) + ' Zeni', M.glueck_n ? '🍀 ' + M.glueck_n + '× Glücks-Knopf · größter Treffer +' + zahl(M.glueck_max || 0) : '', s.j ? '🎰 ' + s.j + '× den JACKPOT geknackt (seit November)' : ''];
