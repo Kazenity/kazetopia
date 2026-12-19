@@ -2625,7 +2625,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   })();
   function sbFetch(pfad, opt) {
     opt = opt || {}; var hd = { apikey: SB_KEY, 'Content-Type': 'application/json' };
-    if (sitzung && sitzung.at) hd.Authorization = 'Bearer ' + sitzung.at;
+    if (sitzung && sitzung.at && !opt._anon) hd.Authorization = 'Bearer ' + sitzung.at;
     for (var k in (opt.headers || {})) hd[k] = opt.headers[k];
     return fetch(SB_URL + pfad, { method: opt.method || 'GET', headers: hd, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) {
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) { }
@@ -2636,6 +2636,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
             sitzung.bis = 0;
             return sFrisch().then(function (s) { if (!s) throw new Error('Abgemeldet'); var o2 = {}; for (var k2 in opt) o2[k2] = opt[k2]; o2._nochmal = true; return sbFetch(pfad, o2); });
           }
+          // Auffrischen hat nicht geklappt (z. B. Gerät gerade aus dem Standby, Netz noch nicht da): einmal ohne Anmeldung versuchen –
+          // öffentliche Daten (Streamplan, Ranglisten …) laden dann trotzdem; die Anmeldung frischt sich beim nächsten Aufruf auf
+          if (r.status === 401 && /JWT expired/i.test(msg) && opt._nochmal && !opt._anon) { var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3._anon = true; return sbFetch(pfad, o3); }
           if ((r.status >= 500 || r.status === 401 || r.status === 403) && !(r.status === 401 && /permission denied/i.test(msg) && !hd.Authorization)) fehlerMelden('server', pfad.split('?')[0].replace('/rest/v1/', '') + ' → ' + r.status + ' ' + msg);
           throw new Error(msg);
         }
