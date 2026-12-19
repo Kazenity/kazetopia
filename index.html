@@ -7851,9 +7851,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           '<div class="admkpi"><div><b>' + ab.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + '</b><span>Start, 12 Uhr</span></div><div><b>' + new Date(D.stichtag + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + '</b><span>Daten bis 23:59</span></div><div><b>' + (D.snap ? '✓' : '–') + '</b><span>' + (D.snap ? 'Daten eingefroren' : 'noch nicht eingefroren') + '</span></div></div></div>';
         var cl = [], gesehen = {};
         (((daten.clips || {}).top) || []).concat(((daten.clips || {}).monat) || []).forEach(function (x) { if (x && x.url && !gesehen[x.url] && String(x.datum || '').slice(-4) === String(D.jahr)) { gesehen[x.url] = 1; cl.push({ url: x.url, titel: x.titel, von: x.von, bild: x.bild, info: (x.aufrufe || 0) + ' Aufrufe · ' + (x.datum || '') }); } });
-        h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clapperboard"/></svg></span>Clip des Jahres</h3><p class="leise">Leer = automatisch der meistgesehene Clip des Jahres. Wähl selbst einen aus der Liste – oder einen freigegebenen Clip der letzten Wochen (wird geladen …).</p>' +
+        h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clapperboard"/></svg></span>Clip des Jahres</h3><p class="leise">Leer = automatisch der meistgesehene Clip des Jahres. Wähl selbst einen aus der Liste – oder füg einfach den Link zum Clip ein, Titel, Ersteller und Bild werden automatisch erkannt.</p>' +
           (D.clip ? '<p class="leise">Aktuell gewählt: <b>' + esc(D.clip.titel) + '</b>' + (D.clip.von ? ' von ' + esc(D.clip.von) : '') + ' · <button class="vlink" id="wrcweg">Zurück auf automatisch</button></p>' : '<p class="leise">Aktuell: <b>automatisch</b></p>') +
-          '<div class="admform"><select id="wrcsel" class="edsel"><option value="">– Clip wählen –</option>' + cl.map(function (x, i) { return '<option value="t' + i + '">' + esc((x.titel || 'Clip').slice(0, 60)) + ' · ' + esc(x.von || '') + ' · ' + esc(x.info) + '</option>'; }).join('') + '</select><button class="vtw" id="wrcok">Speichern</button></div><p class="leise" id="wrci"></p></div>';
+          '<div class="admform"><select id="wrcsel" class="edsel"><option value="">– Clip wählen –</option>' + cl.map(function (x, i) { return '<option value="t' + i + '">' + esc((x.titel || 'Clip').slice(0, 60)) + ' · ' + esc(x.von || '') + ' · ' + esc(x.info) + '</option>'; }).join('') + '</select></div><div class="admform" style="margin-top:8px"><input id="wrclink" placeholder="… oder Clip-Link einfügen (twitch.tv/kazenity/clip/…)"><button class="vtw" id="wrcok">Speichern</button></div><p class="leise" id="wrci"></p></div>';
         h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg></span>Vorschau</h3><p class="leise">So sieht das Wrapped aus' + (D.snap ? '' : ' – mit dem aktuellen Stand (die echten Zahlen werden am ' + new Date(D.stichtag + 'T12:00:00').toLocaleDateString('de-DE') + ' eingefroren)') + '. Für dich selbst sind die Werte als Streamer ungewöhnlich – schau dir am besten auch ein paar Zuschauer an.</p>' +
           '<div class="admform"><input id="wrvl" placeholder="Twitch-Name (leer = du)"><button class="vtw" id="wrvok">Vorschau öffnen</button></div>' +
           '<p class="leise" style="margin-top:8px">Schnell: ' + ['gojynku', 'joe3000', 'saberzx', 'hakeshy', 'evalyn_bloom'].map(function (x) { return '<button class="vlink" data-wrv="' + x + '">' + x + '</button>'; }).join(' · ') + ' · <button class="vlink" data-wrv="-">nur Community</button></p></div>';
@@ -7869,9 +7869,29 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           pr.forEach(function (x, i) { var o = document.createElement('option'); o.value = 'p' + i; o.textContent = (x.ti || 'Clip').slice(0, 60) + ' · ' + (x.n || x.l); og.appendChild(o); });
           sel.appendChild(og);
         }).catch(function () { });
+        // 🔗 Clip per Link: wird über die Edge Function (Twitch) erkannt – Titel, Ersteller, Bild
+        var linkPruefen = function (fertig) {
+          var t = $('wrclink').value.trim(), info = $('wrci'); if (!t) return;
+          info.textContent = 'Erkenne Clip …';
+          sbFetch('/functions/v1/spielsuche?clip=' + encodeURIComponent(t)).then(function (c) {
+            if (!c || c.fehler || !c.url) { info.textContent = '❌ ' + ((c && c.fehler) || 'Clip nicht gefunden.'); return; }
+            info.innerHTML = '✓ Erkannt: <b>' + esc(c.titel) + '</b>' + (c.von ? ' von ' + esc(c.von) : '') + ' · ' + zahl(c.aufrufe || 0) + ' Aufrufe' + (c.kanal && c.kanal !== 'kazenity' ? ' · ⚠️ Clip aus dem Kanal ' + esc(c.kanal) : '');
+            if (fertig) fertig(c);
+          }).catch(function () { info.textContent = '❌ Clip konnte nicht geladen werden – versuch es gleich nochmal.'; });
+        };
+        $('wrclink').onchange = function () { if (this.value.trim()) { $('wrcsel').value = ''; linkPruefen(); } };
         $('wrcok').onclick = function () {
-          var v = $('wrcsel').value, info = $('wrci'), x = null;
-          if (!v) { info.textContent = 'Bitte zuerst einen Clip wählen.'; return; }
+          var v = $('wrcsel').value, info = $('wrci'), x = null, knopf = this;
+          if ($('wrclink').value.trim()) {
+            knopf.disabled = true;
+            linkPruefen(function (c) {
+              info.textContent = 'Speichere …';
+              rpc('admin_wrapped_clip', { p_clip: { url: c.url, titel: c.titel, von: c.von, bild: c.bild } }).then(function () { adminOeffnen('wrapped'); }).catch(function (e) { info.textContent = '❌ ' + e.message; knopf.disabled = false; });
+            });
+            setTimeout(function () { knopf.disabled = false; }, 4000);
+            return;
+          }
+          if (!v) { info.textContent = 'Bitte einen Clip wählen oder den Link einfügen.'; return; }
           if (v.charAt(0) === 't') { var a = cl[+v.slice(1)]; x = { url: a.url, titel: a.titel, von: a.von, bild: a.bild }; }
           else { var b = pr[+v.slice(1)]; x = { url: b.u, titel: b.ti, von: b.n || b.l, bild: b.b }; }
           this.disabled = true; info.textContent = 'Speichere …';
