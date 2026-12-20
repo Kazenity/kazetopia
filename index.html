@@ -5855,6 +5855,18 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   }
 
   // ---- Anzeige (Story-Karten zum Durchtippen)
+  // 🎁 Beim ersten Besuch nach dem Start öffnet sich das Wrapped einmal von selbst (danach nur noch per Klick):
+  //    eingeloggt = solange es noch nie angesehen wurde (Server, gilt auf allen Geräten), Gäste = einmal pro Gerät
+  function wrAutoOeffnen(I) {
+    var k = 'kz_wr_auto_' + I.jahr, schon = false;
+    try { schon = localStorage.getItem(k) === '1'; } catch (e) { }
+    if (schon || I.gesehen === true || (sitzung && sitzung.name === 'kazenity') || location.hash) return;
+    setTimeout(function () {
+      if (document.documentElement.classList.contains('wroffen') || $('kartebg').className.indexOf('offen') >= 0 || document.body.classList.contains('admoffen')) return;   // nichts überdecken – dann beim nächsten Besuch
+      try { localStorage.setItem(k, '1'); } catch (e) { }
+      wrappedOeffnen();
+    }, 1800);
+  }
   function wrappedOeffnen(login, vorschau) {
     zaehlen && zaehlen('wrapped');
     var l = login || (sitzung && sitzung.name) || '';
@@ -7141,7 +7153,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!ios && !pushMoeglich()) return;
     sFrisch().then(function () { return sbFetch('/rest/v1/rpc/push_hinweis', { method: 'POST', body: {} }); }).then(function (r) {
       if (!r || !r.zeigen || pushAbo) return;
-      if ($('kartebg').className.indexOf('offen') >= 0 || document.body.classList.contains('admoffen')) return;   // nichts überdecken – kommt beim nächsten Besuch
+      if ($('kartebg').className.indexOf('offen') >= 0 || document.body.classList.contains('admoffen') || document.documentElement.classList.contains('wroffen')) return;   // nichts überdecken (auch nicht das Wrapped) – kommt beim nächsten Besuch
       sbFetch('/rest/v1/rpc/push_hinweis_gesehen', { method: 'POST', body: {} }).catch(function () { });
       zaehlen('pushhinweis');
       karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🔔 Verpass nichts mehr</b><div class="kk">Benachrichtigungen aufs Handy oder den PC – du bestimmst, was kommt.</div></div></div>' +
@@ -9944,6 +9956,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     wrInfoLaden().then(function (I) {
       if (I && wrKarte()) zeigen();
       if (location.hash === '#wrapped' && I && I.offen) setTimeout(function () { wrappedOeffnen(); }, 1500);
+      else if (I && I.offen) wrAutoOeffnen(I);
     });
     if (m) profilZeigen(decodeURIComponent(m[1]).toLowerCase());
     if (!sitzung) codeOffenPruefen();
