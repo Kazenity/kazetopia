@@ -3931,12 +3931,19 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function jubKarte() {
     var L = jubHeute(); if (!L.length) return '';
     var l = (sitzung && sitzung.name) || ich || '', mein = L.filter(function (x) { return x.l === l; })[0];
-    var andere = L.filter(function (x) { return x.l !== l; });
-    var chips = andere.map(function (x) { return '<span class="z"' + dl(x.l) + '>' + bild(x.l) + '<span' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</span> <span class="leise">' + x.j + (x.j === 1 ? ' Jahr' : ' Jahre') + '</span></span>'; }).join('');
-    var t = mein ? 'Heute vor ' + mein.j + (mein.j === 1 ? ' Jahr' : ' Jahren') + ' bist du Kaze gefolgt! 🎉' : (andere.length === 1 ? 'Heute feiert Follow-Jubiläum:' : 'Heute feiern Follow-Jubiläum:');
-    return '<div class="sbox gebkarte"><div class="geb-i">🎂</div><div><b class="geb-t">' + t + '</b>' +
-      (chips ? (mein ? '<div class="leise" style="margin-bottom:6px">Heute feiern auch:</div>' : '') + '<div class="gebnamen">' + chips + '</div>' : '') +
-      '<div class="leise">' + (mein ? 'Dein Geschenk: <b>+' + zahl(mein.z) + ' Zeni</b> sind schon auf deinem Konto. Danke, dass du dabei bist 💜' : 'Schreib im nächsten Stream einen Glückwunsch in den Chat 💜') + '</div></div></div>';
+    var andere = L.filter(function (x) { return x.l !== l; }), ich2 = sitzung && sitzung.name;
+    var jahre = function (j) { return j + (j === 1 ? ' Jahr' : ' Jahre'); };
+    var titel = mein ? 'Heute vor ' + mein.j + (mein.j === 1 ? ' Jahr' : ' Jahren') + ' bist du Kaze gefolgt! 🎉' : (andere.length === 1 ? 'Heute feiert Follow-Jubiläum' : 'Heute feiern Follow-Jubiläum');
+    var h = '<div class="sbox gebfest jubfest" id="jubfest"><div class="gebkopf"><div class="geb-i">🎉</div><div><small>FOLLOW-JUBILÄUM</small><b>' + titel + '</b></div></div>';
+    if (mein) h += '<div class="gebp"><span class="gebav"' + dl(l) + '>' + bild(l, true) + '<i>💜</i></span><div class="gebinfo"><span class="gebname"' + fs(l) + dl(l) + '>' + esc(prof(l).n || l) + ' <span class="leise">' + jahre(mein.j) + '</span></span><div class="gebwer" data-gebwer="' + esc(l) + '" data-selbst="1">' + gebWerHtml(l, true) + '</div></div></div>';
+    andere.forEach(function (x) {
+      var n = x.l, schon = ich2 && (gebW[n] || []).indexOf(ich2) >= 0;
+      h += '<div class="gebp"><span class="gebav"' + dl(n) + '>' + bild(n, true) + '<i>💜</i></span><div class="gebinfo"><span class="gebname"' + fs(n) + dl(n) + '>' + esc(prof(n).n || n) + ' <span class="leise">' + jahre(x.j) + '</span></span><div class="gebwer" data-gebwer="' + esc(n) + '">' + gebWerHtml(n) + '</div></div>' +
+        '<div class="gebknoepfe"><button class="gebbtn' + (schon ? ' an' : '') + '" data-gratu="' + esc(n) + '">' + (schon ? '✓ Gratuliert' : '🎉 Gratulieren') + '</button><button class="gebbtn2" data-gebpinn="' + esc(n) + '">📌 Pinnwand</button></div></div>';
+    });
+    h += '<div class="gebfuss leise">' + (mein ? 'Dein Geschenk: <b>+' + zahl(mein.z) + ' Zeni</b> sind schon auf deinem Konto. Danke, dass du dabei bist 💜' : 'Gratulier mit einem Tipp, schreib auf die Pinnwand – oder im nächsten Stream in den Chat 💜') + '</div></div>';
+    setTimeout(gebLaden, 0);
+    return h;
   }
   function jubToast() {
     var l = sitzung && sitzung.name; if (!l) return;
@@ -3985,19 +3992,21 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     return h;
   }
   function gebLaden(sofort) {
-    var namen = gebHeute(); if (!namen.length) return;
+    var namen = gebHeute().concat(jubHeute().map(function (x) { return x.l; })); if (!namen.length) return;
     if (!sofort && gebLaden.t && Date.now() - gebLaden.t < 30000) { gebFuellen(); return; }
     gebLaden.t = Date.now();
     fetch(SB_URL + '/rest/v1/rpc/glueckwuensche', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_an: namen }) })
       .then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { gebW = d || {}; gebFuellen(); }).catch(function () { gebFuellen(); });
   }
   function gebFuellen() {
-    var k = document.getElementById('gebfest'); if (!k) return;
+    ['gebfest', 'jubfest'].forEach(function (id) { var k = document.getElementById(id); if (k) gebFuellenIn(k, id === 'jubfest'); });
+  }
+  function gebFuellenIn(k, jub) {
     var ich2 = sitzung && sitzung.name;
     Array.prototype.forEach.call(k.querySelectorAll('[data-gebwer]'), function (el) { var n = el.getAttribute('data-gebwer'); el.innerHTML = gebWerHtml(n, el.getAttribute('data-selbst') === '1'); });
     Array.prototype.forEach.call(k.querySelectorAll('[data-gratu]'), function (b) {
       var n = b.getAttribute('data-gratu'), schon = ich2 && (gebW[n] || []).indexOf(ich2) >= 0;
-      b.className = 'gebbtn' + (schon ? ' an' : ''); b.textContent = schon ? '✓ Gratuliert' : '🎂 Gratulieren';
+      b.className = 'gebbtn' + (schon ? ' an' : ''); b.textContent = schon ? '✓ Gratuliert' : (jub ? '🎉 Gratulieren' : '🎂 Gratulieren');
       b.onclick = function (e) {
         e.stopPropagation(); if (!sitzung || !sitzung.name) { einloggenFragen(); return; }
         b.disabled = true;
