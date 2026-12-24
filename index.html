@@ -6,7 +6,8 @@
 <title>Kazetopia · Kaze's Community</title>
 <meta name="description" content="Willkommen in Kazetopia! Ranglisten, Top-Clips, Emotes &amp; Kazes Spiele-Bewertungen – schau, wo du stehst.">
 <meta name="theme-color" content="#180a1c">
-<script>try { var kzA = JSON.parse(localStorage.getItem("kz_ansicht") || "{}"); if (kzA && /^(mitternacht|matcha|glut|weihnacht|urushi|sumi)$/.test(kzA.theme || "")) document.documentElement.className += " t-" + (kzA.theme === "sumi" ? "urushi" : kzA.theme); } catch (e) { }
+<script>try { var kzD = new Date(); if (kzD.getFullYear() === 2026 && kzD.getMonth() === 11 && kzD.getDate() >= 24 && kzD.getDate() <= 26) document.documentElement.className += " fest"; } catch (e) { }
+try { var kzA = JSON.parse(localStorage.getItem("kz_ansicht") || "{}"); if (kzA && /^(mitternacht|matcha|glut|weihnacht|urushi|sumi)$/.test(kzA.theme || "")) document.documentElement.className += " t-" + (kzA.theme === "sumi" ? "urushi" : kzA.theme); } catch (e) { }
 try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); if (((m === 11 && t >= 22) || m === 12 || (m === 1 && t <= 6)) && localStorage.getItem("kz_saison") !== "aus") document.documentElement.className += " xmas"; })(); } catch (e) { }</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
@@ -1950,6 +1951,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
     .plankarte:not(.istlive) { padding-top: 128px !important; background:
       linear-gradient(180deg, transparent 0, transparent 70px, var(--flaeche) 132px),
       url(bilder/kos/banner_sakuranacht.webp) 72% 0 / auto 150px no-repeat, var(--flaeche) !important; }
+  }
+
+  /* 🎄 Feiertage 24.–26.12.: Weihnachts-Kopfbereich + Lichterkette (Klasse „fest“ setzt das Kopf-Skript nur an diesen Tagen) */
+  html.fest .plankarte:not(.istlive) { background:
+      linear-gradient(90deg, var(--flaeche) 0%, color-mix(in srgb, var(--flaeche) 88%, transparent) 34%, color-mix(in srgb, var(--flaeche) 20%, transparent) 70%, transparent 100%),
+      url(bilder/feiertage_held.webp) right top / cover no-repeat, var(--flaeche) !important; }
+  html.fest .plankarte::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 2; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%2230%22%20viewBox%3D%220%200%20240%2030%22%3E%3Cpath%20d%3D%22M0%204%20Q60%2024%20120%204%20Q180%2024%20240%204%22%20stroke%3D%22%234a3b2a%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2216.0%22%20r%3D%227%22%20fill%3D%22%23ffd98a%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2216.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23ffd98a%22/%3E%3Crect%20x%3D%2218.4%22%20y%3D%2210.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2221.0%22%20r%3D%227%22%20fill%3D%22%23ff6b6b%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2221.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23ff6b6b%22/%3E%3Crect%20x%3D%2258.4%22%20y%3D%2215.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2216.0%22%20r%3D%227%22%20fill%3D%22%23fff1c9%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2216.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23fff1c9%22/%3E%3Crect%20x%3D%2298.4%22%20y%3D%2210.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%2216.0%22%20r%3D%227%22%20fill%3D%22%23ffc04d%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%22140%22%20cy%3D%2216.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23ffc04d%22/%3E%3Crect%20x%3D%22138.4%22%20y%3D%2210.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2221.0%22%20r%3D%227%22%20fill%3D%22%23ff8a80%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%2221.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23ff8a80%22/%3E%3Crect%20x%3D%22178.4%22%20y%3D%2215.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%2216.0%22%20r%3D%227%22%20fill%3D%22%23fff1c9%22%20opacity%3D%22.35%22/%3E%3Cellipse%20cx%3D%22220%22%20cy%3D%2216.0%22%20rx%3D%223%22%20ry%3D%224.2%22%20fill%3D%22%23fff1c9%22/%3E%3Crect%20x%3D%22218.4%22%20y%3D%2210.0%22%20width%3D%223.2%22%20height%3D%223%22%20rx%3D%221%22%20fill%3D%22%236b5a3a%22/%3E%3C/svg%3E") 0 0 / 240px 30px repeat-x; animation: festfunkeln 2.4s ease-in-out infinite alternate; }
+  @keyframes festfunkeln { from { filter: brightness(.85) drop-shadow(0 0 2px rgba(255,200,110,.4)); } to { filter: brightness(1.15) drop-shadow(0 0 6px rgba(255,200,110,.75)); } }
+  @media (prefers-reduced-motion: reduce) { html.fest .plankarte::before { animation: none; } }
+  @media (max-width: 700px) {
+    html.fest .plankarte:not(.istlive) { background:
+      linear-gradient(180deg, transparent 0, transparent 70px, var(--flaeche) 132px),
+      url(bilder/feiertage_held.webp) 66% 0 / auto 150px no-repeat, var(--flaeche) !important; }
   }
   /* Voting: „Stimmen“ nur einmal */
   .vz b small { display: none; }
