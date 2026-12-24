@@ -2282,6 +2282,7 @@ body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 20; }
 body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 30; }
 body.istart #liste > .advkarte { order: 40; }
 body.istart #liste > .wnkarte { order: 5; }
+body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
 body.istart #liste > .meinbox { order: 50; }
@@ -3952,7 +3953,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var g0 = daten && daten.geburtstag, hz = heuteIso();
     // Bot v20.51 schickt die nächsten 14 Tage mit (g0.tage) – so klappt es auch, wenn der Bot heute nicht läuft
     var g = g0 && g0.tage && g0.tage[hz] ? { tag: hz, namen: g0.tage[hz] } : g0;
-    return g && g.namen && g.namen.length && g.tag === hz ? g.namen.map(function (n) { return String(n).toLowerCase(); }) : [];
+    var r = g && g.namen && g.namen.length && g.tag === hz ? g.namen.map(function (n) { return String(n).toLowerCase(); }) : [];
+    // 🎂 Kazes Geburtstag (26.12.) – der Bot nimmt den Streamer aus, deshalb steht er hier fest drin
+    if (hz.slice(5) === '12-26' && r.indexOf('kazenity') < 0) r.unshift('kazenity');
+    return r;
   }
   function gebWerHtml(n, selbst) {
     var w = gebW[n] || [], ich2 = sitzung && sitzung.name;
@@ -3969,7 +3973,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var l = String(ich || (sitzung && sitzung.name) || '').toLowerCase(), selbst = namen.indexOf(l) >= 0;
     var andere = namen.filter(function (n) { return n !== l; }), ich2 = sitzung && sitzung.name;
     var titel = selbst ? 'Alles Gute zum Geburtstag, ' + esc(prof(l).n || l) + '! 🎉' : (andere.length === 1 ? 'Heute hat Geburtstag' : 'Heute haben Geburtstag');
-    var h = '<div class="sbox gebfest" id="gebfest"><div class="gebkopf"><div class="geb-i">🎂</div><div><small>HAPPY BIRTHDAY</small><b>' + titel + '</b></div></div>';
+    var h = '<div class="sbox gebfest' + (namen.indexOf('kazenity') >= 0 ? ' kazegeb' : '') + '" id="gebfest"><div class="gebkopf"><div class="geb-i">🎂</div><div><small>HAPPY BIRTHDAY</small><b>' + titel + '</b></div></div>';
     if (selbst) h += '<div class="gebp"><span class="gebav"' + dl(l) + '>' + bild(l, true) + '<i>🥳</i></span><div class="gebinfo"><span class="gebname"' + fs(l) + dl(l) + '>' + esc(prof(l).n || l) + '</span><div class="gebwer" data-gebwer="' + esc(l) + '" data-selbst="1">' + gebWerHtml(l, true) + '</div></div></div>';
     andere.forEach(function (n) {
       var schon = ich2 && (gebW[n] || []).indexOf(ich2) >= 0;
