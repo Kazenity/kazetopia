@@ -2266,6 +2266,7 @@ body.istart #liste > .plankarte { order: 10; }
 body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 20; }
 body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 30; }
 body.istart #liste > .advkarte { order: 40; }
+body.istart #liste > .wnkarte { order: 5; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
 body.istart #liste > .meinbox { order: 50; }
@@ -2276,6 +2277,28 @@ body.istart #liste > .voting-box, body.istart #liste .startgrid > .voting-box { 
 body.istart #liste > .wochekarte { order: 80; }
 body.istart #liste > .kwoche { order: 85; }
 body.istart #liste > .topclip { order: 90; }
+/* 🎁 Weihnachtsgeschenke 24.–26.12. */
+.wnkarte { --akz: #ffd166; cursor: pointer; margin-bottom: 0; padding: 12px 16px; border-color: rgba(217,180,90,.55); background: radial-gradient(ellipse at 12% 50%, rgba(255,209,102,.16), transparent 55%), var(--flaeche); }
+.wnkarte.neu { border-color: #d9b45a; box-shadow: 0 0 18px rgba(217,180,90,.3); }
+.wnkarte .wnkz { display: flex; align-items: center; gap: 14px; } .wnkarte .wntx { flex: 1; min-width: 0; }
+.wnkarte .wnmini { flex: 0 0 auto; width: 54px; height: 54px; display: block; }
+.wnkarte b { display: block; font-family: var(--disp); font-size: 15px; } .wnkarte small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--grau); line-height: 1.35; }
+.wnpaket { width: 100%; height: 100%; display: block; overflow: visible; }
+.wnpaket.wackel { animation: wnwackel 2.6s ease-in-out infinite; transform-origin: 50% 92%; }
+@keyframes wnwackel { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-7deg); } 80% { transform: rotate(6deg); } 85% { transform: rotate(-4deg); } 90% { transform: rotate(2deg); } }
+.wnbuehne { padding-bottom: 6px; }
+.wnunter { position: absolute; z-index: 2; left: 50%; bottom: 2px; width: 74px; height: 74px; margin-left: -37px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 0 10px rgba(255,209,102,.45)); }
+.wnunter.leer { cursor: default; filter: none; } .wnunter:focus-visible { outline: 2px solid #ffd166; outline-offset: 4px; border-radius: 12px; }
+.wnunter .wndeckel { transition: transform .55s cubic-bezier(.3,1.6,.5,1), opacity .4s .5s; transform-origin: 50% 40%; }
+.wnunter.oeffnet .wnpaket { animation: wnruetteln .5s ease-in-out 2; }
+.wnunter.oeffnet .wndeckel { transform: translateY(-34px) rotate(-18deg); opacity: 0; transition-delay: .9s, 1.3s; }
+@keyframes wnruetteln { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.04); } 75% { transform: rotate(8deg) scale(1.04); } }
+.wnergeb .wnzeni { color: #ffd166; margin-top: 2px; }
+.wntage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 10px 0; }
+.wntag { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 8px 9px; text-align: center; }
+.wntag b { display: block; font-size: 15px; } .wntag span { display: block; font-size: 11.5px; color: var(--grau); } .wntag small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.3; }
+.wntag.heute { border-color: #d9b45a; } .wntag.auf { border-style: dashed; } .wntag.auf small { color: #ffd166; }
+@media (prefers-reduced-motion: reduce) { .wnpaket.wackel, .wnunter.oeffnet .wnpaket { animation: none; } .wnunter .wndeckel { transition: none; } }
 .advkarte { --akz: #6fd49a; margin-bottom: 0; padding: 12px 16px; }
 .advkarte .advkz { gap: 14px; }
 .advkarte .advmini { flex: 0 0 auto; width: 62px; height: 84px; display: flex; align-items: flex-end; justify-content: center; border-radius: 12px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--akz) 22%, transparent), transparent 70%); }
@@ -4572,6 +4595,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function startHtml() {
     var h = ichLinkKarte(), ilAn = !!h;
     var neu = false; try { neu = !localStorage.getItem('kz_onboarding'); } catch (x) { }
+    h += wnKarte();   // 🎄 Weihnachtsgruß + Geschenk ganz oben
     if (neu && !ich && !sitzung && !ilAn) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
     function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
     h += wrKarte();
@@ -6937,6 +6961,93 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     setInterval(function () { if (!document.hidden) advLaden(); }, 5 * 60 * 1000);
   }
   (function () { var c = document.getElementById('xcount'); if (c) c.addEventListener('click', advGeheimTipp); })();
+
+  // 🎁 Weihnachtsgeschenke 24.–26.12.2026: jeden Feiertag ein Geschenk unterm Baum (Titel · Rahmen · Banner), im ersten zusätzlich 1.000 Zeni
+  var wn = null, wnLaedt = null;
+  var WN_TAGE = [[24, 'Heiligabend'], [25, '1. Weihnachtstag'], [26, '2. Weihnachtstag']];
+  function wnAktiv() { var d = new Date(); return d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26; }
+  function wnLaden() {
+    if (wnLaedt) return wnLaedt;
+    var p = sitzung ? sFrisch().then(function () { return sbFetch('/rest/v1/rpc/weihnacht_status', { method: 'POST', body: {} }); })
+      : fetch(SB_URL + '/rest/v1/rpc/weihnacht_status', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; });
+    wnLaedt = p.then(function (r) { wn = r || null; wnLaedt = null; wnKatalog(); return wn; }).catch(function () { wnLaedt = null; return wn; });
+    return wnLaedt;
+  }
+  function wnKatalog() {   // Geschenk-Artikel bekannt machen, auch wenn der Bot daten.json noch nicht neu hochgeladen hat
+    if (!wn || !daten) return; daten.shop = daten.shop || {}; var a = daten.shop.artikel = daten.shop.artikel || [];
+    (wn.katalog || []).forEach(function (k) { if (k && k.id && !a.some(function (x) { return x.id === k.id; })) a.push(k); });
+  }
+  function wnIstKaze() { return !!(sitzung && String(sitzung.name || '').toLowerCase() === 'kazenity'); }
+  function wnHeuteOffen() { return !!(wn && wn.tag && (wn.offen || []).some(function (o) { return o.tag === wn.tag; })); }
+  function wnPaket(cls) {
+    return '<svg class="wnpaket ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<ellipse cx="50" cy="93" rx="36" ry="5" fill="rgba(0,0,0,.28)"/>' +
+      '<rect x="18" y="42" width="64" height="50" rx="4" fill="#c8323c"/><rect x="18" y="42" width="64" height="50" rx="4" fill="url(#wnglanz)"/>' +
+      '<rect x="45" y="42" width="10" height="50" fill="#ffd166"/>' +
+      '<g class="wndeckel"><rect x="13" y="30" width="74" height="15" rx="3" fill="#e04650"/><rect x="45" y="30" width="10" height="15" fill="#ffd166"/>' +
+      '<path d="M50 30 C36 14 22 20 30 28 C34 32 44 31 50 30 Z M50 30 C64 14 78 20 70 28 C66 32 56 31 50 30 Z" fill="#ffd166" stroke="#e0a93a" stroke-width="1.2"/><circle cx="50" cy="29" r="4" fill="#f2b632"/></g>' +
+      '<defs><linearGradient id="wnglanz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs></svg>';
+  }
+  function wnKarte() {
+    if (!wnAktiv() || !wn || !wn.tag) return '';
+    var t, u, k, neu = false;
+    if (wnIstKaze()) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = (wn.anzahl ? '<b>' + wn.anzahl + '</b> haben ihr Geschenk heute schon ausgepackt' : 'Unterm Baum liegt heute ein Geschenk für deine Zuschauer'); k = 'Ansehen ›'; }
+    else if (!sitzung) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = 'Unterm Baum liegt ein Geschenk für dich · mit Twitch anmelden und auspacken'; k = 'Ansehen ›'; neu = true; }
+    else if (wnHeuteOffen()) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = wn.tag < 26 ? 'Geschenk ausgepackt ✓ · Morgen liegt das nächste unterm Baum' : 'Alle Geschenke für heute ausgepackt ✓ · Schöne Feiertage!'; k = 'Ansehen ›'; }
+    else if (!wn.bereit) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = 'Dein Geschenk wird gerade noch eingepackt – schau gleich nochmal vorbei'; k = 'Ansehen ›'; }
+    else { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = 'Dein Geschenk liegt unterm Baum'; k = 'Auspacken ›'; neu = true; }
+    return '<div class="sbox wnkarte' + (neu ? ' neu' : '') + '" data-wn="1"><div class="wnkz"><span class="wnmini">' + wnPaket(neu ? 'wackel' : '') + '</span><div class="wntx"><b>' + t + '</b><small>' + u + '</small></div><button class="vbtn" data-wn="1">' + k + '</button></div></div>';
+  }
+  function wnDialog() {
+    zaehlen('weihnacht');
+    karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🎄 Frohe Weihnachten</b><div class="kk">Jeden Feiertag liegt ein Geschenk unterm Baum</div></div></div><div id="wninh"><p class="leise">Lade …</p></div></div>');
+    var p = [wnLaden()]; if (sitzung && !adv) p.push(advLaden());
+    Promise.all(p).then(function () { wnZeigen(); });
+  }
+  function wnZeigen(ergebnis) {
+    var el = $('wninh'); if (!el) return;
+    if (!wn) { el.innerHTML = '<p class="leise">❌ Die Geschenke laden gerade nicht. Versuch es gleich nochmal.</p>'; return; }
+    if (!wn.tag) { el.innerHTML = '<p class="leise">Die Weihnachtsgeschenke gab es vom 24. bis 26. Dezember.</p>'; return; }
+    var offen = sitzung && adv ? (adv.offen || []).map(function (o) { return o.tag; }) : [];
+    var heuteAuf = wnHeuteOffen(), kannAuf = sitzung && !wnIstKaze() && !heuteAuf && wn.bereit, h = '';
+    h += '<div class="advbuehne wnbuehne">' + advBaum(offen.length, offen) + '<div class="advboden"></div>' +
+      '<button class="wnunter' + (kannAuf ? ' bereit' : ' leer') + '" id="wnauf"' + (kannAuf ? '' : ' disabled') + ' aria-label="Geschenk auspacken">' + (heuteAuf ? '' : wnPaket(kannAuf ? 'wackel' : '')) + '</button></div>';
+    h += '<div id="wnergebnis">' + (ergebnis || '') + '</div>';
+    if (!ergebnis) {
+      if (wnIstKaze()) h += '<div class="advinfo">🎁 <b>' + (wn.anzahl || 0) + '</b> Zuschauer haben ihr Geschenk heute ausgepackt.</div>';
+      else if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um dein Geschenk auszupacken. <button class="vtw tw" id="wnlogin">Anmelden</button></div>';
+      else if (kannAuf) h += '<div class="advinfo gold wntipp">👆 Tipp auf das Geschenk unterm Baum, um es auszupacken!</div>';
+      else if (!wn.bereit && !heuteAuf) h += '<div class="advinfo">🎀 Dein Geschenk wird gerade noch eingepackt – schau gleich nochmal vorbei.</div>';
+    }
+    var mein = {}; (wn.offen || []).forEach(function (o) { mein[o.tag] = o; });
+    h += '<div class="wntage">' + WN_TAGE.map(function (d) {
+      var o = mein[d[0]], st = o ? '✓ ' + esc(o.label.split(' ')[0]) + (o.zeni ? ' + Zeni' : '') : d[0] === wn.tag ? (wnIstKaze() || !sitzung ? 'heute unterm Baum' : wn.bereit ? 'liegt bereit 🎁' : 'wird eingepackt 🎀') : d[0] > wn.tag ? 'Überraschung 🤫' : 'verpasst';
+      return '<div class="wntag' + (o ? ' auf' : d[0] === wn.tag ? ' heute' : '') + '"><b>' + d[0] + '.12.</b><span>' + d[1] + '</span><small>' + st + '</small></div>';
+    }).join('') + '</div>';
+    h += '<div class="advunten"><small>🎁 Jeden Feiertag liegt ein neues Geschenk unterm Baum – jedes gibt es nur an seinem Tag.</small><small>💰 Im ersten Geschenk, das du auspackst, stecken zusätzlich <b>' + zahl(wn.zeni || 1000) + ' Zeni</b>.</small><small>✨ Titel, Rahmen und Banner gibt es nie wieder – nur für alle, die an Weihnachten 2026 dabei waren.</small></div>';
+    el.innerHTML = h;
+    if ($('wnlogin')) $('wnlogin').onclick = einloggenFragen;
+    if ($('wnauf') && kannAuf) $('wnauf').onclick = wnAuspacken;
+  }
+  function wnAuspacken() {
+    var b = $('wnauf'); if (!b || b.disabled) return;
+    b.disabled = true; b.classList.add('oeffnet'); var t0 = Date.now();
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/weihnacht_oeffnen', { method: 'POST', body: {} }); }).then(function (r) {
+      if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); }
+      if (r && r.artikel) sofortBesitz[r.artikel] = true;
+      gsDaten = null;
+      return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1100 - (Date.now() - t0))); }).then(function () { return wnLaden(); }).then(function () {
+        var html = '<div class="advgeschenk wnergeb"><span class="advgi">🎁</span><div><small>Dein Weihnachtsgeschenk · ' + r.tag + '.12.</small><b>' + esc(r.label) + '</b>' + (r.zeni ? '<b class="wnzeni">+ ' + zahl(r.zeni) + ' Zeni</b>' : '') +
+          '<small>Liegt schon in deinem Profil-Editor bereit.' + (r.zeni ? ' Die Zeni werden gutgeschrieben, sobald der Bot läuft.' : '') + '</small></div></div>';
+        wnZeigen(html); advSchnee(); if (reiter === 'start' || reiter === 'ich') zeigen();
+      });
+    }).catch(function (x) { b.disabled = false; b.classList.remove('oeffnet'); var e = $('wnergebnis'); if (e) e.innerHTML = '<div class="advfrage">❌ ' + esc(x.message) + '</div>'; });
+  }
+  document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-wn]') : null; if (t) { e.preventDefault(); wnDialog(); } });
+  if (wnAktiv()) {
+    setTimeout(function () { wnLaden().then(function () { if (daten && reiter === 'start') zeigen(); }); }, 250);
+    setInterval(function () { if (!document.hidden) wnLaden().then(function () { if (daten && reiter === 'start' && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); }); }, 10 * 60 * 1000);
+  }
 
 
   // ==========================================================
