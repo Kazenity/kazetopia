@@ -2277,6 +2277,9 @@ body.istart #liste > .voting-box, body.istart #liste .startgrid > .voting-box { 
 body.istart #liste > .wochekarte { order: 80; }
 body.istart #liste > .kwoche { order: 85; }
 body.istart #liste > .topclip { order: 90; }
+.wrklein { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+.wrklein span { font-size: 20px; } .wrklein b { flex: 1; font-size: 14px; } .wrklein em { font-style: normal; font-weight: 800; font-size: 12.5px; color: var(--akz, #c9a3ff); }
+body.istart #liste > .wrklein { order: 95; }
 /* 🎁 Weihnachtsgeschenke 24.–26.12. */
 .wnkarte { --akz: #ffd166; cursor: pointer; margin-bottom: 0; padding: 12px 16px; border-color: rgba(217,180,90,.55); background: radial-gradient(ellipse at 12% 50%, rgba(255,209,102,.16), transparent 55%), var(--flaeche); }
 .wnkarte.neu { border-color: #d9b45a; box-shadow: 0 0 18px rgba(217,180,90,.3); }
@@ -4658,6 +4661,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var appH = appKarte();
     if (cw) h += '<div class="sbox nur-schmal topclip"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clapperboard"/></svg></span>Top-Clip</h3><a class="clip" href="' + esc(cw.url) + '" target="_blank" rel="noopener"><img loading="lazy" alt="" src="' + esc(sicher(cw.bild)) + '"><span>' + esc(cw.titel) + '</span></a><div class="leise">von ' + esc(prof(cw.von).n) + '</div></div>';
     h += appH;
+    h += wrKleinKarte();
     return h;
   }
   // ⏳ Countdown & Streamplan
@@ -5754,9 +5758,15 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     return sbFetch('/rest/v1/rpc/wrapped_info', { method: 'POST', body: {} }).then(function (r) { WR.info = r || null; return WR.info; }).catch(function () { return null; });
   }
   function wrDatum(t, mitTag) { var d = new Date(t); if (isNaN(d)) return ''; return d.toLocaleDateString('de-DE', mitTag ? { weekday: 'short', day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'numeric', year: 'numeric' }); }
+  function wrGesehen(I) { var g = false; try { g = localStorage.getItem('kz_wr_ges_' + I.jahr) === '1'; } catch (e) { } return g || I.gesehen === true; }
+  function wrKleinKarte() {   // nach dem ersten Ansehen: nur noch klein ganz unten auf der Startseite
+    var I = WR.info; if (!I || !I.ab || !I.offen || !wrGesehen(I)) return '';
+    return '<div class="sbox wrklein klick" id="wrstart"><span>🎁</span><b>Kazetopia Wrapped ' + I.jahr + '</b><em>Nochmal ansehen ›</em></div>';
+  }
   function wrKarte() {
     var I = WR.info; if (!I || !I.ab) return '';
     var ab = new Date(I.ab), jetzt = Date.now();
+    if (I.offen && wrGesehen(I)) return '';
     if (I.offen) return '<div class="sbox wrstart klick" id="wrstart"><div class="wrstart-l">🎁</div><div><b>Dein Kazetopia Wrapped ' + I.jahr + ' ist da!</b><span>Dein Jahr bei Kaze in Zahlen – tipp rein und teil es mit der Community.</span></div><div class="wrstart-k">Ansehen ›</div></div>';
     if (jetzt < ab && ab - jetzt < 14 * 864e5) return '<div class="sbox wrstart bald"><div class="wrstart-l">🎁</div><div><b>Kazetopia Wrapped ' + I.jahr + '</b><span>Kommt am ' + wrDatum(I.ab, true) + ' um 12 Uhr – dein Jahr bei Kaze in Zahlen. Alles bis ' + wrDatum(I.stichtag + 'T12:00:00', true) + ' zählt noch!</span></div></div>';
     return '';
@@ -5933,10 +5943,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       if (P.M && P.M.fehler) throw new Error(P.M.fehler);
       WR.karten = wrKartenBauen(P, l && P.M ? l : ''); WR.i = 0; WR.vorschau = !!vorschau || !P.D.offen; WR.live = !!P.S.live; WR.login = l;
       wrZeigen();
+      if (!vorschau && WR.info && (!login || (sitzung && login === sitzung.name))) { try { localStorage.setItem('kz_wr_ges_' + WR.info.jahr, '1'); } catch (e) { } WR.info.gesehen = true; }
       if (!WR.vorschau && sitzung && l === sitzung.name) sbFetch('/rest/v1/rpc/wrapped_gesehen', { method: 'POST', body: {} }).catch(function () { });
     }).catch(function (x) { bg.innerHTML = '<div class="wrlade">' + esc(x.message || 'Ging gerade nicht.') + '<br><button class="vlink" id="wrzu2">Schließen</button></div>'; $('wrzu2').onclick = wrSchliessen; });
   }
-  function wrSchliessen() { var bg = $('wrbg'); if (bg) { bg.className = 'wrbg'; bg.innerHTML = ''; } document.documentElement.classList.remove('wroffen'); try { if (location.hash === '#wrapped') history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
+  function wrSchliessen() { var bg = $('wrbg'); if (bg) { bg.className = 'wrbg'; bg.innerHTML = ''; } document.documentElement.classList.remove('wroffen'); if (daten && reiter === 'start') zeigen(); try { if (location.hash === '#wrapped') history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
   // Cover zu einem Spielnamen (bewertete Spiele + Streamplan); „Grand Theft Auto VI“ findet auch „GTA VI“
   function wrCover(n, S) {
     var nm = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); };
@@ -6990,6 +7001,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   }
   function wnKarte() {
     if (!wnAktiv() || !wn || !wn.tag) return '';
+    if (sitzung && !wnIstKaze() && wnHeuteOffen()) return '';   // ausgepackt → bis zum nächsten Feiertag weg
+    var kg = ''; try { kg = localStorage.getItem('kz_wn_kaze') || ''; } catch (e) { }
+    if (wnIstKaze() && kg === String(wn.tag)) return '';         // Kaze: nach einmal Ansehen für heute weg
     var t, u, k, neu = false;
     if (wnIstKaze()) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = (wn.anzahl ? '<b>' + wn.anzahl + '</b> haben ihr Geschenk heute schon ausgepackt' : 'Unterm Baum liegt heute ein Geschenk für deine Zuschauer'); k = 'Ansehen ›'; }
     else if (!sitzung) { t = '🎄 Frohe Weihnachten aus Kazetopia'; u = 'Unterm Baum liegt ein Geschenk für dich · mit Twitch anmelden und auspacken'; k = 'Ansehen ›'; neu = true; }
@@ -7000,6 +7014,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   }
   function wnDialog() {
     zaehlen('weihnacht');
+    if (wnIstKaze() && wn && wn.tag) { try { localStorage.setItem('kz_wn_kaze', String(wn.tag)); } catch (e) { } }
     karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🎄 Frohe Weihnachten</b><div class="kk">Jeden Feiertag liegt ein Geschenk unterm Baum</div></div></div><div id="wninh"><p class="leise">Lade …</p></div></div>');
     var p = [wnLaden()]; if (sitzung && !adv) p.push(advLaden());
     Promise.all(p).then(function () { wnZeigen(); });
