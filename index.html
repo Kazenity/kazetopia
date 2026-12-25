@@ -2282,7 +2282,7 @@ body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 20; }
 body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 30; }
 body.istart #liste > .advkarte { order: 40; }
 body.istart #liste > .wnkarte { order: 5; }
-/* 🎆 Hanabi 2027 – Neujahrsfeuerwerk */
+/* 🎆 Silvesterfeuerwerk (intern: Hanabi) */
 body.istart #liste > .hbkarte { order: 5; }
 .hbkarte { --akz: #ffc46b; cursor: pointer; margin-bottom: 0; padding: 12px 16px; border-color: rgba(255,170,90,.45); background: radial-gradient(ellipse at 8% 60%, rgba(255,150,70,.16), transparent 55%), radial-gradient(ellipse at 100% 0%, rgba(255,120,170,.10), transparent 50%), var(--flaeche); }
 .hbkarte.neu { border-color: #e7a95a; box-shadow: 0 0 20px rgba(255,160,80,.22); }
@@ -2387,6 +2387,7 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 .hbcount { font-family: var(--disp); font-size: 26px; color: #ffc46b; margin: 1px 0 2px; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,170,80,.5); }
 @media (max-width: 420px) { .hbcount { font-size: 21px; } }
 @media (max-width: 520px) { .hbkz { flex-wrap: wrap; } .hbkz > .vbtn { flex: 1 0 100%; margin-top: 4px; } }
+.hbstartbox small { display: block; margin-top: 4px; color: var(--grau); font-size: 12px; line-height: 1.4; } .hbstartbox div { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7225,7 +7226,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   // 💜 Kazes Worte am Ende der großen Show
   var HB_REDE = 'Danke für dieses wunderschöne 2026. Ich danke euch für all euren Support und all die Liebe, die ihr mir gebt. Ich wünsche euch nur das Beste im Jahr 2027. Auf ein noch schöneres 2027 mit euch ♥';
 
-  function hbPhaseLokal() { var t = Date.now(); return t < new Date(2026, 11, 27).getTime() ? 'vor' : t < HB_ENDE.getTime() ? 'verkauf' : t < new Date(2027, 0, 7).getTime() ? 'show' : 'ende'; }
+  function hbPhaseLokal() { var t = Date.now(); return t < new Date(2026, 11, 28).getTime() ? 'vor' : t < HB_ENDE.getTime() ? 'verkauf' : t < new Date(2027, 0, 7).getTime() ? 'show' : 'ende'; }
   function hbRelevant() { var p = hbPhaseLokal(); return p !== 'ende' && Date.now() > new Date(2026, 11, 24).getTime(); }
   function hbPhase() { return hb && hb.phase ? hb.phase : hbPhaseLokal(); }
   function hbKaze() { return !!(sitzung && String(sitzung.name || '').toLowerCase() === 'kazenity'); }
@@ -7257,7 +7258,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     return m + ':' + zz(s2);
   }
   // 🕛 Wer um Mitternacht auf der Seite ist, bekommt das Feuerwerk automatisch – mit Countdown in der letzten Stunde
-  var hbMitternachtLaeuft = false, hbStartPruef = 0;
+  var hbMitternachtLaeuft = false, hbStartPruef = 0, hbStartFrage = false;
   function hbMitternacht() {
     if (hbMitternachtLaeuft) return; hbMitternachtLaeuft = true; var versuche = 0;
     (function nochmal() {
@@ -7272,7 +7273,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!hbRelevant()) return;
     var ms = HB_ENDE.getTime() - Date.now(), el = $('hbcount');
     if (el) el.textContent = hbCountText(el.getAttribute('data-ziel'));
-    if (el && el.getAttribute('data-ziel') === 'start' && HB_START.getTime() - Date.now() <= 0 && Date.now() - hbStartPruef > 5000) { hbStartPruef = Date.now(); hbLaedt = null; hbLaden().then(function () { if (daten && reiter === 'start' && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); }); }
+    if (hb && hb.phase === 'vor' && Date.now() >= HB_START.getTime() && !document.hidden && Date.now() - hbStartPruef > 15000) {
+      hbStartPruef = Date.now(); hbLaedt = null;
+      hbLaden().then(function () { if (hb && hb.phase === 'verkauf' && daten && reiter === 'start' && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); });
+    }
     if (ms <= 0 && ms > -15 * 60e3 && hbPhase() !== 'show' && !hbMitternachtLaeuft) hbMitternacht();
     if (ms > 0 && ms < 3600e3 && !el && hb && hbPhase() === 'verkauf' && daten && reiter === 'start' && !hbS && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen();
   }, 1000);
@@ -7314,16 +7318,16 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var t, u, k, neu = false, mitte = '';
     if (ph === 'show') {
       if (!hb.show) return '';
-      t = '🎆 Euer Neujahrsfeuerwerk'; u = (hb.anzahl || 0) + ' Feuerwerker · ' + zahl(hb.topf || 0) + ' Zeni am Himmel · bis 6. Januar'; k = 'Ansehen ›'; neu = true;
+      t = '🎆 Euer Silvesterfeuerwerk'; u = (hb.anzahl || 0) + ' Feuerwerker · ' + zahl(hb.topf || 0) + ' Zeni am Himmel · bis 6. Januar'; k = 'Ansehen ›'; neu = true;
       if (hbHatMein()) mitte = '<button class="vbtn hbmeinbtn" data-hbmein="1">🎆 Mein Feuerwerk</button>';
     } else {
-      t = '🎆 Hanabi 2027';
+      t = '🎆 Silvesterfeuerwerk';
       if (ph === 'vor') {
-        u = 'Vorschau nur für dich · die anderen sehen die Karte erst, wenn der Verkauf startet';
-        mitte = '<div class="hbcountlabel">Verkauf startet in</div><div class="hbcount" id="hbcount" data-ziel="start">' + hbCountText('start') + '</div>';
+        u = 'Nur du siehst die Karte · alle anderen sehen sie in der Sekunde, in der du den Verkauf startest';
+        mitte = '';
         k = 'Vorschau ›';
       } else {
-        u = 'Verewige dich im Neujahrsfeuerwerk' + (hb.anzahl ? ' · ' + hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' schon dabei' : '');
+        u = 'Verewige dich am Himmel' + (hb.anzahl ? ' · ' + hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' schon dabei' : '');
         mitte = '<div class="hbcountlabel">Bis Mitternacht</div><div class="hbcount" id="hbcount">' + hbCountText() + '</div>' + hbLeiste() + hbZuletzt();
         k = 'Mitmachen ›'; neu = true;
       }
@@ -7359,13 +7363,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!hb) { el.innerHTML = '<p class="leise">❌ Das Feuerwerk lädt gerade nicht. Versuch es gleich nochmal.</p>'; return; }
     var ph = hbPhase(), kauf = ph === 'verkauf' && !!sitzung, m = hb.mein || {}, lager = m.lager || {}, t = +hb.topf || 0;
     var h = '<div class="hbkopf"><div class="hbgross" id="hbgross">' + hbLaterne(hbFuell(), 'gross') + '<canvas id="hbfunk" aria-hidden="true"></canvas></div><div class="hbkinfo">' +
-      '<b class="hbtitel">Hanabi 2027</b><div class="hbsub">Neujahrsfeuerwerk · 1. Januar, 0 Uhr</div>' +
+      '<b class="hbtitel">Silvesterfeuerwerk</b><div class="hbsub">Verewige dich am Himmel · 1. Januar, 0 Uhr</div>' +
       '<div class="hbtopf"><b>' + zahl(t) + '</b> Zeni in der Laterne</div><div class="hbsub">' + (hb.anzahl || 0) + ' Feuerwerker · ' + (ph === 'vor' ? 'Verkauf ab 27.12.' : hbRestText()) + ' · Kaze hat mit ' + zahl(hb.start || 50000) + ' angezündet</div>' +
       hbLeiste() + '<div class="hbetappen">' + HB_ETAPPE.map(function (e) { return '<span class="' + (t >= e[0] ? 'ok' : '') + '">' + e[1] + ' <b>' + zahl(e[0] / 1000) + 'k</b> ' + esc(e[2]) + (t >= e[0] ? ' ✓' : '') + '</span>'; }).join('') + '</div></div></div>';
     if (meldung) h += meldung;
     if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um Feuerwerk zu kaufen. <button class="vtw tw" id="hblogin">Anmelden</button></div>';
     else h += hbMeinRang();
     if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau · kaufen kannst du ab dem 27.12. um 0 Uhr. Dann fließt jedes Zeni in die Laterne, und am 1. Januar um 0 Uhr steigt euer gemeinsames Feuerwerk.</div>';
+    if (hb.admin && ph === 'vor') h += '<div class="advinfo gold hbstartbox">🎆 <b>Verkauf starten</b><small>' + (Date.now() >= HB_START.getTime() ? 'Drück das live im Stream – die Karte erscheint sofort bei allen. Startest du nicht, geht es am Mo, 28.12., um 0 Uhr von selbst los.' : 'Ab dem 27.12. kannst du hier live im Stream starten. Startest du nicht, geht es am Mo, 28.12., um 0 Uhr von selbst los.') + '</small><div><button class="vbtn gold" id="hbstart"' + (Date.now() >= HB_START.getTime() ? '' : ' disabled') + '>' + (hbStartFrage ? 'Wirklich jetzt starten?' : '🎆 Verkauf jetzt starten') + '</button>' + (hbStartFrage ? '<button class="vbtn" id="hbstartnein">Abbrechen</button>' : '') + '</div></div>';
     if (hb.admin) h += '<div class="advinfo hbtestbox">🧪 <b>Show testen</b> (nur du siehst das)<div><button class="vbtn gold" id="hbtestdemo">Beispiel: 10 Käufer mit allem</button><button class="vbtn" id="hbtestmein">Beispiel: Mein Feuerwerk</button><button class="vbtn" id="hbtest">Echter Stand</button></div></div>';
     h += '<div class="hbtabs" role="tablist">' + [['feuer', '🎆 Feuerwerk'], ['fig', '🐉 Figuren'], ['text', '✍️ Himmelsschrift']].map(function (x) { return '<button role="tab" data-hbtab="' + x[0] + '" class="' + (hbTab === x[0] ? 'an' : '') + '"><span>' + x[1].split(' ')[0] + '</span>' + x[1].split(' ').slice(1).join(' ') + '</button>'; }).join('') + '</div>';
     h += '<div class="hbpan">';
@@ -7415,6 +7420,12 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var el = $('hbinh'); if (!el) return;
     if ($('hblogin')) $('hblogin').onclick = einloggenFragen;
     if ($('hbtest')) $('hbtest').onclick = function () { hbShow({ test: true }); };
+    if ($('hbstart')) $('hbstart').onclick = function () {
+      if (!hbStartFrage) { hbStartFrage = true; hbZeigen(); return; }
+      var b = $('hbstart'); b.disabled = true;
+      sFrisch().then(function () { return sbFetch('/rest/v1/rpc/admin_hanabi_start', { method: 'POST', body: {} }); }).then(function () { hbStartFrage = false; hbLaedt = null; return hbLaden(); }).then(function () { hbZeigen('<div class="advinfo gold">🎆 Der Verkauf läuft! Die Karte ist jetzt bei allen auf der Startseite.</div>'); }).catch(function (x) { hbStartFrage = false; hbZeigen(); var e = $('hbfehler'); if (e) e.innerHTML = '<div class="advfrage">❌ ' + esc(x.message) + '</div>'; else alert(x.message); });
+    };
+    if ($('hbstartnein')) $('hbstartnein').onclick = function () { hbStartFrage = false; hbZeigen(); };
     if ($('hbtestdemo')) $('hbtestdemo').onclick = function () { hbShow({ test: true, demo: true }); };
     if ($('hbtestmein')) $('hbtestmein').onclick = function () { hbShow({ test: true, demo: true, mein: true }); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbtab]'), function (b) { b.onclick = function () { hbTab = b.getAttribute('data-hbtab'); hbFrage = false; hbZeigen(); }; });
@@ -7493,7 +7504,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (hbS) return;
     if (!opt.test) { try { localStorage.setItem('kz_hb_gesehen', '1'); } catch (e) { } }
     var ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var d = document.createElement('div'); d.id = 'hbshow'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Neujahrsfeuerwerk');
+    var d = document.createElement('div'); d.id = 'hbshow'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Silvesterfeuerwerk');
     d.innerHTML = '<canvas id="hbhim"></canvas><canvas id="hbfx"></canvas><canvas id="hbvorn"></canvas><div class="hbsteuer"><button id="hbton" aria-pressed="false">🔇 Ton an</button><button id="hbzu" aria-label="Schließen">✕</button></div><div class="hbende" id="hbende" hidden></div>' + (opt.demo ? '<div class="hbdemo">Testlauf mit Beispieldaten · nichts davon wurde gekauft</div>' : '');
     document.body.appendChild(d); document.documentElement.classList.add('hbaktiv');
     Promise.all([hbLaden(), hbFiguren()]).then(function () {
@@ -7799,7 +7810,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     function teilab(n) { ablauf.push([n, Math.round(zeit * 10) / 10]); }
     function xr() { return zufall(W * 0.12, W * 0.88); } function yr() { return H > W ? zufall(H * 0.12, H * 0.5) : zufall(H * 0.14, H * 0.42); }   // hochkant: den ganzen Himmel nutzen
     var mein = !!opt.mein, meinName = mein && S.leute && S.leute[0] ? (prof(S.leute[0].l).n || S.leute[0].l) : '';
-    teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: mein ? 'Das Feuerwerk von ' + meinName : 'Kazetopia Hanabi 2027', x: W / 2, y: H * 0.3, t: 0, d: mein ? 2.8 : 3.6, gross: eng ? 1.05 : (mein ? 1.2 : 1.5), titel: 1 }); });
+    teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: mein ? 'Das Feuerwerk von ' + meinName : 'Kazetopia Silvesterfeuerwerk', x: W / 2, y: H * 0.3, t: 0, d: mein ? 2.8 : 3.6, gross: eng ? 1.05 : (mein ? 1.2 : 1.5), titel: 1 }); });
     zeit = mein ? 2.6 : 3.2;
     // 🌸 Kirschblüten bekommen immer eine freie Stelle am Himmel, damit man sie erkennt
     var blueten = [];
@@ -8913,14 +8924,15 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
       Promise.all([rpc('admin_hanabi_texte'), rpc('hanabi_status')]).then(function (r) {
         var L = r[0] || [], St = r[1] || {}, of = L.filter(function (x) { return x.status === 'offen'; });
-        var h = '<div class="sbox"><h3>🎆 Hanabi 2027</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
-          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmmein">Mein Feuerwerk · Beispiel</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
+        var h = '<div class="sbox"><h3>🎆 Silvesterfeuerwerk</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
+          (St.phase === 'vor' ? '<p><button class="vbtn gold" id="hbadmstart">🎆 Verkauf jetzt starten</button></p><p class="leise">Drück das live im Stream (ab 27.12.) – die Karte erscheint sofort bei allen. Ohne Start geht es am Mo, 28.12., um 0 Uhr von selbst los.</p>' : '<p class="leise">' + (St.phase === 'verkauf' ? '✅ Der Verkauf läuft' : '🎆 Das Feuerwerk läuft') + ' · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p>') + '<button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmmein">Mein Feuerwerk · Beispiel</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
         h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
           return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span> · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
             (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
         }).join('') || '<p class="leise">Noch keine eigenen Texte.</p>') + '<p class="leise">Ablehnen gibt der Person die ' + zahl((St.preise || {}).eigen || 75000) + ' Zeni automatisch zurück. Vorlagen brauchen keine Freigabe.</p></div>';
         $('adm').innerHTML = h;
         $('hbadmtest').onclick = function () { hbShow({ test: true }); };
+        if ($('hbadmstart')) $('hbadmstart').onclick = function () { var b = this; if (!b.dataset.frage) { b.dataset.frage = '1'; b.textContent = 'Wirklich jetzt starten?'; return; } b.disabled = true; rpc('admin_hanabi_start').then(function () { hbLaedt = null; hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
         $('hbadmdemo').onclick = function () { hbShow({ test: true, demo: true }); };
         $('hbadmmein').onclick = function () { hbShow({ test: true, demo: true, mein: true }); };
         Array.prototype.forEach.call(document.querySelectorAll('#adm [data-hbok],#adm [data-hbnein]'), function (b) {
