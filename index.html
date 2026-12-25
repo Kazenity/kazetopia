@@ -7545,6 +7545,13 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       audio.master = audio.createGain(); audio.master.gain.value = 0.9;
       audio.nass = audio.createGain(); audio.nass.gain.value = 0.55;
       audio.hall.connect(audio.nass); audio.nass.connect(audio.komp); audio.master.connect(audio.komp); audio.komp.connect(audio.destination);
+      // 🎧 echte Feuerwerks-Aufnahmen (Pixabay) – solange sie laden oder falls sie fehlen, bleibt der nachgebaute Ton
+      audio.puf = {};
+      ['aufstieg', 'pfeifer', 'knall1', 'knall2', 'knall3', 'knall4', 'knall5', 'knistern1', 'knistern2'].forEach(function (n) {
+        fetch('bilder/hanabi_ton/' + n + '.mp3?v=1').then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+          return new Promise(function (ok, nein) { var pr = audio.decodeAudioData(b, ok, nein); if (pr && pr.then) pr.then(ok, nein); });
+        }).then(function (buf) { audio.puf[n] = buf; }).catch(function () { });
+      });
     }
     function ausgang(node, pan, hall) {   // trocken + Hall, im Stereobild dort, wo es knallt
       var p = audio.createStereoPanner ? audio.createStereoPanner() : null, ziel = node;
@@ -7552,8 +7559,22 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       ziel.connect(audio.master); if (hall) { var h = audio.createGain(); h.gain.value = hall; ziel.connect(h); h.connect(audio.hall); }
     }
     function rauschen(t, dauer) { var s = audio.createBufferSource(); s.buffer = audio.rausch; s.start(t, Math.random() * 1.2, dauer); return s; }
+    function aufnahme(n, t, gain, rate, pan, hall, lowpass) {   // eine Aufnahme abspielen (mit Lautstärke, Tonhöhe, Stereo-Position, Hall, Entfernung)
+      var b = audio.puf && audio.puf[n]; if (!b) return false;
+      var s = audio.createBufferSource(), g = audio.createGain(), ziel = g; s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = gain;
+      if (lowpass) { var f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lowpass; s.connect(f); f.connect(g); } else s.connect(g);
+      ausgang(ziel, pan, hall); s.start(t); return true;
+    }
     function knall(staerke, pan) {
       if (!tonAn || !audio) return;
+      if (audio.puf && audio.puf.knall1) {
+        var jt = audio.currentTime; if (jt < tonSperre) staerke *= 0.6; tonSperre = jt + 0.07;
+        var tz = jt + 0.05 + Math.random() * 0.1 + (1 - staerke) * 0.18, nr = 1 + Math.floor(Math.random() * 5);
+        if (!audio.puf['knall' + nr]) nr = 1;
+        aufnahme('knall' + nr, tz, 0.55 + 0.6 * staerke, 1.12 - 0.25 * staerke + (Math.random() - 0.5) * 0.08, pan, 0.45, 1600 + 9000 * staerke);
+        if (staerke > 0.7) { var o2 = audio.createOscillator(), og2 = audio.createGain(); o2.frequency.setValueAtTime(70, tz); o2.frequency.exponentialRampToValueAtTime(32, tz + 0.4); og2.gain.setValueAtTime(0.0001, tz); og2.gain.exponentialRampToValueAtTime(0.5 * staerke, tz + 0.01); og2.gain.exponentialRampToValueAtTime(0.0001, tz + 0.7); o2.connect(og2); ausgang(og2, pan * 0.4, 0.2); o2.start(tz); o2.stop(tz + 0.8); }
+        return;
+      }
       var jetzt = audio.currentTime; if (jetzt < tonSperre) staerke *= 0.55; tonSperre = jetzt + 0.08;   // viele gleichzeitig → nicht übersteuern
       var t = jetzt + 0.06 + Math.random() * 0.12 + (1 - staerke) * 0.15;   // Schall kommt kurz nach dem Licht
       // 1) tiefer Schlag
@@ -7573,6 +7594,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     function knistern(n, pan, dauer) {
       if (!tonAn || !audio) return; var t0a = audio.currentTime + 0.35;
+      if (audio.puf && (audio.puf.knistern1 || audio.puf.knistern2)) { var kn = audio.puf.knistern2 && Math.random() < 0.5 ? 'knistern2' : (audio.puf.knistern1 ? 'knistern1' : 'knistern2'); aufnahme(kn, t0a + 0.1, Math.min(0.75, 0.25 + n / 40), 0.9 + Math.random() * 0.3, (pan || 0) + (Math.random() - 0.5) * 0.3, 0.3); return; }
       for (var i = 0; i < n; i++) {
         var tt = t0a + Math.pow(Math.random(), 0.7) * (dauer || 1.4), s = rauschen(tt, 0.03), f = audio.createBiquadFilter(), g = audio.createGain();
         f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 4500; f.Q.value = 1.2;
@@ -7587,6 +7609,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     function pfeifen(pan) {
       if (!tonAn || !audio) return; var t = audio.currentTime, d = 1.05;
+      if (audio.puf && audio.puf.aufstieg) { if (Math.random() < 0.22 && audio.puf.pfeifer) aufnahme('pfeifer', t, 0.16, 0.95 + Math.random() * 0.15, pan, 0.25); else aufnahme('aufstieg', t, 0.26, 1.3 + Math.random() * 0.25, pan, 0.2); return; }
       // rauschendes Zischen, das beim Aufsteigen heller wird
       var r = rauschen(t, d + 0.1), f = audio.createBiquadFilter(), g = audio.createGain();
       f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3800, t + d);
