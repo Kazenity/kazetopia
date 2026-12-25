@@ -2362,7 +2362,7 @@ body.istart #liste > .hbkarte { order: 5; }
 @media (max-width: 520px) { .hbgross { width: 64px; height: 128px; } .hbtitel { font-size: 19px; } .hbmenge { grid-template-columns: 30px 40px 30px; } .hbmenge input { width: 40px; } .hbfigs { grid-template-columns: 1fr 1fr; gap: 8px; } .hbfigbild { height: 64px; } .hbfigbild svg { max-height: 64px; } }
 
 html.hbaktiv, html.hbaktiv body { overflow: hidden; }
-#hbshow { position: fixed; inset: 0; z-index: 10000; background: #05040c; animation: hbein .8s ease; }
+#hbshow { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 10000; background: #05040c; animation: hbein .8s ease; overflow: hidden; touch-action: none; }
 @keyframes hbein { from { opacity: 0; } to { opacity: 1; } }
 #hbshow canvas { position: absolute; inset: 0; display: block; }
 .hbsteuer { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; z-index: 2; }
@@ -7502,7 +7502,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var FARBEN = [[255, 158, 191], [255, 210, 122], [190, 150, 255], [140, 220, 255], [255, 120, 150], [255, 236, 200], [150, 255, 200]];
     var audio = null, tonAn = false;
     function groesse() {
-      dpr = Math.min(handy ? 1.5 : 2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = root.clientWidth || innerWidth; H = root.clientHeight || innerHeight;   // sichtbare Fläche (am iPhone ohne die Safari-Leisten)
       [him, fx, vo].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; });
       hx.setTransform(dpr, 0, 0, dpr, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); v.setTransform(dpr, 0, 0, dpr, 0, 0); himmel();
     }
@@ -7510,16 +7511,22 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var g = hx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05040c'); g.addColorStop(0.6, '#120a22'); g.addColorStop(1, '#2a1238');
       hx.fillStyle = g; hx.fillRect(0, 0, W, H);
       var r = 1; for (var i = 0; i < Math.round(W * H / 5000); i++) { r = (r * 16807) % 2147483647; var sx = (r % 10000) / 10000 * W; r = (r * 16807) % 2147483647; var sy = (r % 10000) / 10000 * H * 0.75; r = (r * 16807) % 2147483647; hx.fillStyle = 'rgba(255,255,255,' + (0.15 + (r % 100) / 160) + ')'; hx.fillRect(sx, sy, 1.2, 1.2); }
-      // Silhouette: Dächer und Torii von Kazetopia
-      hx.fillStyle = '#07040d'; var b = H * 0.93; hx.beginPath(); hx.moveTo(0, H);
-      for (var px = 0; px <= W; px += 40) { var hh = b - (Math.sin(px * 0.013) * 12 + Math.sin(px * 0.031) * 8 + 14); hx.lineTo(px, hh); hx.lineTo(px + 20, hh - 6); }
-      hx.lineTo(W, H); hx.fill();
-      var tx = W * 0.78, ty = b - 30, tw = Math.min(90, W * 0.12);
-      hx.fillRect(tx - tw * 0.38, ty - tw * 0.55, tw * 0.07, tw * 0.75); hx.fillRect(tx + tw * 0.31, ty - tw * 0.55, tw * 0.07, tw * 0.75);
-      hx.beginPath(); hx.moveTo(tx - tw * 0.55, ty - tw * 0.58); hx.quadraticCurveTo(tx, ty - tw * 0.5, tx + tw * 0.62, ty - tw * 0.62); hx.lineTo(tx + tw * 0.6, ty - tw * 0.52); hx.quadraticCurveTo(tx, ty - tw * 0.42, tx - tw * 0.53, ty - tw * 0.48); hx.fill();
-      hx.fillRect(tx - tw * 0.45, ty - tw * 0.4, tw * 0.95, tw * 0.06);
+      // Silhouette: Hügel und ein Torii von Kazetopia – das Torii steht fest auf dem Boden
+      var b = H * (H > W ? 0.9 : 0.93), hs = Math.min(1, H / 700);
+      var huegel = function (px) { return b - (Math.sin(px * 0.011) * 12 + Math.sin(px * 0.027 + 1) * 7 + 16) * hs; };
+      hx.fillStyle = '#07040d'; hx.beginPath(); hx.moveTo(0, H);
+      for (var px = 0; px <= W + 8; px += 8) hx.lineTo(px, huegel(px));
+      hx.lineTo(W, H); hx.closePath(); hx.fill();
+      var tw = Math.max(46, Math.min(96, W * 0.12)), tx = W * (W < 700 ? 0.74 : 0.78), th = tw * 0.82;
+      var p1 = tx - tw * 0.34, p2 = tx + tw * 0.34, boden = Math.max(huegel(p1), huegel(p2)) + 3, oben = boden - th, pfo = tw * 0.075;
+      hx.fillRect(p1 - pfo / 2, oben + th * 0.12, pfo, th * 0.88 + 4); hx.fillRect(p2 - pfo / 2, oben + th * 0.12, pfo, th * 0.88 + 4);   // Pfosten
+      hx.fillRect(tx - tw * 0.44, oben + th * 0.3, tw * 0.88, th * 0.075);   // Nuki (unterer Balken)
+      hx.beginPath(); hx.moveTo(tx - tw * 0.58, oben + th * 0.02); hx.quadraticCurveTo(tx, oben + th * 0.12, tx + tw * 0.58, oben + th * 0.02);   // Kasagi (geschwungener Dachbalken)
+      hx.lineTo(tx + tw * 0.54, oben + th * 0.15); hx.quadraticCurveTo(tx, oben + th * 0.24, tx - tw * 0.54, oben + th * 0.15); hx.closePath(); hx.fill();
+      hx.fillRect(tx - pfo * 0.6, oben + th * 0.15, pfo * 1.2, th * 0.17);   // Gakuzuka (Mittelstück)
     }
     groesse(); addEventListener('resize', groesse);
+    if (window.visualViewport) visualViewport.addEventListener('resize', groesse);
 
     // 🔊 Ton (nur nach Klick) – synthetisch, aber wie echtes Feuerwerk aufgebaut:
     //    Aufstieg = rauschendes Zischen, das nach oben zieht (ab und zu ein Pfeifer) · Knall = tiefer Schlag + Druckwelle,
@@ -7603,7 +7610,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       T.push({ typ: 'auf', art: art, x: xp, y: H * 0.98, zx: xp + zufall(-30, 30), zy: yp, t: 0, d: zufall(0.9, 1.3), opt: opt });
     }
     function explosion(art, xp, yp, opt) {
-      var c = opt.farbe || FARBEN[Math.floor(Math.random() * FARBEN.length)], gr = Math.min(W, H);
+      var c = opt.farbe || FARBEN[Math.floor(Math.random() * FARBEN.length)], gr = H > W ? Math.min(W * 1.2, H * 0.6) : Math.min(W, H);
       var n, s, i, a, sp;
       if (art === 'wunder') {
         knistern(26, xp / W * 2 - 1, 1.6); rieseln(xp / W * 2 - 1, 1.6);
@@ -7711,10 +7718,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     function wirbel() { rakete('wirbel', W / 2, H * 0.38); }
 
     // 🗓️ Ablauf zusammenstellen – feste Zeit-Budgets, damit es bei viel Kauf dichter wird statt endlos (gesamt ca. 90 s)
-    var M = S.menge || {}, plan = [], zeit = 0, gr = Math.min(W, H), eng = W < 700, ablauf = [];
+    var M = S.menge || {}, plan = [], zeit = 0, gr = H > W ? Math.min(W * 1.2, H * 0.6) : Math.min(W, H), eng = W < 700, ablauf = [];
     function bei(t, f) { plan.push({ t: t, f: f }); }
     function teilab(n) { ablauf.push([n, Math.round(zeit * 10) / 10]); }
-    function xr() { return zufall(W * 0.12, W * 0.88); } function yr() { return zufall(H * 0.14, H * 0.42); }
+    function xr() { return zufall(W * 0.12, W * 0.88); } function yr() { return H > W ? zufall(H * 0.12, H * 0.5) : zufall(H * 0.14, H * 0.42); }   // hochkant: den ganzen Himmel nutzen
     var mein = !!opt.mein, meinName = mein && S.leute && S.leute[0] ? (prof(S.leute[0].l).n || S.leute[0].l) : '';
     teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: mein ? 'Das Feuerwerk von ' + meinName : 'Kazetopia Hanabi 2027', x: W / 2, y: H * 0.3, t: 0, d: mein ? 2.8 : 3.6, gross: eng ? 1.05 : (mein ? 1.2 : 1.5), titel: 1 }); });
     zeit = mein ? 2.6 : 3.2;
@@ -7810,7 +7817,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
             grp.forEach(function (p, j) {
               var c = j % spalten, z = Math.floor(j / spalten), zeilen = Math.ceil(sp / spalten);
               var y0 = band ? 0.46 : 0.18, hb2 = 0.18;
-              T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.16 + 0.68 * c / (spalten - 1)) + zufall(-10, 10), y: H * (y0 + (zeilen === 1 ? hb2 / 2 : hb2 * z / Math.max(1, zeilen - 1))) + (sp > 3 && !eng ? (j % 2 ? 12 : -12) : 0), t: 0, d: abstand + 1, gross: gross, gold: gold, steig: 1 });
+              T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.16 + 0.68 * c / (spalten - 1)) + zufall(-10, 10), y: H * (y0 + (zeilen === 1 ? hb2 / 2 : hb2 * z / Math.max(1, zeilen - 1))) + (sp > 3 && !eng ? (j % 2 ? 12 : -12) : 0), t: 0, d: abstand + 0.5, gross: gross, gold: gold, steig: 1 });
             });
             if (gold) rakete('chry', W / 2, H * 0.2, { farbe: [255, 210, 122] });
           });
@@ -7929,7 +7936,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     requestAnimationFrame(schritt);
     return {
-      stopp: function () { laeuft = false; removeEventListener('resize', groesse); try { if (audio) audio.close(); } catch (e) { } },
+      stopp: function () { laeuft = false; removeEventListener('resize', groesse); if (window.visualViewport) visualViewport.removeEventListener('resize', groesse); try { if (audio) audio.close(); } catch (e) { } },
       ton: function () {
         tonAn = !tonAn; if (tonAn && !audio) tonStart(); if (audio && audio.state === 'suspended') audio.resume();
         var b = $('hbton'); if (b) { b.textContent = tonAn ? '🔊 Ton aus' : '🔇 Ton an'; b.setAttribute('aria-pressed', tonAn ? 'true' : 'false'); }
