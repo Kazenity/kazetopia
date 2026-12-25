@@ -2373,6 +2373,8 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 .hbende span { font-size: 15px; color: #f2d9ff; } .hbende div { display: flex; gap: 8px; margin-top: 6px; }
 .hbende .vbtn { color: #f6ecf6; border-color: rgba(255,255,255,.4); padding: 9px 16px; font-size: 13.5px; }
 @media (prefers-reduced-motion: reduce) { .hblicht, .hbwelle, .hbgross.auf .hblat { animation: none; } #hbshow, .hbende { animation: none; } }
+.hbtestbox div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hbdemo { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; z-index: 2; font-size: 12px; font-weight: 700; color: #f2d9ff; background: rgba(20,12,30,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: 7px 12px; max-width: calc(100% - 190px); }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7314,7 +7316,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (meldung) h += meldung;
     if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um Feuerwerk zu kaufen. <button class="vtw tw" id="hblogin">Anmelden</button></div>';
     else h += hbMeinRang();
-    if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau nur für dich · gekauft werden kann ab dem 27.12. um 0 Uhr.' + (hb.admin ? ' <button class="vbtn" id="hbtest">Show testen</button>' : '') + '</div>';
+    if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau nur für dich · gekauft werden kann ab dem 27.12. um 0 Uhr.</div>';
+    if (hb.admin) h += '<div class="advinfo hbtestbox">🧪 <b>Show testen</b> (nur du siehst das)<div><button class="vbtn gold" id="hbtestdemo">Beispiel: 10 Käufer mit allem</button><button class="vbtn" id="hbtest">Echter Stand</button></div></div>';
     h += '<div class="hbtabs" role="tablist">' + [['feuer', '🎆 Feuerwerk'], ['fig', '🐉 Figuren'], ['text', '✍️ Himmelsschrift']].map(function (x) { return '<button role="tab" data-hbtab="' + x[0] + '" class="' + (hbTab === x[0] ? 'an' : '') + '"><span>' + x[1].split(' ')[0] + '</span>' + x[1].split(' ').slice(1).join(' ') + '</button>'; }).join('') + '</div>';
     h += '<div class="hbpan">';
     if (hbTab === 'feuer') {
@@ -7363,6 +7366,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var el = $('hbinh'); if (!el) return;
     if ($('hblogin')) $('hblogin').onclick = einloggenFragen;
     if ($('hbtest')) $('hbtest').onclick = function () { hbShow({ test: true }); };
+    if ($('hbtestdemo')) $('hbtestdemo').onclick = function () { hbShow({ test: true, demo: true }); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbtab]'), function (b) { b.onclick = function () { hbTab = b.getAttribute('data-hbtab'); hbFrage = false; hbZeigen(); }; });
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbm]'), function (b) {
       b.onclick = function () { var k = b.getAttribute('data-hbm'); hbKorb[k] = Math.max(0, Math.min(100, (hbKorb[k] || 0) + (+b.getAttribute('data-d')))); hbFrage = false; hbZeigen(); };
@@ -7437,16 +7441,16 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function hbShow(opt) {
     opt = opt || {};
     if (hbS) return;
-    try { localStorage.setItem('kz_hb_gesehen', '1'); } catch (e) { }
+    if (!opt.test) { try { localStorage.setItem('kz_hb_gesehen', '1'); } catch (e) { } }
     var ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     var d = document.createElement('div'); d.id = 'hbshow'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Neujahrsfeuerwerk');
-    d.innerHTML = '<canvas id="hbhim"></canvas><canvas id="hbfx"></canvas><canvas id="hbvorn"></canvas><div class="hbsteuer"><button id="hbton" aria-pressed="false">🔇 Ton an</button><button id="hbzu" aria-label="Schließen">✕</button></div><div class="hbende" id="hbende" hidden></div>';
+    d.innerHTML = '<canvas id="hbhim"></canvas><canvas id="hbfx"></canvas><canvas id="hbvorn"></canvas><div class="hbsteuer"><button id="hbton" aria-pressed="false">🔇 Ton an</button><button id="hbzu" aria-label="Schließen">✕</button></div><div class="hbende" id="hbende" hidden></div>' + (opt.demo ? '<div class="hbdemo">Testlauf mit Beispieldaten · nichts davon wurde gekauft</div>' : '');
     document.body.appendChild(d); document.documentElement.classList.add('hbaktiv');
     Promise.all([hbLaden(), hbFiguren()]).then(function () {
       if (!document.getElementById('hbshow')) return;
-      var S = hb && hb.show;
+      var S = opt.demo ? hbDemo() : hb && hb.show;
       if (!S) { hbShowZu(); return; }
-      hbS = hbMotor(d, S, +hb.topf || 0, ruhig, !!opt.test);
+      hbS = hbMotor(d, S, opt.demo ? 800000 : +hb.topf || 0, ruhig, opt);
     });
     $('hbzu').onclick = hbShowZu;
     $('hbton').onclick = function () { if (hbS) hbS.ton(); };
@@ -7459,7 +7463,20 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     document.removeEventListener('keydown', hbEsc);
   }
 
-  function hbMotor(root, S, topf, ruhig, test) {
+  // 🧪 Beispiel für den Testlauf: 10 Leute aus der Community mit allem, was es gibt
+  function hbDemo() {
+    var n = [], wt = (daten && daten.watchtime) || [];
+    wt.forEach(function (x) { var l = String(x.n || '').toLowerCase(); if (l && l !== 'kazenity' && n.indexOf(l) < 0 && n.length < 10) n.push(l); });
+    ['gojynku', 'saberzx', 'biene289', 'joe3000', 'jumpforce777', 'zahmeskaetzchen', 'geonwoo707', 'graf4202', 'evalyn_bloom', 'tokeiyoo'].forEach(function (l) { if (n.length < 10 && n.indexOf(l) < 0) n.push(l); });
+    return {
+      leute: n.map(function (l, i) { return { l: l, r: i < 2 ? 3 : i < 5 ? 2 : 1 }; }),
+      menge: { wunder: 30, rakete: 50, sakura: 10, chry: 8, mond: 4 },
+      mond: [{ l: n[0], n: 2 }, { l: n[1], n: 1 }, { l: n[3], n: 1 }],
+      figuren: [{ l: n[0], a: 'ryu' }, { l: n[1], a: 'ryu' }, { l: n[2], a: 'ryu' }, { l: n[1], a: 'tiger' }, { l: n[4], a: 'tiger' }, { l: n[0], a: 'koi' }, { l: n[5], a: 'koi' }, { l: n[3], a: 'kitsune' }],
+      texte: [{ l: n[0], text: 'Frohes neues Jahr' }, { l: n[1], text: "Kaze's Family" }, { l: n[2], text: 'Auf ein tolles 2027' }]
+    };
+  }
+  function hbMotor(root, S, topf, ruhig, opt) {
     var him = $('hbhim'), fx = $('hbfx'), vo = $('hbvorn'), hx = him.getContext('2d'), x = fx.getContext('2d'), v = vo.getContext('2d');
     var W, H, dpr, P = [], T = [], laeuft = true, t0 = performance.now(), last = t0, langsam = 0;
     var handy = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
@@ -7486,28 +7503,77 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     groesse(); addEventListener('resize', groesse);
 
-    // 🔊 Ton (nur nach Klick): Knall, Pfeifen, Knistern – alles synthetisch
+    // 🔊 Ton (nur nach Klick) – synthetisch, aber wie echtes Feuerwerk aufgebaut:
+    //    Aufstieg = rauschendes Zischen, das nach oben zieht (ab und zu ein Pfeifer) · Knall = tiefer Schlag + Druckwelle,
+    //    leicht verzögert wie aus der Ferne, mit Hall über der Stadt · danach Knistern aus vielen kleinen Einzelknallern.
+    var tonSperre = 0;
     function tonStart() {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; return; }
-      var len = audio.sampleRate, buf = audio.createBuffer(1, len, audio.sampleRate), dd = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
-      audio.rausch = buf; audio.master = audio.createGain(); audio.master.gain.value = 0.55; audio.master.connect(audio.destination);
+      var sr = audio.sampleRate, len = sr * 2, buf = audio.createBuffer(1, len, sr), dd = buf.getChannelData(0), i, c;
+      for (i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+      audio.rausch = buf;
+      // Hall: 2,8 s abklingendes Stereo-Rauschen als Raum (Häuserschluchten von Kazetopia)
+      var ir = audio.createBuffer(2, Math.round(sr * 2.8), sr);
+      for (c = 0; c < 2; c++) { var d2 = ir.getChannelData(c); for (i = 0; i < d2.length; i++) { var tt = i / sr; d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - tt / 2.8, 3.2) * (tt < 0.012 ? tt / 0.012 : 1); } }
+      audio.hall = audio.createConvolver(); audio.hall.buffer = ir;
+      audio.komp = audio.createDynamicsCompressor(); audio.komp.threshold.value = -16; audio.komp.ratio.value = 6; audio.komp.attack.value = 0.003; audio.komp.release.value = 0.25;
+      audio.master = audio.createGain(); audio.master.gain.value = 0.9;
+      audio.nass = audio.createGain(); audio.nass.gain.value = 0.55;
+      audio.hall.connect(audio.nass); audio.nass.connect(audio.komp); audio.master.connect(audio.komp); audio.komp.connect(audio.destination);
     }
+    function ausgang(node, pan, hall) {   // trocken + Hall, im Stereobild dort, wo es knallt
+      var p = audio.createStereoPanner ? audio.createStereoPanner() : null, ziel = node;
+      if (p) { p.pan.value = Math.max(-0.9, Math.min(0.9, pan || 0)); node.connect(p); ziel = p; }
+      ziel.connect(audio.master); if (hall) { var h = audio.createGain(); h.gain.value = hall; ziel.connect(h); h.connect(audio.hall); }
+    }
+    function rauschen(t, dauer) { var s = audio.createBufferSource(); s.buffer = audio.rausch; s.start(t, Math.random() * 1.2, dauer); return s; }
     function knall(staerke, pan) {
-      if (!tonAn || !audio) return; var t = audio.currentTime, s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), p = audio.createStereoPanner ? audio.createStereoPanner() : null;
-      s.buffer = audio.rausch; f.type = 'lowpass'; f.frequency.setValueAtTime(900 + 600 * staerke, t); f.frequency.exponentialRampToValueAtTime(120, t + 1.2);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35 * staerke, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 + staerke * 0.8);
-      s.connect(f); f.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(audio.master); } else g.connect(audio.master);
-      s.start(t, Math.random() * 0.5, 2.2);
+      if (!tonAn || !audio) return;
+      var jetzt = audio.currentTime; if (jetzt < tonSperre) staerke *= 0.55; tonSperre = jetzt + 0.08;   // viele gleichzeitig → nicht übersteuern
+      var t = jetzt + 0.06 + Math.random() * 0.12 + (1 - staerke) * 0.15;   // Schall kommt kurz nach dem Licht
+      // 1) tiefer Schlag
+      var o = audio.createOscillator(), og = audio.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(95 + 40 * Math.random(), t); o.frequency.exponentialRampToValueAtTime(34, t + 0.35);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.85 * staerke, t + 0.008); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.55 + staerke * 0.35);
+      o.connect(og); ausgang(og, pan * 0.5, 0.35); o.start(t); o.stop(t + 1.2);
+      // 2) Druckwelle: Rauschen, das schnell dumpf wird
+      var r = rauschen(t, 2.2), f = audio.createBiquadFilter(), g = audio.createGain();
+      f.type = 'lowpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(3200 + 2400 * staerke, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.9);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7 * staerke, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1 + staerke * 0.8);
+      r.connect(f); f.connect(g); ausgang(g, pan, 0.8);
+      // 3) Echo von den Häusern
+      var e = rauschen(t + 0.22 + Math.random() * 0.1, 1.2), ef = audio.createBiquadFilter(), eg = audio.createGain();
+      ef.type = 'lowpass'; ef.frequency.value = 700; eg.gain.setValueAtTime(0.0001, t + 0.22); eg.gain.exponentialRampToValueAtTime(0.16 * staerke, t + 0.26); eg.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      e.connect(ef); ef.connect(eg); ausgang(eg, -pan, 0.6);
     }
-    function knistern(n) {
-      if (!tonAn || !audio) return; var t = audio.currentTime;
-      for (var i = 0; i < n; i++) { var s = audio.createBufferSource(), g = audio.createGain(), f = audio.createBiquadFilter(), tt = t + 0.15 + Math.random() * 1.1; s.buffer = audio.rausch; f.type = 'highpass'; f.frequency.value = 3000; g.gain.setValueAtTime(0.06 + Math.random() * 0.05, tt); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.03); s.connect(f); f.connect(g); g.connect(audio.master); s.start(tt, Math.random() * 0.8, 0.04); }
+    function knistern(n, pan, dauer) {
+      if (!tonAn || !audio) return; var t0a = audio.currentTime + 0.35;
+      for (var i = 0; i < n; i++) {
+        var tt = t0a + Math.pow(Math.random(), 0.7) * (dauer || 1.4), s = rauschen(tt, 0.03), f = audio.createBiquadFilter(), g = audio.createGain();
+        f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 4500; f.Q.value = 1.2;
+        g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.08 + Math.random() * 0.14, tt + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.012 + Math.random() * 0.02);
+        s.connect(f); f.connect(g); ausgang(g, (pan || 0) + (Math.random() - 0.5) * 0.5, 0.25);
+      }
     }
-    function pfeifen() {
-      if (!tonAn || !audio) return; var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(700 + Math.random() * 300, t); o.frequency.exponentialRampToValueAtTime(1900 + Math.random() * 600, t + 0.9);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95); o.connect(g); g.connect(audio.master); o.start(t); o.stop(t + 1);
+    function rieseln(pan, dauer) {   // Goldregen / Mondfächer: leises, langes Zischen
+      if (!tonAn || !audio) return; var t = audio.currentTime + 0.3, r = rauschen(t, dauer + 0.3), f = audio.createBiquadFilter(), g = audio.createGain();
+      f.type = 'highpass'; f.frequency.value = 2500; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+      r.connect(f); f.connect(g); ausgang(g, pan, 0.4);
+    }
+    function pfeifen(pan) {
+      if (!tonAn || !audio) return; var t = audio.currentTime, d = 1.05;
+      // rauschendes Zischen, das beim Aufsteigen heller wird
+      var r = rauschen(t, d + 0.1), f = audio.createBiquadFilter(), g = audio.createGain();
+      f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3800, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.08); g.gain.linearRampToValueAtTime(0.03, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05);
+      r.connect(f); f.connect(g); ausgang(g, pan, 0.2);
+      if (Math.random() < 0.25) {   // ab und zu ein echter Pfeifer
+        var o = audio.createOscillator(), og = audio.createGain(), lfo = audio.createOscillator(), lg = audio.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(1500 + Math.random() * 500, t); o.frequency.exponentialRampToValueAtTime(3200 + Math.random() * 900, t + d);
+        lfo.frequency.value = 18; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+        og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.022, t + 0.1); og.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(og); ausgang(og, pan, 0.3); o.start(t); lfo.start(t); o.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
+      }
     }
 
     function farbe(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')'; }
@@ -7515,16 +7581,16 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     function zufall(a, b) { return a + Math.random() * (b - a); }
     // 🚀 Aufstieg, dann Explosion
     function rakete(art, xp, yp, opt) {
-      opt = opt || {}; pfeifen();
+      opt = opt || {}; pfeifen(xp / W * 2 - 1);
       T.push({ typ: 'auf', art: art, x: xp, y: H * 0.98, zx: xp + zufall(-30, 30), zy: yp, t: 0, d: zufall(0.9, 1.3), opt: opt });
     }
     function explosion(art, xp, yp, opt) {
       var c = opt.farbe || FARBEN[Math.floor(Math.random() * FARBEN.length)], gr = Math.min(W, H);
       var n, s, i, a, sp;
       if (art === 'wunder') {
-        knistern(10);
+        knistern(26, xp / W * 2 - 1, 1.6); rieseln(xp / W * 2 - 1, 1.6);
         for (i = 0; i < 46 * faktor; i++) { a = Math.random() * 6.283; sp = zufall(0.4, 1) * gr * 0.0035; teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 220, 140], gr: 0.025, dr: 0.965, max: zufall(1, 1.8), fl: 1, s: 1.4 }); }
-        knall(0.35, xp / W * 2 - 1);
+        knall(0.3, xp / W * 2 - 1);
       } else if (art === 'rakete') {
         n = Math.round(80 * faktor); s = gr * zufall(0.0055, 0.0075);
         for (i = 0; i < n; i++) { a = i / n * 6.283; sp = s * zufall(0.85, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: c, gr: 0.035, dr: 0.972, max: zufall(1.2, 1.7), s: 2 }); }
@@ -7538,11 +7604,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       } else if (art === 'chry') {
         n = Math.round(150 * faktor); s = gr * zufall(0.0075, 0.009);
         for (i = 0; i < n; i++) { a = i / n * 6.283 + zufall(-0.02, 0.02); sp = s * zufall(0.9, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: opt.farbe || [255, 200, 110], c2: [255, 120, 150], gr: 0.03, dr: 0.978, max: zufall(2, 2.6), s: 1.8, sp: 1 }); }
-        knall(0.85, xp / W * 2 - 1); knistern(6);
+        knall(0.85, xp / W * 2 - 1); knistern(18, xp / W * 2 - 1, 2);
       } else if (art === 'mond') {
         n = Math.round(190 * faktor); s = gr * 0.0095;
         for (i = 0; i < n; i++) { a = i / n * 6.283; sp = s * zufall(0.75, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 214, 130], gr: 0.022, dr: 0.982, max: zufall(3, 3.8), s: 1.8, sp: 1, wd: 1 }, 1); }
-        knall(1, xp / W * 2 - 1); knistern(14);
+        knall(1, xp / W * 2 - 1); knistern(30, xp / W * 2 - 1, 2.6); rieseln(xp / W * 2 - 1, 3.4);
         if (opt.name) T.push({ typ: 'name', text: opt.name, x: xp, y: yp + gr * 0.2, t: 0, d: 3.6, gross: 1.1, gold: 1 });
       } else if (art === 'herz') {
         for (i = 0; i < 120; i++) { a = i / 120 * 6.283; var hx2 = 16 * Math.pow(Math.sin(a), 3), hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); teil({ x: xp, y: yp, vx: hx2 * gr * 0.00042, vy: hy * gr * 0.00042, c: [255, 110, 160], gr: 0.006, dr: 0.958, max: 2.2, s: 2.4 }); }
@@ -7566,19 +7632,20 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     // 🐉 Himmelsfiguren: Funken fahren die Umrisse nach, während die Figur über den Himmel zieht
     function figur(k, namen) {
       var F = hbFigD && hbFigD[k]; if (!F) return;
-      var hoch = k === 'koi', breite = hoch ? Math.min(W * 0.36, H * 0.27) : Math.min(W * (W < 700 ? 0.86 : 0.6), H * 1.0), sk = breite / (hoch ? F.w : 1);
+      var hoch = k === 'koi', breite = hoch ? Math.min(W * 0.36, H * 0.27) : Math.min(W * (W < 700 ? 0.86 : k === 'ryu' ? 0.62 : 0.5), H * 1.0), sk = breite / (hoch ? F.w : 1);
       var linien = F.linien.map(function (l) { return l.map(function (q) { return [q[0] * sk, q[1] * sk]; }); });
       var dichte = [];   // gleichmäßig verteilte Punkte für das Glitzern
       linien.forEach(function (l) { for (var i = 1; i < l.length; i++) { var dx = l[i][0] - l[i - 1][0], dy = l[i][1] - l[i - 1][1], n = Math.max(1, Math.round(Math.hypot(dx, dy) / 9)); for (var j = 0; j < n; j++) dichte.push([l[i - 1][0] + dx * j / n, l[i - 1][1] + dy * j / n]); } });
-      T.push({ typ: 'fig', k: k, linien: linien, dichte: dichte, bw: F.w * sk, bh: F.h * sk, t: 0, d: k === 'ryu' ? 9 : 7.5, namen: namen });
+      T.push({ typ: 'fig', k: k, linien: linien, dichte: dichte, bw: F.w * sk, bh: F.h * sk, t: 0, d: k === 'ryu' ? 8.5 : 7.5, namen: namen });
       knall(0.5, 0);
     }
-    function figurPos(f, k) {   // Bahn je Figur
+    function figurPos(f, k) {   // Bahn je Figur – immer ganz im Bild: einzeichnen, ziehen, zerfallen
       var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      if (f.k === 'koi') return [W / 2 - f.bw / 2 + Math.sin(k * 6) * W * 0.05, H * 1.0 - (H * 0.95 + f.bh) * e * 0.85];
-      if (f.k === 'tiger') return [-f.bw + (W + f.bw * 1.6) * e, H * 0.5 - Math.sin(k * Math.PI) * H * 0.25 - f.bh / 2];
-      if (f.k === 'kitsune') return [-f.bw + (W + f.bw * 1.4) * e, H * 0.52 - f.bh / 2 + Math.sin(k * 14) * 6];
-      return [-f.bw + (W + f.bw * 1.5) * e, H * 0.38 - f.bh / 2 + Math.sin(k * 7) * H * 0.04];
+      function von(a, b) { return b < a ? (a + b) / 2 : a + (b - a) * e; }
+      if (f.k === 'koi') return [W / 2 - f.bw / 2 + Math.sin(k * 5) * W * 0.03, Math.max(H * 0.04, von(H * 0.6 - f.bh / 2, H * 0.32 - f.bh / 2))];
+      if (f.k === 'tiger') return [von(W * 0.04, W * 0.96 - f.bw), H * 0.48 - f.bh / 2 - Math.sin(k * Math.PI) * H * 0.1];
+      if (f.k === 'kitsune') return [von(W * 0.04, W * 0.96 - f.bw), H * 0.5 - f.bh / 2 + Math.abs(Math.sin(k * 16)) * -5];
+      return [von(Math.max(W * 0.03, W * 0.5 - f.bw * 0.6), Math.min(W * 0.97 - f.bw, W * 0.5 - f.bw * 0.4)), H * 0.36 - f.bh / 2 + Math.sin(k * 6) * H * 0.03];
     }
     // ✨ Etappen-Extras
     function sakuraRegen(d) { T.push({ typ: 'regen', t: 0, d: d }); }
@@ -7598,7 +7665,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     Object.keys(anz).forEach(function (k) { for (var i = 0; i < anz[k]; i++) liste.push(k); });
     while (liste.length < 30) liste.push(liste.length % 3 ? 'rakete' : 'wunder');   // Grundfeuerwerk: auch bei wenig Käufen ein voller Himmel
     liste.sort(function (a, b) { var o = { wunder: 0, rakete: 1, sakura: 2, chry: 3 }; return o[a] - o[b] + (Math.random() - 0.5) * 2.2; });
-    var haupt = Math.max(16, Math.min(26, liste.length * 0.42));
+    var haupt = Math.max(16, Math.min(24, liste.length * 0.42));
     liste.forEach(function (k, i) {
       var tt = zeit + haupt * Math.pow(i / liste.length, 0.92);
       if (k === 'sakura') { var bx = zufall(W * 0.25, W * 0.75); for (var j = 0; j < 5; j++) (function (j, bx) { bei(tt + j * 0.28, function () { rakete('sakura', bx + (j - 2) * W * (eng ? 0.1 : 0.06), yr()); }); })(j, bx); }
@@ -7619,8 +7686,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var figs = ['ryu', 'tiger', 'koi', 'kitsune'].filter(function (k) { return proArt[k]; });
     if (figs.length && hbFigD) {
       teilab('figuren');
-      figs.forEach(function (k, i) { bei(zeit + i * 4.6, function () { figur(k, proArt[k]); }); });
-      zeit += (figs.length - 1) * 4.6 + 8.5;
+      figs.forEach(function (k, i) { bei(zeit + i * 6, function () { figur(k, proArt[k]); }); });
+      zeit += (figs.length - 1) * 6 + 8.5;
     }
     // Himmelsschrift: jeder bezahlte Text erscheint – bei vielen drei gleichzeitig
     var TX = S.texte || [];
@@ -7652,17 +7719,19 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var pw = [eng ? 5 : 8, eng ? 3 : 4, eng ? 2 : 2], ab = [2.1, 2.4, 2.8];
     var dauerN = function () { return Math.ceil(r1.length / pw[0]) * ab[0] + Math.ceil(r2.length / pw[1]) * ab[1] + Math.ceil(r3.length / pw[2]) * ab[2]; };
     while (dauerN() > 24 && pw[0] < 16) { pw[0]++; if (dauerN() > 24) pw[1]++; if (dauerN() > 24 && pw[2] < 4) pw[2]++; }
+    var wNr = 0;
     function welle(arr, gross, gold, proWelle, abstand) {
-      for (var w = 0; w < arr.length; w += proWelle) (function (grp, tt) {
+      for (var w = 0; w < arr.length; w += proWelle) (function (grp, tt, band) {
         bei(tt, function () {
           var sp = grp.length, spalten = eng ? Math.min(2, sp) : sp;
           grp.forEach(function (p, j) {
             var c = j % spalten, z = Math.floor(j / spalten), zeilen = Math.ceil(sp / spalten);
-            T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.14 + 0.72 * c / (spalten - 1)) + zufall(-14, 14), y: H * (zeilen === 1 ? zufall(0.26, 0.5) : 0.2 + 0.42 * z / Math.max(1, zeilen - 1)) + (eng ? 0 : zufall(-30, 30)), t: 0, d: abstand + 1.4, gross: gross, gold: gold, steig: 1 });
+            var y0 = band ? 0.46 : 0.18, hb2 = 0.18;
+            T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.16 + 0.68 * c / (spalten - 1)) + zufall(-10, 10), y: H * (y0 + (zeilen === 1 ? hb2 / 2 : hb2 * z / Math.max(1, zeilen - 1))) + (sp > 3 && !eng ? (j % 2 ? 12 : -12) : 0), t: 0, d: abstand + 1, gross: gross, gold: gold, steig: 1 });
           });
           if (gold) rakete('chry', W / 2, H * 0.2, { farbe: [255, 210, 122] });
         });
-      })(arr.slice(w, w + proWelle), zeit + (w / proWelle) * abstand);
+      })(arr.slice(w, w + proWelle), zeit + (w / proWelle) * abstand, (wNr++) % 2);
       zeit += Math.ceil(arr.length / proWelle) * abstand;
     }
     welle(r1, eng ? 0.7 : 0.62, 0, pw[0], ab[0]); welle(r2, eng ? 0.95 : 0.9, 0, pw[1], ab[1]); welle(r3, eng ? 1.1 : 1.2, 1, pw[2], ab[2]);
@@ -7702,7 +7771,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           return k < 1;
         }
         if (o.typ === 'fig') {
-          var pos = figurPos(o, k), rev = Math.min(1, k / 0.35), aus = k > 0.82 ? (1 - k) / 0.18 : 1;
+          var pos = figurPos(o, k), rev = Math.min(1, k / 0.28), aus = k > 0.86 ? (1 - k) / 0.14 : 1;
           v.save(); v.translate(pos[0], pos[1]); v.lineCap = 'round'; v.lineJoin = 'round'; v.globalCompositeOperation = 'lighter';
           var bis = Math.floor(o.linien.length * rev), fc = o.k === 'koi' ? '255,170,150' : o.k === 'kitsune' ? '255,200,150' : o.k === 'tiger' ? '255,190,110' : '255,214,140';
           [[5, 0.12], [2.6, 0.22], [1.3, 0.95]].forEach(function (st) {
@@ -7713,9 +7782,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           var glitz = Math.round(3 * faktor * k60);
           for (var g2 = 0; g2 < glitz; g2++) { var q = o.dichte[Math.floor(Math.random() * o.dichte.length * rev)]; if (q) teil({ x: pos[0] + q[0], y: pos[1] + q[1], vx: zufall(-0.4, 0.4), vy: zufall(-0.2, 0.6), c: [255, 230, 170], gr: 0.01, dr: 0.95, max: 0.7, s: 1.4 }); }
           if (o.namen && o.namen.length && rev >= 1) {
-            v.save(); v.font = '700 ' + Math.max(12, Math.min(18, W / 50)) + 'px system-ui, sans-serif'; v.textBaseline = 'middle'; v.shadowColor = 'rgba(255,200,120,.9)'; v.shadowBlur = 10; v.fillStyle = 'rgba(255,236,200,' + aus.toFixed(3) + ')';
+            v.save(); v.font = '700 ' + Math.max(14, Math.min(21, W / 44)) + 'px system-ui, sans-serif'; v.textBaseline = 'middle'; v.shadowColor = 'rgba(255,200,120,.9)'; v.shadowBlur = 10; v.fillStyle = 'rgba(255,236,200,' + aus.toFixed(3) + ')';
             var spur = { ryu: '🐉 ', tiger: '🐯 ', koi: '🎏 ', kitsune: '🦊 ' }[o.k] + o.namen.slice(0, 12).join(' · ') + (o.namen.length > 12 ? ' · +' + (o.namen.length - 12) : '');
-            if (o.k === 'koi') { v.textAlign = 'center'; v.fillText(spur, pos[0] + o.bw / 2, pos[1] + o.bh + 22); } else { v.textAlign = 'right'; v.fillText(spur, pos[0] + o.bw * 0.05, pos[1] + o.bh * 0.62); }
+            v.textAlign = 'center'; var sw = v.measureText(spur).width, sxp = Math.max(sw / 2 + 10, Math.min(W - sw / 2 - 10, pos[0] + o.bw / 2)); v.fillText(spur, sxp, Math.min(H * 0.9, pos[1] + o.bh + 22));
             v.restore();
           }
           if (k >= 1) { o.dichte.forEach(function (q, i) { if (i % 5 === 0) teil({ x: pos[0] + q[0], y: pos[1] + q[1], vx: zufall(-0.6, 0.6), vy: zufall(-0.6, 0.4), c: [255, 214, 140], gr: 0.03, dr: 0.97, max: zufall(0.8, 1.5), s: 1.5 }); }); return false; }
@@ -7750,7 +7819,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     function fertig() {
       laeuft = false; var e = $('hbende'); if (!e) return;
       e.innerHTML = '<b>Frohes neues Jahr 2027! 🎆</b><span>Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div><button class="vbtn gold" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
-      e.hidden = false; $('hbnochmal').onclick = function () { hbShowZu(); setTimeout(function () { hbShow({ test: test }); }, 60); }; $('hbfertig').onclick = hbShowZu;
+      e.hidden = false; $('hbnochmal').onclick = function () { hbShowZu(); setTimeout(function () { hbShow(opt); }, 60); }; $('hbfertig').onclick = hbShowZu;
     }
     requestAnimationFrame(schritt);
     return {
@@ -8646,13 +8715,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       Promise.all([rpc('admin_hanabi_texte'), rpc('hanabi_status')]).then(function (r) {
         var L = r[0] || [], St = r[1] || {}, of = L.filter(function (x) { return x.status === 'offen'; });
         var h = '<div class="sbox"><h3>🎆 Hanabi 2027</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
-          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmtest">Show jetzt testen</button></div>';
+          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
         h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
           return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span> · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
             (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
         }).join('') || '<p class="leise">Noch keine eigenen Texte.</p>') + '<p class="leise">Ablehnen gibt der Person die ' + zahl((St.preise || {}).eigen || 75000) + ' Zeni automatisch zurück. Vorlagen brauchen keine Freigabe.</p></div>';
         $('adm').innerHTML = h;
         $('hbadmtest').onclick = function () { hbShow({ test: true }); };
+        $('hbadmdemo').onclick = function () { hbShow({ test: true, demo: true }); };
         Array.prototype.forEach.call(document.querySelectorAll('#adm [data-hbok],#adm [data-hbnein]'), function (b) {
           b.onclick = function () { var ok = b.hasAttribute('data-hbok'), l = b.getAttribute(ok ? 'data-hbok' : 'data-hbnein'); b.disabled = true; rpc('admin_hanabi_text_setzen', { p_login: l, p_status: ok ? 'frei' : 'abgelehnt' }).then(function () { hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
         });
