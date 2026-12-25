@@ -2383,6 +2383,7 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 .hbende.mitrede .hbspaet { opacity: 0; pointer-events: none; animation: hbredein 1s ease 9s forwards; }
 @keyframes hbredein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; pointer-events: auto; } }
 @media (prefers-reduced-motion: reduce) { .hbrede, .hbunter, .hbende.mitrede .hbdank, .hbende.mitrede .hbspaet { animation-duration: .01s; } }
+.hbcount { font-family: var(--disp); font-size: 26px; color: #ffc46b; margin: 6px 0 2px; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,170,80,.5); }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7245,6 +7246,26 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var std = Math.floor(ms / 36e5); if (std >= 48) return 'noch ' + Math.ceil(ms / 864e5) + ' Tage';
     if (std >= 1) return 'noch ' + std + ' Std.'; return 'noch ' + Math.max(1, Math.ceil(ms / 6e4)) + ' Min.';
   }
+  function hbCountText() { var ms = Math.max(0, HB_ENDE.getTime() - Date.now()), m = Math.floor(ms / 6e4), s2 = Math.floor(ms / 1000) % 60; return 'noch ' + m + ':' + (s2 < 10 ? '0' : '') + s2; }
+  // 🕛 Wer um Mitternacht auf der Seite ist, bekommt das Feuerwerk automatisch – mit Countdown in der letzten Stunde
+  var hbMitternachtLaeuft = false;
+  function hbMitternacht() {
+    if (hbMitternachtLaeuft) return; hbMitternachtLaeuft = true; var versuche = 0;
+    (function nochmal() {
+      hbLaedt = null;
+      hbLaden().then(function () {
+        if (hb && hb.phase === 'show' && hb.show) { if (!hbS && !document.hidden) hbShow(); if (daten && reiter === 'start') zeigen(); }
+        else if (++versuche < 30) setTimeout(nochmal, 4000);
+      });
+    })();
+  }
+  setInterval(function () {
+    if (!hbRelevant()) return;
+    var ms = HB_ENDE.getTime() - Date.now(), el = $('hbcount');
+    if (el) el.textContent = hbCountText();
+    if (ms <= 0 && ms > -15 * 60e3 && hbPhase() !== 'show' && !hbMitternachtLaeuft) hbMitternacht();
+    if (ms > 0 && ms < 3600e3 && !el && hb && hbPhase() === 'verkauf' && daten && reiter === 'start' && !hbS && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen();
+  }, 1000);
   function hbFuell() { return hb ? Math.max(0, Math.min(1, (+hb.topf || 0) / 750000)) : 0; }
 
   // 🏮 Laterne (Umriss aus Gemini, nachgezeichnet) – füllt sich von unten mit Licht
@@ -7290,6 +7311,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       u = 'Neujahrsfeuerwerk · ' + (ph === 'vor' ? 'Vorschau für dich, startet am 27.12.' : (hb.anzahl ? hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' dabei · ' : '') + hbRestText());
       k = ph === 'vor' ? 'Vorschau ›' : 'Mitmachen ›'; neu = ph === 'verkauf';
       mitte = hbLeiste() + hbZuletzt();
+      if (ph === 'verkauf' && HB_ENDE.getTime() - Date.now() < 3600e3) { t = '🎆 Gleich geht’s los'; mitte = '<div class="hbcount" id="hbcount">' + hbCountText() + '</div>' + mitte; u = 'Bleib auf der Seite · um 0 Uhr startet euer Feuerwerk hier'; }
     }
     return '<div class="sbox hbkarte' + (neu ? ' neu' : '') + '" data-hb="1"><div class="hbkz"><span class="hbmini">' + hbLaterne(hbFuell(), 'klein') + '</span><div class="hbtx"><b>' + t + '</b><small>' + u + '</small>' + mitte + '</div><button class="vbtn" data-hb="1">' + k + '</button></div></div>';
   }
