@@ -2375,6 +2375,7 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .hblicht, .hbwelle, .hbgross.auf .hblat { animation: none; } #hbshow, .hbende { animation: none; } }
 .hbtestbox div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .hbdemo { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; z-index: 2; font-size: 12px; font-weight: 700; color: #f2d9ff; background: rgba(20,12,30,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: 7px 12px; max-width: calc(100% - 190px); }
+.hbkarte .hbmeinbtn { margin-top: 8px; background: color-mix(in srgb, #ffc46b 16%, transparent); }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7274,6 +7275,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (ph === 'show') {
       if (!hb.show) return '';
       t = '🎆 Euer Neujahrsfeuerwerk'; u = (hb.anzahl || 0) + ' Feuerwerker · ' + zahl(hb.topf || 0) + ' Zeni am Himmel · bis 6. Januar'; k = 'Ansehen ›'; neu = true;
+      if (hbHatMein()) mitte = '<button class="vbtn hbmeinbtn" data-hbmein="1">🎆 Mein Feuerwerk</button>';
     } else {
       t = '🎆 Hanabi 2027';
       u = 'Neujahrsfeuerwerk · ' + (ph === 'vor' ? 'Vorschau für dich, startet am 27.12.' : (hb.anzahl ? hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' dabei · ' : '') + hbRestText());
@@ -7317,7 +7319,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um Feuerwerk zu kaufen. <button class="vtw tw" id="hblogin">Anmelden</button></div>';
     else h += hbMeinRang();
     if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau nur für dich · gekauft werden kann ab dem 27.12. um 0 Uhr.</div>';
-    if (hb.admin) h += '<div class="advinfo hbtestbox">🧪 <b>Show testen</b> (nur du siehst das)<div><button class="vbtn gold" id="hbtestdemo">Beispiel: 10 Käufer mit allem</button><button class="vbtn" id="hbtest">Echter Stand</button></div></div>';
+    if (hb.admin) h += '<div class="advinfo hbtestbox">🧪 <b>Show testen</b> (nur du siehst das)<div><button class="vbtn gold" id="hbtestdemo">Beispiel: 10 Käufer mit allem</button><button class="vbtn" id="hbtestmein">Beispiel: Mein Feuerwerk</button><button class="vbtn" id="hbtest">Echter Stand</button></div></div>';
     h += '<div class="hbtabs" role="tablist">' + [['feuer', '🎆 Feuerwerk'], ['fig', '🐉 Figuren'], ['text', '✍️ Himmelsschrift']].map(function (x) { return '<button role="tab" data-hbtab="' + x[0] + '" class="' + (hbTab === x[0] ? 'an' : '') + '"><span>' + x[1].split(' ')[0] + '</span>' + x[1].split(' ').slice(1).join(' ') + '</button>'; }).join('') + '</div>';
     h += '<div class="hbpan">';
     if (hbTab === 'feuer') {
@@ -7367,6 +7369,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if ($('hblogin')) $('hblogin').onclick = einloggenFragen;
     if ($('hbtest')) $('hbtest').onclick = function () { hbShow({ test: true }); };
     if ($('hbtestdemo')) $('hbtestdemo').onclick = function () { hbShow({ test: true, demo: true }); };
+    if ($('hbtestmein')) $('hbtestmein').onclick = function () { hbShow({ test: true, demo: true, mein: true }); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbtab]'), function (b) { b.onclick = function () { hbTab = b.getAttribute('data-hbtab'); hbFrage = false; hbZeigen(); }; });
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbm]'), function (b) {
       b.onclick = function () { var k = b.getAttribute('data-hbm'); hbKorb[k] = Math.max(0, Math.min(100, (hbKorb[k] || 0) + (+b.getAttribute('data-d')))); hbFrage = false; hbZeigen(); };
@@ -7448,7 +7451,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     document.body.appendChild(d); document.documentElement.classList.add('hbaktiv');
     Promise.all([hbLaden(), hbFiguren()]).then(function () {
       if (!document.getElementById('hbshow')) return;
-      var S = opt.demo ? hbDemo() : hb && hb.show;
+      var S = opt.mein ? hbMeinS(opt.demo) : opt.demo ? hbDemo() : hb && hb.show;
       if (!S) { hbShowZu(); return; }
       hbS = hbMotor(d, S, opt.demo ? 800000 : +hb.topf || 0, ruhig, opt);
     });
@@ -7463,6 +7466,21 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     document.removeEventListener('keydown', hbEsc);
   }
 
+  // 🎆 „Mein Feuerwerk“: kurze Show nur mit dem, was eine Person selbst gekauft hat
+  function hbMeinS(demo) {
+    var m = hb && hb.mein, l = String((m && m.login) || (sitzung && sitzung.name) || '').toLowerCase();
+    if (demo) { l = l || 'kazenity'; m = { rang: 3, lager: { rakete: 10, wunder: 6, sakura: 2, chry: 2, mond: 1, ryu: 1, koi: 1 }, text: { text: 'Frohes neues Jahr', status: 'frei' } }; }
+    if (!m || !l) return null;
+    var lg = m.lager || {}, figs = ['ryu', 'tiger', 'koi', 'kitsune'];
+    return {
+      leute: [{ l: l, r: m.rang || 1 }],
+      menge: { wunder: +lg.wunder || 0, rakete: +lg.rakete || 0, sakura: +lg.sakura || 0, chry: +lg.chry || 0 },
+      mond: lg.mond ? [{ l: l, n: +lg.mond }] : [],
+      figuren: figs.filter(function (k) { return lg[k]; }).map(function (k) { return { l: l, a: k }; }),
+      texte: m.text && m.text.status === 'frei' ? [{ l: l, text: m.text.text }] : []
+    };
+  }
+  function hbHatMein() { return !!(hb && hb.mein && +hb.mein.summe > 0); }
   // 🧪 Beispiel für den Testlauf: 10 Leute aus der Community mit allem, was es gibt
   function hbDemo() {
     var n = [], wt = (daten && daten.watchtime) || [];
@@ -7665,18 +7683,18 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     var SPROJ = function () { return W < 700 ? W * 1.45 : Math.min(W, H) * 1.0; };
     function figurBahn(o, u) {   // Weltposition (X, Y, Z) – Z groß = weit weg
-      var nr = o.nr, dy = nr % 2 ? 0.2 : -0.2, e;
+      var nr = o.nr, dy = o.bahnen === 3 ? [-0.24, 0.04, 0.3][nr % 3] : (nr % 2 ? 0.2 : -0.2), e;
       var r = o.dir;
       if (o.k === 'ryu') { e = Math.pow(u, 1.7); return { X: r * (-1.4 + 1.65 * u + Math.sin(u * Math.PI * 2) * 0.3), Y: -0.28 + dy + 0.3 * u + Math.sin(u * Math.PI * 3) * 0.07, Z: 3.9 - 3.55 * e }; }
-      if (o.k === 'koi') { var lx = (nr % 2 ? 0.65 : -0.65) * (W < 700 ? 0.45 : 1); if (u < 0.62) { e = u / 0.62; e = e * e * (3 - 2 * e); return { X: lx + Math.sin(u * 8) * 0.08, Y: 0.75 - 1.15 * e, Z: 3 }; } e = (u - 0.62) / 0.38; return { X: lx * (1 - e), Y: -0.4 + 0.35 * e, Z: 3 - 2.68 * e * e }; }
+      if (o.k === 'koi') { var lx = (o.bahnen === 3 ? [-0.75, 0, 0.75][nr % 3] : (nr % 2 ? 0.65 : -0.65)) * (W < 700 ? 0.45 : 1); if (u < 0.62) { e = u / 0.62; e = e * e * (3 - 2 * e); return { X: lx + Math.sin(u * 8) * 0.08, Y: 0.75 - 1.15 * e, Z: 3 }; } e = (u - 0.62) / 0.38; return { X: lx * (1 - e), Y: -0.4 + 0.35 * e, Z: 3 - 2.68 * e * e }; }
       var tiger = o.k === 'tiger', hops = tiger ? 4 : 7, amp = tiger ? 0.12 : 0.06; dy *= 1.5;
       if (u < 0.68) { e = u / 0.68; return { X: r * (-2.1 + 3.4 * e), Y: 0.28 + dy - Math.abs(Math.sin(e * Math.PI * hops)) * amp, Z: 2.6 }; }
       e = (u - 0.68) / 0.32; return { X: r * (1.3 + 0.25 * e), Y: 0.28 + dy - 0.12 * Math.sin(e * Math.PI), Z: 2.6 - 2.25 * e * e };   // springt auf seiner eigenen Bahn auf dich zu
     }
     function projiziere(p) { var s = SPROJ() / p.Z; return { x: W / 2 + p.X * s, y: H * 0.48 + p.Y * s, s: s }; }
-    function figur(k, name, nr) {
+    function figur(k, name, nr, bahnen) {
       var D = figurDaten(k); if (!D) return;
-      var o = { typ: 'fig', k: k, D: D, name: name, nr: nr, dir: k === 'koi' ? 1 : (nr % 2 ? -1 : 1), t: 0, d: k === 'ryu' ? 7.5 : k === 'koi' ? 7 : 6.5 };
+      var o = { typ: 'fig', k: k, D: D, name: name, nr: nr, bahnen: bahnen || 2, dir: k === 'koi' ? 1 : (nr % 2 ? -1 : 1), t: 0, d: k === 'ryu' ? 7.5 : k === 'koi' ? 7 : 6.5 };
       var st = projiziere(figurBahn(o, 0));
       rakete('figur', Math.max(20, Math.min(W - 20, st.x)), Math.max(H * 0.08, Math.min(H * 0.8, st.y)), { fig: o });
     }
@@ -7689,87 +7707,111 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     function bei(t, f) { plan.push({ t: t, f: f }); }
     function teilab(n) { ablauf.push([n, Math.round(zeit * 10) / 10]); }
     function xr() { return zufall(W * 0.12, W * 0.88); } function yr() { return zufall(H * 0.14, H * 0.42); }
-    teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: 'Kazetopia Hanabi 2027', x: W / 2, y: H * 0.3, t: 0, d: 3.6, gross: eng ? 1.05 : 1.5, titel: 1 }); });
-    zeit = 3.2;
-    // Hauptteil: Mengen auf eine schöne Dichte bringen
+    var mein = !!opt.mein, meinName = mein && S.leute && S.leute[0] ? (prof(S.leute[0].l).n || S.leute[0].l) : '';
+    teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: mein ? 'Das Feuerwerk von ' + meinName : 'Kazetopia Hanabi 2027', x: W / 2, y: H * 0.3, t: 0, d: mein ? 2.8 : 3.6, gross: eng ? 1.05 : (mein ? 1.2 : 1.5), titel: 1 }); });
+    zeit = mein ? 2.6 : 3.2;
+    // 🌸 Kirschblüten bekommen immer eine freie Stelle am Himmel, damit man sie erkennt
+    var blueten = [];
+    function freieStelle() {
+      var jetzt = (performance.now() - t0) / 1000, best = null, bestD = -1;
+      blueten = blueten.filter(function (b) { return jetzt - b.t < 2.8; });
+      for (var c = 0; c < 14; c++) {
+        var cx = W * zufall(0.14, 0.86), cy = H * zufall(0.16, 0.38), d = 1e9;
+        blueten.forEach(function (b) { d = Math.min(d, Math.hypot(b.x - cx, (b.y - cy) * 1.4)); });
+        if (d > bestD) { bestD = d; best = [cx, cy]; }
+      }
+      blueten.push({ x: best[0], y: best[1], t: jetzt }); return best;
+    }
+    // Hauptfeuerwerk: feste Länge – mehr Käufe machen es dichter und prächtiger, nicht länger
     teilab('haupt');
-    var anz = { wunder: Math.min(60, Math.ceil((+M.wunder || 0) / 3)), rakete: Math.min(120, Math.ceil((+M.rakete || 0) / 2)), sakura: Math.min(40, +M.sakura || 0), chry: Math.min(50, +M.chry || 0) };
+    var anz = { wunder: Math.min(60, Math.ceil((+M.wunder || 0) / (mein ? 1 : 3))), rakete: Math.min(110, Math.ceil((+M.rakete || 0) / (mein ? 1 : 2))), sakura: Math.min(mein ? 8 : 30, +M.sakura || 0), chry: Math.min(mein ? 10 : 45, +M.chry || 0) };
+    if (mein) { anz.wunder = Math.min(anz.wunder, 12); anz.rakete = Math.min(anz.rakete, 16); }
     var liste = [];
     Object.keys(anz).forEach(function (k) { for (var i = 0; i < anz[k]; i++) liste.push(k); });
-    while (liste.length < 30) liste.push(liste.length % 3 ? 'rakete' : 'wunder');   // Grundfeuerwerk: auch bei wenig Käufen ein voller Himmel
+    if (!mein) while (liste.length < 30) liste.push(liste.length % 3 ? 'rakete' : 'wunder');   // Grundfeuerwerk
     liste.sort(function (a, b) { var o = { wunder: 0, rakete: 1, sakura: 2, chry: 3 }; return o[a] - o[b] + (Math.random() - 0.5) * 2.2; });
     var platz = { wunder: 0.45, rakete: 0.5, chry: 1.1, sakura: 2.8 }, summe = 0;
     liste.forEach(function (k) { summe += platz[k]; });
-    var dehn = Math.max(16, Math.min(150, summe)) / summe, haupt = summe * dehn, tt = zeit, sx = 0;
+    var hauptLaenge = mein ? Math.max(liste.length ? 4 : 0, Math.min(8, summe)) : Math.max(18, Math.min(35, summe));
+    var dehn = summe ? hauptLaenge / summe : 1, tt = zeit;
     liste.forEach(function (k) {
-      if (k === 'sakura') { var reihe = eng ? [0.3, 0.7, 0.5, 0.25, 0.75] : [0.18, 0.39, 0.61, 0.82, 0.5]; (function (t1, versatz) { for (var j = 0; j < 5; j++) (function (j) { bei(t1 + j * 0.5 * Math.min(1, dehn + 0.3), function () { rakete('sakura', W * reihe[(j + versatz) % 5], H * (eng ? zufall(0.18, 0.32) : zufall(0.2, 0.34))); }); })(j); })(tt, sx++); }
+      if (k === 'sakura') { (function (t1) { for (var j = 0; j < 5; j++) bei(t1 + j * Math.max(0.22, 0.5 * Math.min(1, dehn)), function () { var p = freieStelle(); rakete('sakura', p[0], p[1]); }); })(tt); }
       else bei(tt, (function (k) { return function () { rakete(k, xr(), yr()); }; })(k));
       tt += platz[k] * dehn;
     });
-    zeit += haupt + 2;
-    // Mondfächer: eigener Moment je Käufer (mehr Fächer = größerer Moment), Abstand schrumpft bei vielen
+    zeit += hauptLaenge + (liste.length ? 2 : 0);
+    // Alles mit Namen bekommt einen kurzen eigenen Auftritt – bei vielen laufen mehr gleichzeitig, statt länger
     var MO = S.mond || [];
     if (MO.length) {
-      teilab('mond'); var mab = 2.4;
+      teilab('mond'); var mab = Math.max(1.2, Math.min(2.4, 16 / MO.length));
       MO.forEach(function (m, i) {
-        bei(zeit + i * mab, function () { var px = eng ? W / 2 : W * (0.3 + 0.4 * (i % 2)), n = Math.min(3, m.n); for (var j = 0; j < n; j++) (function (j) { setTimeout(function () { if (laeuft) rakete('mond', px + (j - (n - 1) / 2) * W * (eng ? 0.22 : 0.16), H * 0.3, { name: j === 0 ? '🌕 ' + (prof(m.l).n || m.l) : '' }); }, j * 260); })(j); });
+        bei(zeit + i * mab, function () { var px = eng ? W / 2 : W * (0.28 + 0.44 * (i % 2)), n = Math.min(3, m.n); for (var j = 0; j < n; j++) (function (j) { setTimeout(function () { if (laeuft) rakete('mond', px + (j - (n - 1) / 2) * W * (eng ? 0.22 : 0.14), H * 0.3, { name: j === 0 ? '🌕 ' + (prof(m.l).n || m.l) : '' }); }, j * 260); })(j); });
       });
       zeit += MO.length * mab + 1.8;
     }
-    // Himmelsfiguren: jede gekaufte Figur einzeln mit dem Namen ihres Käufers – bei vielen gleichzeitig auf verschiedenen Bahnen
     var FG = (S.figuren || []).filter(function (f) { return hbFigD && hbFigD[f.a]; });
     if (FG.length) {
       teilab('figuren');
-      var fab = 3.9;   // jede Figur hat ihren Auftritt, höchstens zwei gleichzeitig (oben + unten)
-      FG.forEach(function (f, i) { bei(zeit + i * fab, function () { figur(f.a, prof(f.l).n || f.l, i); }); });
-      zeit += (FG.length - 1) * fab + 8.8;
+      var bahnen = FG.length > 8 ? 3 : 2, fab = mein ? 2.4 : Math.max(bahnen === 3 ? 2.2 : 3.2, Math.min(3.9, 30 / FG.length));
+      FG.forEach(function (f, i) { bei(zeit + i * fab, function () { figur(f.a, prof(f.l).n || f.l, i, bahnen); }); });
+      zeit += (FG.length - 1) * fab + (mein ? 7.6 : 8.8);
     }
-    // Himmelsschrift: jeder bezahlte Text erscheint – bei vielen drei gleichzeitig
     var TX = S.texte || [];
     if (TX.length) {
-      teilab('schrift'); var jeW = TX.length > 8 && !eng ? 3 : 2, tab = TX.length > 12 ? 2.8 : 3.4;
+      teilab('schrift'); var jeW = TX.length > 6 && !eng ? 3 : 2, tab = TX.length > 10 ? 2.8 : 3.4;
       TX.forEach(function (q, i) {
         var slot = i % jeW;
         bei(zeit + Math.floor(i / jeW) * tab, function () {
           var sx = eng ? W / 2 : W * (jeW === 3 ? [0.2, 0.5, 0.8][slot] : slot ? 0.72 : 0.28), sy = eng ? H * (slot ? 0.46 : 0.24) : H * (jeW === 3 && slot === 1 ? 0.42 : 0.28);
-          var px = eng ? Math.min(46, W / (q.text.length > 12 ? 13 : 9)) : Math.min(60, W / (jeW === 3 ? 22 : 16));
+          if (mein && TX.length === 1) { sx = W / 2; sy = H * 0.3; }
+          var px = eng ? Math.min(46, W / (q.text.length > 12 ? 13 : 9)) : Math.min(mein ? 80 : 60, W / (jeW === 3 ? 22 : mein ? 12 : 16));
           schrift(q.text, sx, sy, px, [255, 236, 200], tab - 0.3);
-          T.push({ typ: 'name', text: '✍️ ' + (prof(q.l).n || q.l), x: sx, y: sy + px * 0.95, t: 0, d: tab - 0.3, gross: 0.55 });
+          if (!mein) T.push({ typ: 'name', text: '✍️ ' + (prof(q.l).n || q.l), x: sx, y: sy + px * 0.95, t: 0, d: tab - 0.3, gross: 0.55 });
         });
       });
       zeit += Math.ceil(TX.length / jeW) * tab + 0.8;
     }
-    // Finale mit Etappen-Extras
-    teilab('finale');
-    for (var i = 0; i < Math.round(16 * faktor + 6); i++) bei(zeit + i * 0.22, function () { rakete(Math.random() < 0.3 ? 'chry' : 'rakete', xr(), yr()); });
-    zeit += 5.5;
-    if (topf >= 100000) { bei(zeit, function () { rakete('herz', W / 2, H * 0.34, {}); }); zeit += 3.4; }
-    if (topf >= 250000) { bei(zeit - 1.5, function () { sakuraRegen(7.5); }); zeit += 2.2; }
-    if (topf >= 500000) { bei(zeit, wirbel); zeit += 3.8; }
-    if (topf >= 750000) { bei(zeit, function () { schrift('2027', W / 2, H * 0.32, Math.min(170, W / 3.6), [255, 214, 130], 4.4); }); zeit += 5; }
-    // Namen in Wellen: klein zuerst, Gold zum Schluss – höchstens ca. 24 s, sonst mehr Namen je Welle
-    teilab('namen');
-    var L = (S.leute || []).slice().sort(function (a, b) { return a.r - b.r; });
-    var r1 = L.filter(function (p) { return p.r === 1; }), r2 = L.filter(function (p) { return p.r === 2; }), r3 = L.filter(function (p) { return p.r === 3; });
-    var pw = [eng ? 5 : 8, eng ? 3 : 4, eng ? 2 : 2], ab = [2.1, 2.4, 2.8];
-    var dauerN = function () { return Math.ceil(r1.length / pw[0]) * ab[0] + Math.ceil(r2.length / pw[1]) * ab[1] + Math.ceil(r3.length / pw[2]) * ab[2]; };
-    while (dauerN() > 45 && pw[0] < 12) { pw[0]++; if (dauerN() > 24) pw[1]++; if (dauerN() > 24 && pw[2] < 4) pw[2]++; }
-    var wNr = 0;
-    function welle(arr, gross, gold, proWelle, abstand) {
-      for (var w = 0; w < arr.length; w += proWelle) (function (grp, tt, band) {
-        bei(tt, function () {
-          var sp = grp.length, spalten = eng ? Math.min(2, sp) : sp;
-          grp.forEach(function (p, j) {
-            var c = j % spalten, z = Math.floor(j / spalten), zeilen = Math.ceil(sp / spalten);
-            var y0 = band ? 0.46 : 0.18, hb2 = 0.18;
-            T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.16 + 0.68 * c / (spalten - 1)) + zufall(-10, 10), y: H * (y0 + (zeilen === 1 ? hb2 / 2 : hb2 * z / Math.max(1, zeilen - 1))) + (sp > 3 && !eng ? (j % 2 ? 12 : -12) : 0), t: 0, d: abstand + 1, gross: gross, gold: gold, steig: 1 });
+    if (mein) {
+      // Schluss: der eigene Name groß in der Mitte
+      teilab('finale');
+      for (var mi = 0; mi < 6; mi++) bei(zeit + mi * 0.25, function () { rakete(Math.random() < 0.4 ? 'chry' : 'rakete', xr(), yr()); });
+      zeit += 1.6;
+      var mr = S.leute && S.leute[0] ? S.leute[0].r : 1;
+      bei(zeit, function () { rakete('chry', W / 2, H * 0.26, { farbe: mr === 3 ? [255, 210, 122] : null }); T.push({ typ: 'name', text: meinName, x: W / 2, y: H * 0.42, t: 0, d: 4.6, gross: eng ? 1.4 : 1.9, gold: mr === 3 ? 1 : 0, titel: 1 }); T.push({ typ: 'name', text: 'Danke für dein Feuerwerk 💜', x: W / 2, y: H * 0.42 + (eng ? 52 : 74), t: 0, d: 4.6, gross: 0.7 }); });
+      zeit += 4.6;
+    } else {
+      // Finale mit Etappen-Extras
+      teilab('finale');
+      for (var i = 0; i < Math.round(16 * faktor + 6); i++) bei(zeit + i * 0.22, function () { rakete(Math.random() < 0.3 ? 'chry' : 'rakete', xr(), yr()); });
+      zeit += 5.5;
+      if (topf >= 100000) { bei(zeit, function () { rakete('herz', W / 2, H * 0.34, {}); }); zeit += 3.4; }
+      if (topf >= 250000) { bei(zeit - 1.5, function () { sakuraRegen(7.5); }); zeit += 2.2; }
+      if (topf >= 500000) { bei(zeit, wirbel); zeit += 3.8; }
+      if (topf >= 750000) { bei(zeit, function () { schrift('2027', W / 2, H * 0.32, Math.min(170, W / 3.6), [255, 214, 130], 4.4); }); zeit += 5; }
+      // Namen in Wellen: klein zuerst, Gold zum Schluss – höchstens ca. 25 s, sonst mehr Namen je Welle
+      teilab('namen');
+      var L = (S.leute || []).slice().sort(function (a, b) { return a.r - b.r; });
+      var r1 = L.filter(function (p) { return p.r === 1; }), r2 = L.filter(function (p) { return p.r === 2; }), r3 = L.filter(function (p) { return p.r === 3; });
+      var pw = [eng ? 5 : 8, eng ? 3 : 4, eng ? 2 : 2], ab = [2.1, 2.4, 2.8];
+      var dauerN = function () { return Math.ceil(r1.length / pw[0]) * ab[0] + Math.ceil(r2.length / pw[1]) * ab[1] + Math.ceil(r3.length / pw[2]) * ab[2]; };
+      while (dauerN() > 25 && pw[0] < 14) { pw[0]++; if (dauerN() > 25) pw[1]++; if (dauerN() > 25 && pw[2] < 4) pw[2]++; }
+      var wNr = 0;
+      var welle = function (arr, gross, gold, proWelle, abstand) {
+        for (var w = 0; w < arr.length; w += proWelle) (function (grp, tt2, band) {
+          bei(tt2, function () {
+            var sp = grp.length, spalten = eng ? Math.min(2, sp) : Math.min(sp, 7);
+            grp.forEach(function (p, j) {
+              var c = j % spalten, z = Math.floor(j / spalten), zeilen = Math.ceil(sp / spalten);
+              var y0 = band ? 0.46 : 0.18, hb2 = 0.18;
+              T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.16 + 0.68 * c / (spalten - 1)) + zufall(-10, 10), y: H * (y0 + (zeilen === 1 ? hb2 / 2 : hb2 * z / Math.max(1, zeilen - 1))) + (sp > 3 && !eng ? (j % 2 ? 12 : -12) : 0), t: 0, d: abstand + 1, gross: gross, gold: gold, steig: 1 });
+            });
+            if (gold) rakete('chry', W / 2, H * 0.2, { farbe: [255, 210, 122] });
           });
-          if (gold) rakete('chry', W / 2, H * 0.2, { farbe: [255, 210, 122] });
-        });
-      })(arr.slice(w, w + proWelle), zeit + (w / proWelle) * abstand, (wNr++) % 2);
-      zeit += Math.ceil(arr.length / proWelle) * abstand;
+        })(arr.slice(w, w + proWelle), zeit + (w / proWelle) * abstand, (wNr++) % 2);
+        zeit += Math.ceil(arr.length / proWelle) * abstand;
+      };
+      welle(r1, eng ? 0.7 : 0.62, 0, pw[0], ab[0]); welle(r2, eng ? 0.95 : 0.9, 0, pw[1], ab[1]); welle(r3, eng ? 1.1 : 1.2, 1, pw[2], ab[2]);
     }
-    welle(r1, eng ? 0.7 : 0.62, 0, pw[0], ab[0]); welle(r2, eng ? 0.95 : 0.9, 0, pw[1], ab[1]); welle(r3, eng ? 1.1 : 1.2, 1, pw[2], ab[2]);
     zeit += 1.6; teilab('ende');
     var ende = zeit;
     try { window.__hbAblauf = ablauf; } catch (e) { }
@@ -7872,7 +7914,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     function fertig() {
       laeuft = false; var e = $('hbende'); if (!e) return;
-      e.innerHTML = '<b>Frohes neues Jahr 2027! 🎆</b><span>Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div><button class="vbtn gold" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
+      var mehr = !opt.mein && (hbHatMein() || (opt.demo && opt.test)) ? '<button class="vbtn gold" id="hbzumein">🎆 Mein Feuerwerk</button>' : '';
+      e.innerHTML = opt.mein ? '<b>Danke für dein Feuerwerk! 🎆</b><span>Frohes neues Jahr 2027 💜</span><div><button class="vbtn gold" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>'
+        : '<b>Frohes neues Jahr 2027! 🎆</b><span>Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div>' + mehr + '<button class="vbtn' + (mehr ? '' : ' gold') + '" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
+      if ($('hbzumein')) $('hbzumein').onclick = function () { hbShowZu(); setTimeout(function () { hbShow({ mein: true, demo: opt.demo, test: opt.test }); }, 60); };
       e.hidden = false; $('hbnochmal').onclick = function () { hbShowZu(); setTimeout(function () { hbShow(opt); }, 60); }; $('hbfertig').onclick = hbShowZu;
     }
     requestAnimationFrame(schritt);
@@ -7885,7 +7930,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     };
   }
 
-  document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-hb]') : null; if (t) { e.preventDefault(); hbDialog(); } });
+  document.addEventListener('click', function (e) {
+    var mn = e.target && e.target.closest ? e.target.closest('[data-hbmein]') : null;
+    if (mn) { e.preventDefault(); e.stopPropagation(); hbShow({ mein: true }); return; }
+    var t = e.target && e.target.closest ? e.target.closest('[data-hb]') : null; if (t) { e.preventDefault(); hbDialog(); }
+  });
   if (hbRelevant()) {
     setTimeout(function () {
       Promise.all([hbLaden(), hbFiguren()]).then(function () {
@@ -8769,7 +8818,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       Promise.all([rpc('admin_hanabi_texte'), rpc('hanabi_status')]).then(function (r) {
         var L = r[0] || [], St = r[1] || {}, of = L.filter(function (x) { return x.status === 'offen'; });
         var h = '<div class="sbox"><h3>🎆 Hanabi 2027</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
-          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
+          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmmein">Mein Feuerwerk · Beispiel</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
         h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
           return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span> · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
             (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
@@ -8777,6 +8826,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         $('adm').innerHTML = h;
         $('hbadmtest').onclick = function () { hbShow({ test: true }); };
         $('hbadmdemo').onclick = function () { hbShow({ test: true, demo: true }); };
+        $('hbadmmein').onclick = function () { hbShow({ test: true, demo: true, mein: true }); };
         Array.prototype.forEach.call(document.querySelectorAll('#adm [data-hbok],#adm [data-hbnein]'), function (b) {
           b.onclick = function () { var ok = b.hasAttribute('data-hbok'), l = b.getAttribute(ok ? 'data-hbok' : 'data-hbnein'); b.disabled = true; rpc('admin_hanabi_text_setzen', { p_login: l, p_status: ok ? 'frei' : 'abgelehnt' }).then(function () { hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
         });
