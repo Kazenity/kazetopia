@@ -7310,7 +7310,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!hbRelevant() || !hb) return '';
     var ph = hbPhase();
     if (ph === 'ende') return '';
-    if (ph === 'vor' && !hb.admin && Date.now() < HB_TEASER.getTime()) return '';   // Ankündigung ab 26.12., 18 Uhr
+    if (ph === 'vor' && !hb.admin) return '';   // vor dem Verkaufsstart sieht nur Kaze die Karte
     var t, u, k, neu = false, mitte = '';
     if (ph === 'show') {
       if (!hb.show) return '';
@@ -7319,8 +7319,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     } else {
       t = '🎆 Hanabi 2027';
       if (ph === 'vor') {
-        var teaser = Date.now() >= HB_TEASER.getTime();
-        u = teaser ? 'Neujahrsfeuerwerk · ab dem 27.12. Feuerwerk kaufen und dich am Silvesterhimmel verewigen' : 'Vorschau nur für dich · ab 26.12., 18 Uhr sehen es alle';
+        u = 'Vorschau nur für dich · die anderen sehen die Karte erst, wenn der Verkauf startet';
         mitte = '<div class="hbcountlabel">Verkauf startet in</div><div class="hbcount" id="hbcount" data-ziel="start">' + hbCountText('start') + '</div>';
         k = 'Vorschau ›';
       } else {
