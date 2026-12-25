@@ -7234,7 +7234,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (hbLaedt) return hbLaedt;
     hbLaedt = rpcOeff('hanabi_status').then(function (r) {
       hb = r || hb; hbLaedt = null;
-      if (daten) { daten.shop = daten.shop || {}; var a = daten.shop.artikel = daten.shop.artikel || []; if (!a.some(function (x) { return x.id === 'titel_feuerwerker2027'; })) a.push({ id: 'titel_feuerwerker2027', name: 'Feuerwerker 2027', preis: 0, still: true, stufe: 'l', kaufbar: false }); }
+      if (daten) { daten.shop = daten.shop || {}; var a = daten.shop.artikel = daten.shop.artikel || []; if (!a.some(function (x) { return x.id === 'titel_feuerwerker2027'; })) a.push({ id: 'titel_feuerwerker2027', name: 'Lucky Charm 2027', preis: 0, still: true, stufe: 'l', kaufbar: false }); }
       return hb;
     }).catch(function () { hbLaedt = null; return hb; });
     return hbLaedt;
@@ -7356,7 +7356,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var s = +m.summe || 0, r = +m.rang || 0, next = HB_SCHWELLE.filter(function (x) { return x > s; })[0];
     var t = r ? '<b>' + HB_RANG[r] + '</b>' : '<b>Noch nicht dabei</b>';
     if (next) t += ' · noch ' + zahl(next - s) + ' Zeni bis ' + (next === 1000 ? 'zu deinem Namen im Finale' : next === 25000 ? '„groß“' : 'Gold');
-    return '<div class="hbrang r' + r + '">' + t + (s ? '<small>Du hast ' + zahl(s) + ' Zeni ins Feuerwerk gesteckt · Titel „Feuerwerker 2027“ ✓</small>' : '<small>Ab 1.000 Zeni bist du dabei und bekommst den Titel „Feuerwerker 2027“</small>') + '</div>';
+    return '<div class="hbrang r' + r + '">' + t + (s ? '<small>Du hast ' + zahl(s) + ' Zeni ins Feuerwerk gesteckt · Titel „Lucky Charm 2027“ ✓</small>' : '<small>Ab 1.000 Zeni bist du dabei und bekommst den Titel „Lucky Charm 2027“</small>') + '</div>';
   }
   function hbZeigen(meldung) {
     var el = $('hbinh'); if (!el) return;
