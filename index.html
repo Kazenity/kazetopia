@@ -2376,6 +2376,13 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 .hbtestbox div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .hbdemo { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; z-index: 2; font-size: 12px; font-weight: 700; color: #f2d9ff; background: rgba(20,12,30,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: 7px 12px; max-width: calc(100% - 190px); }
 .hbkarte .hbmeinbtn { margin-top: 8px; background: color-mix(in srgb, #ffc46b 16%, transparent); }
+.hbende.mitrede { max-width: min(640px, 92vw); gap: 12px; }
+.hbrede { margin: 4px 0 0; font-size: clamp(16px, 2.3vw, 21px); line-height: 1.55; color: #fff3e2; text-shadow: 0 0 14px rgba(255,170,90,.55); opacity: 0; animation: hbredein 1.6s ease .8s forwards; }
+.hbunter { font-style: italic; font-size: 17px; color: #ffd27a; opacity: 0; animation: hbredein 1.2s ease 2.6s forwards; }
+.hbende.mitrede .hbdank { opacity: 0; animation: hbredein 1s ease 7s forwards; }
+.hbende.mitrede .hbspaet { opacity: 0; pointer-events: none; animation: hbredein 1s ease 9s forwards; }
+@keyframes hbredein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { .hbrede, .hbunter, .hbende.mitrede .hbdank, .hbende.mitrede .hbspaet { animation-duration: .01s; } }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7211,6 +7218,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   var HB_RANG = ['', 'Dein Name erscheint im Finale', 'Dein Name erscheint groß im Finale', 'Dein Name leuchtet in Gold'];
   var HB_SCHWELLE = [1000, 25000, 100000];
   var HB_ENDE = new Date(2027, 0, 1, 0, 0, 0);
+  // 💜 Kazes Worte am Ende der großen Show
+  var HB_REDE = 'Danke für dieses wunderschöne 2026. Ich danke euch für all euren Support und all die Liebe, die ihr mir gebt. Ich wünsche euch nur das Beste im Jahr 2027. Auf ein noch schöneres 2027 mit euch ♥';
 
   function hbPhaseLokal() { var t = Date.now(); return t < new Date(2026, 11, 27).getTime() ? 'vor' : t < HB_ENDE.getTime() ? 'verkauf' : t < new Date(2027, 0, 7).getTime() ? 'show' : 'ende'; }
   function hbRelevant() { var p = hbPhaseLokal(); return p !== 'ende' && Date.now() > new Date(2026, 11, 24).getTime(); }
@@ -7491,7 +7500,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       menge: { wunder: 30, rakete: 50, sakura: 10, chry: 8, mond: 4 },
       mond: [{ l: n[0], n: 2 }, { l: n[1], n: 1 }, { l: n[3], n: 1 }],
       figuren: [{ l: n[0], a: 'ryu' }, { l: n[1], a: 'ryu' }, { l: n[2], a: 'ryu' }, { l: n[1], a: 'tiger' }, { l: n[4], a: 'tiger' }, { l: n[0], a: 'koi' }, { l: n[5], a: 'koi' }, { l: n[3], a: 'kitsune' }],
-      texte: [{ l: n[0], text: 'Frohes neues Jahr' }, { l: n[1], text: "Kaze's Family" }, { l: n[2], text: 'Auf ein tolles 2027' }]
+      texte: [{ l: n[0], text: 'Frohes neues Jahr' }, { l: n[1], text: "Kaze's Family ♥" }, { l: n[2], text: 'Auf ein tolles 2027' }]
     };
   }
   function hbMotor(root, S, topf, ruhig, opt) {
@@ -7959,7 +7968,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       laeuft = false; var e = $('hbende'); if (!e) return;
       var mehr = !opt.mein && (hbHatMein() || (opt.demo && opt.test)) ? '<button class="vbtn gold" id="hbzumein">🎆 Mein Feuerwerk</button>' : '';
       e.innerHTML = opt.mein ? '<b>Danke für dein Feuerwerk! 🎆</b><span>Frohes neues Jahr 2027 💜</span><div><button class="vbtn gold" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>'
-        : '<b>Frohes neues Jahr 2027! 🎆</b><span>Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div>' + mehr + '<button class="vbtn' + (mehr ? '' : ' gold') + '" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
+        : '<b>Frohes neues Jahr 2027! 🎆</b><p class="hbrede">' + esc(HB_REDE) + '</p><i class="hbunter">– Kaze</i><span class="hbdank">Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div class="hbspaet">' + mehr + '<button class="vbtn' + (mehr ? '' : ' gold') + '" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
+      if (!opt.mein) { e.classList.add('mitrede'); setTimeout(function () { var sp = e.querySelector('.hbspaet'); if (sp) sp.style.pointerEvents = 'auto'; }, 9000); }
       if ($('hbzumein')) $('hbzumein').onclick = function () { hbShowZu(); setTimeout(function () { hbShow({ mein: true, demo: opt.demo, test: opt.test }); }, 60); };
       e.hidden = false; $('hbnochmal').onclick = function () { hbShowZu(); setTimeout(function () { hbShow(opt); }, 60); }; $('hbfertig').onclick = hbShowZu;
     }
