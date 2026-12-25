@@ -2383,7 +2383,10 @@ html.hbaktiv, html.hbaktiv body { overflow: hidden; }
 .hbende.mitrede .hbspaet { opacity: 0; pointer-events: none; animation: hbredein 1s ease 9s forwards; }
 @keyframes hbredein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; pointer-events: auto; } }
 @media (prefers-reduced-motion: reduce) { .hbrede, .hbunter, .hbende.mitrede .hbdank, .hbende.mitrede .hbspaet { animation-duration: .01s; } }
-.hbcount { font-family: var(--disp); font-size: 26px; color: #ffc46b; margin: 6px 0 2px; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,170,80,.5); }
+.hbcountlabel { margin-top: 8px; font-size: 11.5px; color: var(--grau); }
+.hbcount { font-family: var(--disp); font-size: 26px; color: #ffc46b; margin: 1px 0 2px; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,170,80,.5); }
+@media (max-width: 420px) { .hbcount { font-size: 21px; } }
+@media (max-width: 520px) { .hbkz { flex-wrap: wrap; } .hbkz > .vbtn { flex: 1 0 100%; margin-top: 4px; } }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -7218,7 +7221,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   var HB_ETAPPE = [[100000, '💗', 'Ein Herz aus Funken'], [250000, '🌸', 'Sakura-Regen über Kazetopia'], [500000, '🌀', 'Kaze-Windwirbel'], [750000, '✨', '„2027“ aus Funken am Himmel']];
   var HB_RANG = ['', 'Dein Name erscheint im Finale', 'Dein Name erscheint groß im Finale', 'Dein Name leuchtet in Gold'];
   var HB_SCHWELLE = [1000, 25000, 100000];
-  var HB_ENDE = new Date(2027, 0, 1, 0, 0, 0);
+  var HB_ENDE = new Date(2027, 0, 1, 0, 0, 0), HB_START = new Date(2026, 11, 27, 0, 0, 0), HB_TEASER = new Date(2026, 11, 26, 18, 0, 0);
   // 💜 Kazes Worte am Ende der großen Show
   var HB_REDE = 'Danke für dieses wunderschöne 2026. Ich danke euch für all euren Support und all die Liebe, die ihr mir gebt. Ich wünsche euch nur das Beste im Jahr 2027. Auf ein noch schöneres 2027 mit euch ♥';
 
@@ -7246,9 +7249,15 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var std = Math.floor(ms / 36e5); if (std >= 48) return 'noch ' + Math.ceil(ms / 864e5) + ' Tage';
     if (std >= 1) return 'noch ' + std + ' Std.'; return 'noch ' + Math.max(1, Math.ceil(ms / 6e4)) + ' Min.';
   }
-  function hbCountText() { var ms = Math.max(0, HB_ENDE.getTime() - Date.now()), m = Math.floor(ms / 6e4), s2 = Math.floor(ms / 1000) % 60; return 'noch ' + m + ':' + (s2 < 10 ? '0' : '') + s2; }
+  function hbCountText(ziel) {   // 4 Tage · 12:03:44 – in der letzten Stunde nur noch Minuten und Sekunden
+    var ms = Math.max(0, (ziel === 'start' ? HB_START : HB_ENDE).getTime() - Date.now()), sek = Math.floor(ms / 1000), tg = Math.floor(sek / 86400), h = Math.floor(sek / 3600) % 24, m = Math.floor(sek / 60) % 60, s2 = sek % 60;
+    var zz = function (x) { return (x < 10 ? '0' : '') + x; };
+    if (tg) return tg + (tg === 1 ? ' Tag · ' : ' Tage · ') + zz(h) + ':' + zz(m) + ':' + zz(s2);
+    if (h) return zz(h) + ':' + zz(m) + ':' + zz(s2);
+    return m + ':' + zz(s2);
+  }
   // 🕛 Wer um Mitternacht auf der Seite ist, bekommt das Feuerwerk automatisch – mit Countdown in der letzten Stunde
-  var hbMitternachtLaeuft = false;
+  var hbMitternachtLaeuft = false, hbStartPruef = 0;
   function hbMitternacht() {
     if (hbMitternachtLaeuft) return; hbMitternachtLaeuft = true; var versuche = 0;
     (function nochmal() {
@@ -7262,7 +7271,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   setInterval(function () {
     if (!hbRelevant()) return;
     var ms = HB_ENDE.getTime() - Date.now(), el = $('hbcount');
-    if (el) el.textContent = hbCountText();
+    if (el) el.textContent = hbCountText(el.getAttribute('data-ziel'));
+    if (el && el.getAttribute('data-ziel') === 'start' && HB_START.getTime() - Date.now() <= 0 && Date.now() - hbStartPruef > 5000) { hbStartPruef = Date.now(); hbLaedt = null; hbLaden().then(function () { if (daten && reiter === 'start' && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); }); }
     if (ms <= 0 && ms > -15 * 60e3 && hbPhase() !== 'show' && !hbMitternachtLaeuft) hbMitternacht();
     if (ms > 0 && ms < 3600e3 && !el && hb && hbPhase() === 'verkauf' && daten && reiter === 'start' && !hbS && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen();
   }, 1000);
@@ -7300,7 +7310,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (!hbRelevant() || !hb) return '';
     var ph = hbPhase();
     if (ph === 'ende') return '';
-    if (ph === 'vor' && !hb.admin) return '';
+    if (ph === 'vor' && !hb.admin && Date.now() < HB_TEASER.getTime()) return '';   // Ankündigung ab 26.12., 18 Uhr
     var t, u, k, neu = false, mitte = '';
     if (ph === 'show') {
       if (!hb.show) return '';
@@ -7308,10 +7318,17 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       if (hbHatMein()) mitte = '<button class="vbtn hbmeinbtn" data-hbmein="1">🎆 Mein Feuerwerk</button>';
     } else {
       t = '🎆 Hanabi 2027';
-      u = 'Neujahrsfeuerwerk · ' + (ph === 'vor' ? 'Vorschau für dich, startet am 27.12.' : (hb.anzahl ? hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' dabei · ' : '') + hbRestText());
-      k = ph === 'vor' ? 'Vorschau ›' : 'Mitmachen ›'; neu = ph === 'verkauf';
-      mitte = hbLeiste() + hbZuletzt();
-      if (ph === 'verkauf' && HB_ENDE.getTime() - Date.now() < 3600e3) { t = '🎆 Gleich geht’s los'; mitte = '<div class="hbcount" id="hbcount">' + hbCountText() + '</div>' + mitte; u = 'Bleib auf der Seite · um 0 Uhr startet euer Feuerwerk hier'; }
+      if (ph === 'vor') {
+        var teaser = Date.now() >= HB_TEASER.getTime();
+        u = teaser ? 'Neujahrsfeuerwerk · ab dem 27.12. Feuerwerk kaufen und dich am Silvesterhimmel verewigen' : 'Vorschau nur für dich · ab 26.12., 18 Uhr sehen es alle';
+        mitte = '<div class="hbcountlabel">Verkauf startet in</div><div class="hbcount" id="hbcount" data-ziel="start">' + hbCountText('start') + '</div>';
+        k = 'Vorschau ›';
+      } else {
+        u = 'Verewige dich im Neujahrsfeuerwerk' + (hb.anzahl ? ' · ' + hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' schon dabei' : '');
+        mitte = '<div class="hbcountlabel">Bis Mitternacht</div><div class="hbcount" id="hbcount">' + hbCountText() + '</div>' + hbLeiste() + hbZuletzt();
+        k = 'Mitmachen ›'; neu = true;
+      }
+      if (ph === 'verkauf' && HB_ENDE.getTime() - Date.now() < 3600e3) { t = '🎆 Gleich geht’s los'; u = 'Bleib auf der Seite · um 0 Uhr startet euer Feuerwerk hier'; }
     }
     return '<div class="sbox hbkarte' + (neu ? ' neu' : '') + '" data-hb="1"><div class="hbkz"><span class="hbmini">' + hbLaterne(hbFuell(), 'klein') + '</span><div class="hbtx"><b>' + t + '</b><small>' + u + '</small>' + mitte + '</div><button class="vbtn" data-hb="1">' + k + '</button></div></div>';
   }
@@ -7349,7 +7366,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (meldung) h += meldung;
     if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um Feuerwerk zu kaufen. <button class="vtw tw" id="hblogin">Anmelden</button></div>';
     else h += hbMeinRang();
-    if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau nur für dich · gekauft werden kann ab dem 27.12. um 0 Uhr.</div>';
+    if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau · kaufen kannst du ab dem 27.12. um 0 Uhr. Dann fließt jedes Zeni in die Laterne, und am 1. Januar um 0 Uhr steigt euer gemeinsames Feuerwerk.</div>';
     if (hb.admin) h += '<div class="advinfo hbtestbox">🧪 <b>Show testen</b> (nur du siehst das)<div><button class="vbtn gold" id="hbtestdemo">Beispiel: 10 Käufer mit allem</button><button class="vbtn" id="hbtestmein">Beispiel: Mein Feuerwerk</button><button class="vbtn" id="hbtest">Echter Stand</button></div></div>';
     h += '<div class="hbtabs" role="tablist">' + [['feuer', '🎆 Feuerwerk'], ['fig', '🐉 Figuren'], ['text', '✍️ Himmelsschrift']].map(function (x) { return '<button role="tab" data-hbtab="' + x[0] + '" class="' + (hbTab === x[0] ? 'an' : '') + '"><span>' + x[1].split(' ')[0] + '</span>' + x[1].split(' ').slice(1).join(' ') + '</button>'; }).join('') + '</div>';
     h += '<div class="hbpan">';
