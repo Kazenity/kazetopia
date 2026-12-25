@@ -2282,6 +2282,97 @@ body.istart #liste > .onboard, body.istart #liste > .ilkarte { order: 20; }
 body.istart #liste > .fbneu.oben, body.istart #liste > .ztgkarte.neu { order: 30; }
 body.istart #liste > .advkarte { order: 40; }
 body.istart #liste > .wnkarte { order: 5; }
+/* 🎆 Hanabi 2027 – Neujahrsfeuerwerk */
+body.istart #liste > .hbkarte { order: 5; }
+.hbkarte { --akz: #ffc46b; cursor: pointer; margin-bottom: 0; padding: 12px 16px; border-color: rgba(255,170,90,.45); background: radial-gradient(ellipse at 8% 60%, rgba(255,150,70,.16), transparent 55%), radial-gradient(ellipse at 100% 0%, rgba(255,120,170,.10), transparent 50%), var(--flaeche); }
+.hbkarte.neu { border-color: #e7a95a; box-shadow: 0 0 20px rgba(255,160,80,.22); }
+.hbkz { display: flex; align-items: center; gap: 14px; } .hbtx { flex: 1; min-width: 0; }
+.hbtx b { display: block; font-family: var(--disp); font-size: 15px; } .hbtx small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--grau); line-height: 1.35; }
+.hbmini { flex: 0 0 auto; width: 34px; height: 68px; display: block; }
+.hbkarte .vbtn { border-color: #ffc46b; color: #ffc46b; }
+.hblat { width: 100%; height: 100%; display: block; overflow: visible; }
+.hbstrich { stroke: #ffe3b0; stroke-width: 1.1; opacity: .9; } .hblat.klein .hbstrich { stroke-width: 1.6; }
+.hbhalo { opacity: calc(.15 + var(--hbp) * .85); }
+.hblicht, .hbwelle { animation: hbflacker 3.2s ease-in-out infinite; }
+@keyframes hbflacker { 0%,100% { opacity: .92; } 40% { opacity: 1; } 55% { opacity: .84; } 70% { opacity: .97; } }
+.hbleiste { position: relative; height: 8px; margin: 9px 6px 4px 0; border-radius: 99px; background: rgba(255,255,255,.08); }
+.hbleiste i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #ff7a3d, #ffc46b 70%, #ffe3a1); box-shadow: 0 0 10px rgba(255,170,80,.5); transition: width .8s ease; }
+.hbleiste u { position: absolute; top: 50%; transform: translate(-50%,-50%); font-size: 12px; line-height: 1; text-decoration: none; filter: grayscale(1) opacity(.5); }
+.hbleiste u.ok { filter: none; }
+.hbzul { margin-top: 5px; font-size: 12px; color: var(--grau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtx .hbzul b { display: inline; font-family: inherit; font-size: inherit; color: var(--hell); }
+
+.hbds { padding-bottom: 0; }
+.hbkopf { display: flex; gap: 16px; align-items: center; padding: 4px 0 12px; }
+.hbgross { position: relative; flex: 0 0 auto; width: 86px; height: 172px; }
+.hbgross #hbfunk { position: absolute; inset: -40px -50px; width: calc(100% + 100px); height: calc(100% + 80px); pointer-events: none; }
+.hbgross.auf .hblat { animation: hbauf 1.6s ease-out .5s; }
+@keyframes hbauf { 0% { filter: none; } 25% { filter: brightness(1.6) drop-shadow(0 0 16px rgba(255,190,100,.9)); } 100% { filter: none; } }
+.hbkinfo { flex: 1; min-width: 0; }
+.hbtitel { display: block; font-family: var(--disp); font-size: 22px; letter-spacing: .01em; }
+.hbsub { font-size: 12.5px; color: var(--grau); line-height: 1.4; margin-top: 2px; }
+.hbtopf { margin-top: 10px; font-size: 14px; } .hbtopf b { font-size: 20px; color: #ffc46b; font-variant-numeric: tabular-nums; }
+.hbetappen { display: grid; gap: 3px; margin-top: 8px; font-size: 12px; color: var(--grau); }
+.hbetappen span.ok { color: var(--hell); } .hbetappen b { color: inherit; font-variant-numeric: tabular-nums; }
+.hbrang { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 14px; padding: 10px 12px; margin: 4px 0 10px; font-size: 13.5px; }
+.hbrang small { display: block; color: var(--grau); margin-top: 3px; font-size: 12px; }
+.hbrang.r3 { border-color: #d9b45a; background: linear-gradient(90deg, rgba(255,210,122,.12), transparent 70%), var(--flaeche); } .hbrang.r3 b { color: var(--gold); }
+.hbtabs { display: flex; gap: 6px; margin: 6px 0 10px; }
+.hbtabs button { flex: 1; font: inherit; font-size: 13px; font-weight: 800; padding: 7px 4px 8px; white-space: nowrap; line-height: 1.2; border-radius: 12px; border: 1px solid var(--rand); background: transparent; color: var(--grau); cursor: pointer; }
+.hbtabs button span { display: block; font-size: 17px; margin-bottom: 2px; }
+.hbtabs button.an { background: color-mix(in srgb, #ffc46b 16%, transparent); border-color: #ffc46b; color: var(--hell); }
+.hbart { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid color-mix(in srgb, var(--rand) 60%, transparent); }
+.hbart.gew .hbat b { color: #ffc46b; }
+.hbem { font-size: 26px; width: 34px; text-align: center; flex: 0 0 auto; }
+.hbat { flex: 1; min-width: 0; } .hbat b { display: block; font-size: 14.5px; } .hbat b i { font-style: normal; font-weight: 700; color: var(--grau); font-size: 12.5px; margin-left: 4px; }
+.hbat small { display: block; color: var(--grau); font-size: 12px; margin-top: 2px; line-height: 1.35; } .hbat small u { text-decoration: none; color: var(--hell); }
+.hbmenge { display: grid; grid-template-columns: 32px 46px 32px; grid-template-rows: auto auto; gap: 4px; flex: 0 0 auto; align-items: center; }
+.hbmenge > button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--rand); background: var(--flaeche); color: var(--hell); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.hbmenge > button:disabled { opacity: .35; cursor: default; }
+.hbmenge input { width: 46px; height: 32px; box-sizing: border-box; text-align: center; border-radius: 10px; border: 1px solid var(--rand); background: rgba(0,0,0,.2); color: var(--hell); font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hbschnell { grid-column: 1 / -1; display: flex; gap: 4px; } .hbschnell button { flex: 1; font: inherit; font-size: 11.5px; font-weight: 800; padding: 4px 0; border-radius: 8px; border: 1px dashed var(--rand); background: transparent; color: var(--grau); cursor: pointer; }
+.hbfuss { font-size: 12px; margin: 10px 2px 4px; }
+.hbfigs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hbfig { border: 1px solid var(--rand); border-radius: 14px; padding: 10px; background: radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.08), transparent 70%), var(--flaeche); display: flex; flex-direction: column; gap: 4px; }
+.hbfig.gew { border-color: #ffc46b; } .hbfig.hat { border-color: #d9b45a; }
+.hbfigbild { height: 88px; display: flex; align-items: center; justify-content: center; }
+.hbfigbild svg { max-width: 100%; max-height: 88px; } .hbfigbild g { stroke: #ffe3b0; stroke-width: 1.3; filter: drop-shadow(0 0 3px rgba(255,180,90,.6)); }
+.hbfig b { font-size: 14px; } .hbfig b i { font-style: normal; color: var(--grau); font-size: 12px; font-weight: 700; margin-left: 3px; }
+.hbfig small { color: var(--grau); font-size: 11.5px; line-height: 1.35; flex: 1; }
+.hbfig .vbtn { align-self: flex-start; margin-top: 4px; } .hbhat { font-size: 12px; color: var(--gold); margin-top: 4px; }
+.hbwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hbwahl button { font: inherit; font-size: 13px; font-weight: 800; text-align: left; padding: 10px; border-radius: 12px; border: 1px solid var(--rand); background: var(--flaeche); color: var(--hell); cursor: pointer; }
+.hbwahl button small { display: block; font-weight: 600; color: var(--grau); font-size: 11.5px; margin-top: 3px; }
+.hbwahl button.an { border-color: #ffc46b; background: color-mix(in srgb, #ffc46b 12%, var(--flaeche)); } .hbwahl button:disabled { opacity: .45; cursor: default; }
+.hbvorlagen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hbvorlagen button { font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 99px; border: 1px solid var(--rand); background: transparent; color: var(--hell); cursor: pointer; }
+.hbvorlagen button.an { background: #ffc46b; border-color: #ffc46b; color: #2a1208; }
+.hbeigen { margin-top: 10px; position: relative; } .hbeigen input { width: 100%; box-sizing: border-box; padding: 11px 58px 11px 12px; border-radius: 12px; border: 1px solid var(--rand); background: rgba(0,0,0,.2); color: var(--hell); font: inherit; font-size: 15px; }
+.hbeigen small { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--grau); font-size: 12px; }
+.hbschrift { margin-top: 12px; border-radius: 14px; padding: 18px 12px; text-align: center; background: radial-gradient(ellipse at 50% 120%, #2a1238, #05040c 75%); border: 1px solid var(--rand); }
+.hbschrift small { display: block; margin-top: 8px; color: var(--grau); font-size: 12px; }
+.hbvor .leise { text-shadow: none; color: var(--grau); font-weight: 600; font-size: 14px; letter-spacing: 0; }
+.hbvor { font-weight: 800; font-size: 24px; color: #fff0d8; text-shadow: 0 0 8px rgba(255,190,100,.9), 0 0 22px rgba(255,140,180,.5); letter-spacing: .03em; min-height: 30px; word-break: break-word; }
+.hbkasse { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin: 12px -2px 0; padding: 12px; border-radius: 16px 16px 0 0; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--rand); border-bottom: 0; }
+.hbkasse > div:first-child { flex: 1; min-width: 0; } .hbkasse b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; } .hbkasse small { color: var(--grau); font-size: 12px; } .hbkasse .rot { color: #ff8a8a; }
+.hbkasse.voll { border-color: #e7a95a; }
+.hbja { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; } .hbja small { width: 100%; text-align: right; }
+.hbds .vbtn.gold, #hbshow .vbtn.gold { background: #ffc46b; border-color: #ffc46b; color: #2a1208; padding: 9px 16px; font-size: 13.5px; }
+.hbds .vbtn.gold:disabled { opacity: .4; }
+.hbdanke { border-color: #e7a95a; }
+@media (max-width: 520px) { .hbgross { width: 64px; height: 128px; } .hbtitel { font-size: 19px; } .hbmenge { grid-template-columns: 30px 40px 30px; } .hbmenge input { width: 40px; } .hbfigs { grid-template-columns: 1fr 1fr; gap: 8px; } .hbfigbild { height: 64px; } .hbfigbild svg { max-height: 64px; } }
+
+html.hbaktiv, html.hbaktiv body { overflow: hidden; }
+#hbshow { position: fixed; inset: 0; z-index: 10000; background: #05040c; animation: hbein .8s ease; }
+@keyframes hbein { from { opacity: 0; } to { opacity: 1; } }
+#hbshow canvas { position: absolute; inset: 0; display: block; }
+.hbsteuer { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; z-index: 2; }
+.hbsteuer button { font: inherit; font-size: 13px; font-weight: 800; color: #f6ecf6; background: rgba(20,12,30,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: 9px 14px; cursor: pointer; backdrop-filter: blur(6px); }
+.hbende { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 2; text-align: center; color: #fff0d8; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 20px; animation: hbein 1.2s ease; }
+.hbende[hidden] { display: none; }
+.hbende b { font-family: var(--disp); font-size: clamp(24px, 5vw, 42px); text-shadow: 0 0 18px rgba(255,190,100,.8); }
+.hbende span { font-size: 15px; color: #f2d9ff; } .hbende div { display: flex; gap: 8px; margin-top: 6px; }
+.hbende .vbtn { color: #f6ecf6; border-color: rgba(255,255,255,.4); padding: 9px 16px; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .hblicht, .hbwelle, .hbgross.auf .hblat { animation: none; } #hbshow, .hbende { animation: none; } }
 body.istart #liste > .gebfest.kazegeb { order: 6; }
 body.istart #liste > .glueck { order: 41; }
 body.istart #liste > .questkarte { order: 42; }
@@ -4627,6 +4718,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var h = ichLinkKarte(), ilAn = !!h;
     var neu = false; try { neu = !localStorage.getItem('kz_onboarding'); } catch (x) { }
     h += wnKarte();   // 🎄 Weihnachtsgruß + Geschenk ganz oben
+    h += hbKarte();   // 🎆 Neujahrsfeuerwerk
     if (neu && !ich && !sitzung && !ilAn) h += '<div class="onboard" id="onboard"><button class="zu-klein" id="onbzu" aria-label="Schließen">×</button><b>🌸 Neu hier? So geht\'s:</b><ol><li><b>Melde dich oben rechts mit Twitch an</b> – 🎁 dafür gibt es <b>5.000 Zeni</b> geschenkt. Oder such deinen Namen und tipp auf <b>⭐ Das bin ich</b></li><li>Erfüll die <b>🎯 Wochen-Quests</b> im Stream und sammel Zeni</li><li>Gib deine Zeni im <b>🛍️ Shop</b> für Rahmen, Banner und Titel aus</li><li>Unter <b>🎮 Spiele</b> bestimmst du mit, was Kaze als Nächstes spielt</li></ol>' + gruenderHinweis() + '</div>';
     function top3(t, l, f, r, m) { return '<div class="sbox' + (r ? ' klick" data-geh="' + r + '"' : '"') + '><h3>' + t + '</h3>' + ((l || []).slice(0, 3).map(function (x, i) { return '<div class="z"' + dl(x.n) + '>' + ['🥇', '🥈', '🥉'][i] + ' ' + bild(x.n) + '<span class="nm"><span' + fs(x.n) + '>' + esc(prof(x.n).n) + '</span>' + tTag(x.n) + '</span><b>' + f(x.w) + '</b></div>'; }).join('') || '<div class="leise">Noch keine Daten.</div>') + (m === '' ? '' : '<div class="mehr-link">' + (m || 'Alle anzeigen ›') + '</div>') + '</div>'; }
     h += wrKarte();
@@ -7094,6 +7186,595 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 
 
   // ==========================================================
+  // 🎆 Kazetopia Hanabi 2027 – Neujahrsfeuerwerk (Supabase hanabi_2027, Bot v20.75)
+  //    27.–31.12.: Feuerwerk mit Zeni kaufen (Mengen, Himmelsfiguren, Himmelsschrift), alles fließt in die Laterne.
+  //    1.–6.1.: das gemeinsame Feuerwerk läuft beim ersten Besuch automatisch, danach über den Knopf.
+  // ==========================================================
+  var hb = null, hbLaedt = null, hbKorb = {}, hbTab = 'feuer', hbTextArt = 'vorlage', hbText = '', hbFigD = null, hbFigLaedt = null, hbFrage = false, hbId = 0;
+  var HB_ART = [
+    { k: 'wunder', n: 'Wunderkerze', e: '✨', t: 'Knisternder Goldregen' },
+    { k: 'rakete', n: 'Rakete', e: '🚀', t: 'Leuchtende Kugel in Kazetopia-Farben' },
+    { k: 'sakura', n: 'Sakura-Batterie', e: '🌸', t: 'Fünf Kirschblüten-Salven hintereinander' },
+    { k: 'chry', n: 'Chrysantheme', e: '🌼', t: 'Große Kugel mit langen Leuchtschweifen' },
+    { k: 'mond', n: 'Mondfächer', e: '🌕', t: 'Riesiger Goldfächer · eigener Moment mit deinem Namen' }
+  ];
+  var HB_FIG = [
+    { k: 'ryu', n: 'Ryū', t: 'Ein Drache, der sich über den ganzen Himmel schlängelt' },
+    { k: 'tiger', n: 'Tiger', t: 'Springt in einem Satz quer über den Himmel' },
+    { k: 'koi', n: 'Koi', t: 'Schwimmt nach oben · in Japan das Zeichen für Glück im neuen Jahr' },
+    { k: 'kitsune', n: 'Kitsune', t: 'Ein Fuchsgeist mit drei wehenden Schweifen' }
+  ];
+  var HB_ETAPPE = [[100000, '💗', 'Ein Herz aus Funken'], [250000, '🌸', 'Sakura-Regen über Kazetopia'], [500000, '🌀', 'Kaze-Windwirbel'], [750000, '✨', '„2027“ aus Funken am Himmel']];
+  var HB_RANG = ['', 'Dein Name erscheint im Finale', 'Dein Name erscheint groß im Finale', 'Dein Name leuchtet in Gold'];
+  var HB_SCHWELLE = [1000, 25000, 100000];
+  var HB_ENDE = new Date(2027, 0, 1, 0, 0, 0);
+
+  function hbPhaseLokal() { var t = Date.now(); return t < new Date(2026, 11, 27).getTime() ? 'vor' : t < HB_ENDE.getTime() ? 'verkauf' : t < new Date(2027, 0, 7).getTime() ? 'show' : 'ende'; }
+  function hbRelevant() { var p = hbPhaseLokal(); return p !== 'ende' && Date.now() > new Date(2026, 11, 24).getTime(); }
+  function hbPhase() { return hb && hb.phase ? hb.phase : hbPhaseLokal(); }
+  function hbKaze() { return !!(sitzung && String(sitzung.name || '').toLowerCase() === 'kazenity'); }
+  function hbLaden() {
+    if (hbLaedt) return hbLaedt;
+    hbLaedt = rpcOeff('hanabi_status').then(function (r) {
+      hb = r || hb; hbLaedt = null;
+      if (daten) { daten.shop = daten.shop || {}; var a = daten.shop.artikel = daten.shop.artikel || []; if (!a.some(function (x) { return x.id === 'titel_feuerwerker2027'; })) a.push({ id: 'titel_feuerwerker2027', name: 'Feuerwerker 2027', preis: 0, still: true, stufe: 'l', kaufbar: false }); }
+      return hb;
+    }).catch(function () { hbLaedt = null; return hb; });
+    return hbLaedt;
+  }
+  function hbFiguren() {
+    if (hbFigD) return Promise.resolve(hbFigD);
+    if (!hbFigLaedt) hbFigLaedt = fetch('bilder/hanabi_figuren.json?v=1').then(function (r) { return r.json(); }).then(function (d) { hbFigD = d; return d; }).catch(function () { hbFigLaedt = null; return null; });
+    return hbFigLaedt;
+  }
+  function hbPreis(k) { return hb && hb.preise ? +hb.preise[k] || 0 : 0; }
+  function hbRestText() {
+    var ms = HB_ENDE.getTime() - Date.now(); if (ms <= 0) return 'Verkauf beendet';
+    var std = Math.floor(ms / 36e5); if (std >= 48) return 'noch ' + Math.ceil(ms / 864e5) + ' Tage';
+    if (std >= 1) return 'noch ' + std + ' Std.'; return 'noch ' + Math.max(1, Math.ceil(ms / 6e4)) + ' Min.';
+  }
+  function hbFuell() { return hb ? Math.max(0, Math.min(1, (+hb.topf || 0) / 750000)) : 0; }
+
+  // 🏮 Laterne (Umriss aus Gemini, nachgezeichnet) – füllt sich von unten mit Licht
+  function hbLaterne(p, cls) {
+    var id = 'hbl' + (++hbId), L = hbFigD && hbFigD.laterne;
+    var K = L ? L.koerper : [[0.06, 0.22], [0.42, 0.22], [0.47, 0.5], [0.42, 0.8], [0.06, 0.8], [0.01, 0.5]];
+    var pts = function (a) { return a.map(function (q) { return (q[0] * 100).toFixed(1) + ',' + (q[1] * 100).toFixed(1); }).join(' '); };
+    var top = 20, bot = 81.2, y = (bot - (bot - top) * Math.max(0.04, p)).toFixed(1);
+    var linien = L ? L.linien.map(function (l) { return '<polyline points="' + pts(l) + '"/>'; }).join('') : '<polygon points="' + pts(K) + '"/>';
+    return '<svg class="hblat ' + (cls || '') + '" viewBox="-2 -2 52.3 104" aria-hidden="true" style="--hbp:' + p.toFixed(3) + '">' +
+      '<defs><clipPath id="' + id + 'c"><polygon points="' + pts(K) + '"/></clipPath>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".55" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffe3a1"/></linearGradient>' +
+      '<radialGradient id="' + id + 'r" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse class="hbhalo" cx="24.1" cy="51" rx="34" ry="40" fill="url(#' + id + 'r)"/>' +
+      '<g clip-path="url(#' + id + 'c)"><rect x="0" y="0" width="48.3" height="100" fill="rgba(255,255,255,.04)"/>' +
+      '<rect class="hblicht" x="0" y="' + y + '" width="48.3" height="' + (100 - y) + '" fill="url(#' + id + 'g)"/>' +
+      '<rect class="hbwelle" x="0" y="' + (y - 1.2) + '" width="48.3" height="2.4" fill="#fff4d6" opacity=".55"/></g>' +
+      '<g class="hbstrich" fill="none" stroke-linecap="round" stroke-linejoin="round">' + linien + '</g></svg>';
+  }
+  function hbLeiste() {
+    var t = +hb.topf || 0, p = hbFuell() * 100;
+    return '<div class="hbleiste"><i style="width:' + p.toFixed(1) + '%"></i>' + HB_ETAPPE.map(function (e) { return '<u class="' + (t >= e[0] ? 'ok' : '') + '" style="left:' + (e[0] / 7500).toFixed(2) + '%" title="' + zahl(e[0]) + ' Zeni · ' + esc(e[2]) + '">' + e[1] + '</u>'; }).join('') + '</div>';
+  }
+  function hbZuletzt() {
+    var z = hb && hb.zuletzt; if (!z) return '';
+    var a = HB_ART.concat(HB_FIG).filter(function (x) { return x.k === z.a; })[0]; if (!a) return '';
+    var em = a.e || { ryu: '🐉', tiger: '🐯', koi: '🎏', kitsune: '🦊' }[a.k];
+    return '<div class="hbzul">Zuletzt · <b>' + esc(prof(z.l).n || z.l) + '</b> · ' + em + (z.n > 1 ? ' ×' + z.n : '') + '</div>';
+  }
+
+  function hbKarte() {
+    if (!hbRelevant() || !hb) return '';
+    var ph = hbPhase();
+    if (ph === 'ende') return '';
+    if (ph === 'vor' && !hb.admin) return '';
+    var t, u, k, neu = false, mitte = '';
+    if (ph === 'show') {
+      if (!hb.show) return '';
+      t = '🎆 Euer Neujahrsfeuerwerk'; u = (hb.anzahl || 0) + ' Feuerwerker · ' + zahl(hb.topf || 0) + ' Zeni am Himmel · bis 6. Januar'; k = 'Ansehen ›'; neu = true;
+    } else {
+      t = '🎆 Hanabi 2027';
+      u = 'Neujahrsfeuerwerk · ' + (ph === 'vor' ? 'Vorschau für dich, startet am 27.12.' : (hb.anzahl ? hb.anzahl + (hb.anzahl === 1 ? ' ist' : ' sind') + ' dabei · ' : '') + hbRestText());
+      k = ph === 'vor' ? 'Vorschau ›' : 'Mitmachen ›'; neu = ph === 'verkauf';
+      mitte = hbLeiste() + hbZuletzt();
+    }
+    return '<div class="sbox hbkarte' + (neu ? ' neu' : '') + '" data-hb="1"><div class="hbkz"><span class="hbmini">' + hbLaterne(hbFuell(), 'klein') + '</span><div class="hbtx"><b>' + t + '</b><small>' + u + '</small>' + mitte + '</div><button class="vbtn" data-hb="1">' + k + '</button></div></div>';
+  }
+
+  // 🛒 Kauf-Fenster
+  function hbDialog() {
+    zaehlen('hanabi');
+    if (hbPhase() === 'show' || hbPhase() === 'ende') { hbShow(); return; }
+    hbFrage = false;
+    karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds hbds"><div id="hbinh"><p class="leise">Lade …</p></div></div>');
+    Promise.all([hbLaden(), hbFiguren()]).then(function () { hbZeigen(); });
+  }
+  function hbSumme() {
+    var s = 0; Object.keys(hbKorb).forEach(function (k) { s += (hbKorb[k] || 0) * hbPreis(k); });
+    if (hbTextBereit()) s += hbPreis(hbTextArt);
+    return s;
+  }
+  var hbTextWahl = false;
+  function hbTextBereit() { var m = hb && hb.mein; if (!m || (m.text && m.text.status !== 'abgelehnt')) return false; return !!(hbTextWahl && hbText.trim()); }
+  function hbMeinRang() {
+    var m = hb.mein; if (!m) return '';
+    var s = +m.summe || 0, r = +m.rang || 0, next = HB_SCHWELLE.filter(function (x) { return x > s; })[0];
+    var t = r ? '<b>' + HB_RANG[r] + '</b>' : '<b>Noch nicht dabei</b>';
+    if (next) t += ' · noch ' + zahl(next - s) + ' Zeni bis ' + (next === 1000 ? 'zu deinem Namen im Finale' : next === 25000 ? '„groß“' : 'Gold');
+    return '<div class="hbrang r' + r + '">' + t + (s ? '<small>Du hast ' + zahl(s) + ' Zeni ins Feuerwerk gesteckt · Titel „Feuerwerker 2027“ ✓</small>' : '<small>Ab 1.000 Zeni bist du dabei und bekommst den Titel „Feuerwerker 2027“</small>') + '</div>';
+  }
+  function hbZeigen(meldung) {
+    var el = $('hbinh'); if (!el) return;
+    if (!hb) { el.innerHTML = '<p class="leise">❌ Das Feuerwerk lädt gerade nicht. Versuch es gleich nochmal.</p>'; return; }
+    var ph = hbPhase(), kauf = ph === 'verkauf' && !!sitzung, m = hb.mein || {}, lager = m.lager || {}, t = +hb.topf || 0;
+    var h = '<div class="hbkopf"><div class="hbgross" id="hbgross">' + hbLaterne(hbFuell(), 'gross') + '<canvas id="hbfunk" aria-hidden="true"></canvas></div><div class="hbkinfo">' +
+      '<b class="hbtitel">Hanabi 2027</b><div class="hbsub">Neujahrsfeuerwerk · 1. Januar, 0 Uhr</div>' +
+      '<div class="hbtopf"><b>' + zahl(t) + '</b> Zeni in der Laterne</div><div class="hbsub">' + (hb.anzahl || 0) + ' Feuerwerker · ' + (ph === 'vor' ? 'Verkauf ab 27.12.' : hbRestText()) + ' · Kaze hat mit ' + zahl(hb.start || 50000) + ' angezündet</div>' +
+      hbLeiste() + '<div class="hbetappen">' + HB_ETAPPE.map(function (e) { return '<span class="' + (t >= e[0] ? 'ok' : '') + '">' + e[1] + ' <b>' + zahl(e[0] / 1000) + 'k</b> ' + esc(e[2]) + (t >= e[0] ? ' ✓' : '') + '</span>'; }).join('') + '</div></div></div>';
+    if (meldung) h += meldung;
+    if (!sitzung) h += '<div class="advinfo">🔑 <b>Mit Twitch anmelden</b>, um Feuerwerk zu kaufen. <button class="vtw tw" id="hblogin">Anmelden</button></div>';
+    else h += hbMeinRang();
+    if (ph === 'vor') h += '<div class="advinfo">👀 Vorschau nur für dich · gekauft werden kann ab dem 27.12. um 0 Uhr.' + (hb.admin ? ' <button class="vbtn" id="hbtest">Show testen</button>' : '') + '</div>';
+    h += '<div class="hbtabs" role="tablist">' + [['feuer', '🎆 Feuerwerk'], ['fig', '🐉 Figuren'], ['text', '✍️ Himmelsschrift']].map(function (x) { return '<button role="tab" data-hbtab="' + x[0] + '" class="' + (hbTab === x[0] ? 'an' : '') + '"><span>' + x[1].split(' ')[0] + '</span>' + x[1].split(' ').slice(1).join(' ') + '</button>'; }).join('') + '</div>';
+    h += '<div class="hbpan">';
+    if (hbTab === 'feuer') {
+      h += HB_ART.map(function (a) {
+        var n = hbKorb[a.k] || 0, l = lager[a.k] || 0;
+        return '<div class="hbart' + (n ? ' gew' : '') + '"><span class="hbem">' + a.e + '</span><div class="hbat"><b>' + a.n + ' <i>' + zahl(hbPreis(a.k)) + ' Zeni</i></b><small>' + a.t + (l ? ' · <u>' + l + '× im Lager</u>' : '') + '</small></div>' +
+          (kauf ? '<div class="hbmenge"><button data-hbm="' + a.k + '" data-d="-1" aria-label="weniger"' + (n ? '' : ' disabled') + '>−</button><input data-hbz="' + a.k + '" inputmode="numeric" value="' + n + '" aria-label="Menge ' + a.n + '"><button data-hbm="' + a.k + '" data-d="1" aria-label="mehr">+</button><div class="hbschnell"><button data-hbm="' + a.k + '" data-d="5">+5</button><button data-hbm="' + a.k + '" data-d="10">+10</button></div></div>' : '') + '</div>';
+      }).join('');
+      h += '<div class="leise hbfuss">Bis zu 100 pro Sorte und Kauf · alles wird zusammengezählt · viele kleine Teile werden im Feuerwerk zu großen Salven</div>';
+    } else if (hbTab === 'fig') {
+      h += '<div class="hbfigs">' + HB_FIG.map(function (f) {
+        var hat = !!lager[f.k], n = hbKorb[f.k] || 0;
+        return '<div class="hbfig' + (hat ? ' hat' : n ? ' gew' : '') + '"><div class="hbfigbild">' + hbFigSvg(f.k) + '</div><b>' + f.n + ' <i>' + zahl(hbPreis(f.k)) + ' Zeni</i></b><small>' + f.t + '</small>' +
+          (hat ? '<span class="hbhat">✓ Gehört dir · fliegt mit deinem Namen</span>' : kauf ? '<button class="vbtn' + (n ? ' an' : '') + '" data-hbf="' + f.k + '">' + (n ? '✓ Im Warenkorb' : 'In den Warenkorb') + '</button>' : '') + '</div>';
+      }).join('') + '</div><div class="leise hbfuss">Jede Figur gibt es einmal pro Person · dein Name fliegt als Leuchtspur hinterher</div>';
+    } else {
+      var mt = m.text;
+      if (mt && mt.status !== 'abgelehnt') {
+        h += '<div class="hbschrift fertig"><div class="hbvor">' + esc(mt.text) + '</div><small>' + (mt.status === 'frei' ? '✓ Steht am Himmel' : '⏳ Wartet auf Kazes Freigabe') + '</small></div>';
+      } else {
+        if (mt && mt.status === 'abgelehnt') h += '<div class="advinfo">↩️ Dein Text „' + esc(mt.text) + '“ wurde nicht freigegeben – die Zeni hast du zurück. Du kannst einen neuen wählen.</div>';
+        h += '<div class="hbwahl"><button data-hbta="vorlage" class="' + (hbTextArt === 'vorlage' ? 'an' : '') + '">Vorlage · ' + zahl(hbPreis('vorlage')) + ' Zeni<small>sofort am Himmel</small></button><button data-hbta="eigen" class="' + (hbTextArt === 'eigen' ? 'an' : '') + '"' + (hb.textfrist ? '' : ' disabled') + '>Eigener Text · ' + zahl(hbPreis('eigen')) + ' Zeni<small>' + (hb.textfrist ? 'Kaze gibt ihn frei · bis 31.12., 18 Uhr' : 'nur bis 31.12., 18 Uhr') + '</small></button></div>';
+        if (hbTextArt === 'vorlage') h += '<div class="hbvorlagen">' + (hb.vorlagen || []).map(function (v) { return '<button data-hbv="' + esc(v) + '" class="' + (hbText === v ? 'an' : '') + '"' + (kauf ? '' : ' disabled') + '>' + esc(v) + '</button>'; }).join('') + '</div>';
+        else h += '<div class="hbeigen"><input id="hbeig" maxlength="20" placeholder="Dein Text, höchstens 20 Zeichen" value="' + esc(hbText) + '"' + (kauf ? '' : ' disabled') + '><small id="hbeigz">' + hbText.length + ' / 20</small></div>';
+        h += '<div class="hbschrift"><div class="hbvor" id="hbvor">' + (hbText ? esc(hbText) : '<span class="leise">Vorschau</span>') + '</div></div>';
+        h += '<div class="leise hbfuss">Eine Himmelsschrift pro Person · wird ein eigener Text nicht freigegeben, bekommst du die Zeni automatisch zurück</div>';
+      }
+    }
+    h += '</div>';
+    if (kauf) {
+      var s = hbSumme(), frei = typeof liveZeni === 'number' ? liveZeni : +m.zeni || 0;
+      h += '<div class="hbkasse' + (s ? ' voll' : '') + '"><div><b>' + (s ? zahl(s) + ' Zeni' : 'Warenkorb leer') + '</b><small>Du hast ' + zahl(frei) + ' Zeni' + (s > frei ? ' · <span class="rot">dir fehlen ' + zahl(s - frei) + '</span>' : '') + '</small></div>' +
+        (hbFrage ? '<div class="hbja"><small>Gekauftes Feuerwerk gibt es nicht zurück.</small><button class="vbtn" id="hbnein">Abbrechen</button><button class="vbtn gold" id="hbjaz">Ja, zünden</button></div>'
+          : '<button class="vbtn gold" id="hbzund"' + (s && s <= frei ? '' : ' disabled') + '>🔥 Zünden</button>') + '</div><div id="hbfehler"></div>';
+    }
+    h += '<div class="advunten"><small>🎆 Am 1. Januar um 0 Uhr startet das Feuerwerk – bis zum 6. Januar kannst du es dir hier immer wieder ansehen.</small><small>👑 Wer mehr gibt, bekommt mehr Feuerwerk · ab 100.000 Zeni leuchtet dein Name in Gold, größer wird er danach nicht mehr – damit es euer Feuerwerk bleibt.</small></div>';
+    el.innerHTML = h;
+    hbVerdrahten();
+  }
+  function hbFigSvg(k) {
+    var F = hbFigD && hbFigD[k]; if (!F) return '';
+    var w = F.w * 100, hh = F.h * 100;
+    return '<svg viewBox="-2 -2 ' + (w + 4).toFixed(1) + ' ' + (hh + 4).toFixed(1) + '" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + F.linien.map(function (l) { return '<polyline points="' + l.map(function (q) { return (q[0] * 100).toFixed(1) + ',' + (q[1] * 100).toFixed(1); }).join(' ') + '"/>'; }).join('') + '</g></svg>';
+  }
+  function hbVerdrahten() {
+    var el = $('hbinh'); if (!el) return;
+    if ($('hblogin')) $('hblogin').onclick = einloggenFragen;
+    if ($('hbtest')) $('hbtest').onclick = function () { hbShow({ test: true }); };
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbtab]'), function (b) { b.onclick = function () { hbTab = b.getAttribute('data-hbtab'); hbFrage = false; hbZeigen(); }; });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbm]'), function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-hbm'); hbKorb[k] = Math.max(0, Math.min(100, (hbKorb[k] || 0) + (+b.getAttribute('data-d')))); hbFrage = false; hbZeigen(); };
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbz]'), function (i) {
+      i.onchange = function () { var k = i.getAttribute('data-hbz'), v = parseInt(i.value.replace(/\D/g, ''), 10) || 0; hbKorb[k] = Math.max(0, Math.min(100, v)); hbFrage = false; hbZeigen(); };
+      i.onfocus = function () { i.select(); };
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbf]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-hbf'); hbKorb[k] = hbKorb[k] ? 0 : 1; hbFrage = false; hbZeigen(); }; });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbta]'), function (b) { b.onclick = function () { if (b.disabled) return; hbTextArt = b.getAttribute('data-hbta'); hbText = ''; hbTextWahl = false; hbFrage = false; hbZeigen(); }; });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-hbv]'), function (b) { b.onclick = function () { var v = b.getAttribute('data-hbv'); hbText = hbText === v ? '' : v; hbTextWahl = !!hbText; hbFrage = false; hbZeigen(); }; });
+    var ei = $('hbeig');
+    if (ei) {
+      ei.oninput = function () { hbText = ei.value.slice(0, 20); hbTextWahl = !!hbText.trim(); $('hbeigz').textContent = hbText.length + ' / 20'; $('hbvor').innerHTML = hbText ? esc(hbText) : '<span class="leise">Vorschau</span>'; hbKasseNeu(); };
+      ei.onblur = function () { hbZeigen(); };
+    }
+    if ($('hbzund')) $('hbzund').onclick = function () { hbFrage = true; hbZeigen(); };
+    if ($('hbnein')) $('hbnein').onclick = function () { hbFrage = false; hbZeigen(); };
+    if ($('hbjaz')) $('hbjaz').onclick = hbKaufen;
+    hbHeader();
+  }
+  function hbKasseNeu() {   // nur die Kasse neu, damit das Eingabefeld den Fokus behält
+    var b = $('hbzund'), s = hbSumme(), m = hb.mein || {}, frei = typeof liveZeni === 'number' ? liveZeni : +m.zeni || 0;
+    var k = document.querySelector('.hbkasse'); if (!k) return;
+    k.classList.toggle('voll', !!s);
+    k.querySelector('b').textContent = s ? zahl(s) + ' Zeni' : 'Warenkorb leer';
+    if (b) b.disabled = !(s && s <= frei);
+  }
+  function hbKaufen() {
+    var b = $('hbjaz'); if (!b || b.disabled) return; b.disabled = true;
+    var korb = {}; Object.keys(hbKorb).forEach(function (k) { if (hbKorb[k] > 0) korb[k] = hbKorb[k]; });
+    var body = { p_korb: korb }; if (hbTextBereit()) { body.p_text_art = hbTextArt; body.p_text = hbText.trim(); }
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/hanabi_kaufen', { method: 'POST', body: body }); }).then(function (r) {
+      var alt = hbFuell();
+      if (r && r.status) hb = r.status;
+      if (typeof liveZeni === 'number' && r && r.zeni) { liveZeni = Math.max(0, liveZeni - r.zeni); zeniOben(); }
+      try { sofortBesitz['titel_feuerwerker2027'] = true; } catch (x) { }
+      hbKorb = {}; hbText = ''; hbTextWahl = false; hbFrage = false;
+      hbZeigen('<div class="advinfo gold hbdanke">🎆 Gezündet! <b>' + zahl(r.zeni) + ' Zeni</b> fliegen in die Laterne.' + (body.p_text_art === 'eigen' ? ' Dein Text wartet auf Kazes Freigabe.' : '') + '</div>');
+      try { $('karte').scrollTop = 0; } catch (x) { }
+      hbFunke(alt);
+      if (reiter === 'start') setTimeout(function () { if (!($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); }, 50);
+    }).catch(function (x) { hbFrage = false; hbZeigen(); var e = $('hbfehler'); if (e) e.innerHTML = '<div class="advfrage">❌ ' + esc(x.message) + '</div>'; });
+  }
+  // ✨ Funke fällt in die Laterne, sie flackert auf
+  function hbHeader() {
+    var c = $('hbfunk'), g = $('hbgross'); if (!c || !g) return;
+    var r = g.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  }
+  function hbFunke() {
+    var c = $('hbfunk'), g = $('hbgross'); if (!c || !g) return;
+    hbHeader(); g.classList.remove('auf'); void g.offsetWidth; g.classList.add('auf');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var x = c.getContext('2d'), W = c.width, H = c.height, P = [], t0 = performance.now(), boom = false;
+    var fx = W / 2, fy = -10, zy = H * 0.5;
+    (function f(t) {
+      var d = (t - t0) / 1000; if (!$('hbfunk')) return;
+      x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+      if (d < 0.55) { var k = d / 0.55, yy = fy + (zy - fy) * k * k; x.fillStyle = '#ffe3a1'; x.beginPath(); x.arc(fx, yy, 3 * (W / 120), 0, 7); x.fill(); P.push({ x: fx + (Math.random() - .5) * 4, y: yy, vx: (Math.random() - .5) * 0.6, vy: -0.3, l: 1 }); }
+      else if (!boom) { boom = true; for (var i = 0; i < 46; i++) { var a = Math.random() * 6.283, s = (1 + Math.random() * 2.6) * (W / 120); P.push({ x: fx, y: zy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, g: 1 }); } }
+      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy = p.vy * 0.95 + (p.g ? 0.05 : 0); p.l -= p.g ? 0.018 : 0.06; if (p.l > 0) { x.fillStyle = 'rgba(255,' + (190 + Math.round(60 * p.l)) + ',120,' + p.l.toFixed(2) + ')'; x.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); } });
+      P = P.filter(function (p) { return p.l > 0; });
+      if (d < 2.4) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+    })(t0);
+  }
+
+  // ==========================================================
+  // 🎇 Die Show – Vollbild-Feuerwerk auf Canvas, ohne Blitze, Funkenzahl passt sich dem Gerät an
+  // ==========================================================
+  var hbS = null;
+  function hbShow(opt) {
+    opt = opt || {};
+    if (hbS) return;
+    try { localStorage.setItem('kz_hb_gesehen', '1'); } catch (e) { }
+    var ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var d = document.createElement('div'); d.id = 'hbshow'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Neujahrsfeuerwerk');
+    d.innerHTML = '<canvas id="hbhim"></canvas><canvas id="hbfx"></canvas><canvas id="hbvorn"></canvas><div class="hbsteuer"><button id="hbton" aria-pressed="false">🔇 Ton an</button><button id="hbzu" aria-label="Schließen">✕</button></div><div class="hbende" id="hbende" hidden></div>';
+    document.body.appendChild(d); document.documentElement.classList.add('hbaktiv');
+    Promise.all([hbLaden(), hbFiguren()]).then(function () {
+      if (!document.getElementById('hbshow')) return;
+      var S = hb && hb.show;
+      if (!S) { hbShowZu(); return; }
+      hbS = hbMotor(d, S, +hb.topf || 0, ruhig, !!opt.test);
+    });
+    $('hbzu').onclick = hbShowZu;
+    $('hbton').onclick = function () { if (hbS) hbS.ton(); };
+    document.addEventListener('keydown', hbEsc);
+  }
+  function hbEsc(e) { if (e.key === 'Escape') hbShowZu(); }
+  function hbShowZu() {
+    if (hbS) hbS.stopp(); hbS = null;
+    var d = $('hbshow'); if (d) d.remove(); document.documentElement.classList.remove('hbaktiv');
+    document.removeEventListener('keydown', hbEsc);
+  }
+
+  function hbMotor(root, S, topf, ruhig, test) {
+    var him = $('hbhim'), fx = $('hbfx'), vo = $('hbvorn'), hx = him.getContext('2d'), x = fx.getContext('2d'), v = vo.getContext('2d');
+    var W, H, dpr, P = [], T = [], laeuft = true, t0 = performance.now(), last = t0, langsam = 0;
+    var handy = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
+    var MAXP = ruhig ? 700 : handy ? 1500 : 3200, faktor = ruhig ? 0.45 : handy ? 0.7 : 1;
+    var FARBEN = [[255, 158, 191], [255, 210, 122], [190, 150, 255], [140, 220, 255], [255, 120, 150], [255, 236, 200], [150, 255, 200]];
+    var audio = null, tonAn = false;
+    function groesse() {
+      dpr = Math.min(handy ? 1.5 : 2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      [him, fx, vo].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; });
+      hx.setTransform(dpr, 0, 0, dpr, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); v.setTransform(dpr, 0, 0, dpr, 0, 0); himmel();
+    }
+    function himmel() {
+      var g = hx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05040c'); g.addColorStop(0.6, '#120a22'); g.addColorStop(1, '#2a1238');
+      hx.fillStyle = g; hx.fillRect(0, 0, W, H);
+      var r = 1; for (var i = 0; i < Math.round(W * H / 5000); i++) { r = (r * 16807) % 2147483647; var sx = (r % 10000) / 10000 * W; r = (r * 16807) % 2147483647; var sy = (r % 10000) / 10000 * H * 0.75; r = (r * 16807) % 2147483647; hx.fillStyle = 'rgba(255,255,255,' + (0.15 + (r % 100) / 160) + ')'; hx.fillRect(sx, sy, 1.2, 1.2); }
+      // Silhouette: Dächer und Torii von Kazetopia
+      hx.fillStyle = '#07040d'; var b = H * 0.93; hx.beginPath(); hx.moveTo(0, H);
+      for (var px = 0; px <= W; px += 40) { var hh = b - (Math.sin(px * 0.013) * 12 + Math.sin(px * 0.031) * 8 + 14); hx.lineTo(px, hh); hx.lineTo(px + 20, hh - 6); }
+      hx.lineTo(W, H); hx.fill();
+      var tx = W * 0.78, ty = b - 30, tw = Math.min(90, W * 0.12);
+      hx.fillRect(tx - tw * 0.38, ty - tw * 0.55, tw * 0.07, tw * 0.75); hx.fillRect(tx + tw * 0.31, ty - tw * 0.55, tw * 0.07, tw * 0.75);
+      hx.beginPath(); hx.moveTo(tx - tw * 0.55, ty - tw * 0.58); hx.quadraticCurveTo(tx, ty - tw * 0.5, tx + tw * 0.62, ty - tw * 0.62); hx.lineTo(tx + tw * 0.6, ty - tw * 0.52); hx.quadraticCurveTo(tx, ty - tw * 0.42, tx - tw * 0.53, ty - tw * 0.48); hx.fill();
+      hx.fillRect(tx - tw * 0.45, ty - tw * 0.4, tw * 0.95, tw * 0.06);
+    }
+    groesse(); addEventListener('resize', groesse);
+
+    // 🔊 Ton (nur nach Klick): Knall, Pfeifen, Knistern – alles synthetisch
+    function tonStart() {
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; return; }
+      var len = audio.sampleRate, buf = audio.createBuffer(1, len, audio.sampleRate), dd = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+      audio.rausch = buf; audio.master = audio.createGain(); audio.master.gain.value = 0.55; audio.master.connect(audio.destination);
+    }
+    function knall(staerke, pan) {
+      if (!tonAn || !audio) return; var t = audio.currentTime, s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), p = audio.createStereoPanner ? audio.createStereoPanner() : null;
+      s.buffer = audio.rausch; f.type = 'lowpass'; f.frequency.setValueAtTime(900 + 600 * staerke, t); f.frequency.exponentialRampToValueAtTime(120, t + 1.2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35 * staerke, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 + staerke * 0.8);
+      s.connect(f); f.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(audio.master); } else g.connect(audio.master);
+      s.start(t, Math.random() * 0.5, 2.2);
+    }
+    function knistern(n) {
+      if (!tonAn || !audio) return; var t = audio.currentTime;
+      for (var i = 0; i < n; i++) { var s = audio.createBufferSource(), g = audio.createGain(), f = audio.createBiquadFilter(), tt = t + 0.15 + Math.random() * 1.1; s.buffer = audio.rausch; f.type = 'highpass'; f.frequency.value = 3000; g.gain.setValueAtTime(0.06 + Math.random() * 0.05, tt); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.03); s.connect(f); f.connect(g); g.connect(audio.master); s.start(tt, Math.random() * 0.8, 0.04); }
+    }
+    function pfeifen() {
+      if (!tonAn || !audio) return; var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(700 + Math.random() * 300, t); o.frequency.exponentialRampToValueAtTime(1900 + Math.random() * 600, t + 0.9);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95); o.connect(g); g.connect(audio.master); o.start(t); o.stop(t + 1);
+    }
+
+    function farbe(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')'; }
+    function teil(o, wichtig) { if (P.length >= (wichtig ? MAXP * 1.6 : MAXP)) return; o.px = o.x; o.py = o.y; o.l = o.max = o.max || 1.5; P.push(o); }
+    function zufall(a, b) { return a + Math.random() * (b - a); }
+    // 🚀 Aufstieg, dann Explosion
+    function rakete(art, xp, yp, opt) {
+      opt = opt || {}; pfeifen();
+      T.push({ typ: 'auf', art: art, x: xp, y: H * 0.98, zx: xp + zufall(-30, 30), zy: yp, t: 0, d: zufall(0.9, 1.3), opt: opt });
+    }
+    function explosion(art, xp, yp, opt) {
+      var c = opt.farbe || FARBEN[Math.floor(Math.random() * FARBEN.length)], gr = Math.min(W, H);
+      var n, s, i, a, sp;
+      if (art === 'wunder') {
+        knistern(10);
+        for (i = 0; i < 46 * faktor; i++) { a = Math.random() * 6.283; sp = zufall(0.4, 1) * gr * 0.0035; teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 220, 140], gr: 0.025, dr: 0.965, max: zufall(1, 1.8), fl: 1, s: 1.4 }); }
+        knall(0.35, xp / W * 2 - 1);
+      } else if (art === 'rakete') {
+        n = Math.round(80 * faktor); s = gr * zufall(0.0055, 0.0075);
+        for (i = 0; i < n; i++) { a = i / n * 6.283; sp = s * zufall(0.85, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: c, gr: 0.035, dr: 0.972, max: zufall(1.2, 1.7), s: 2 }); }
+        for (i = 0; i < n / 3; i++) { a = Math.random() * 6.283; sp = s * 0.4 * Math.random(); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 245, 225], gr: 0.03, dr: 0.97, max: 0.9, s: 1.5 }); }
+        knall(0.6, xp / W * 2 - 1);
+      } else if (art === 'sakura') {
+        n = Math.round(110 * faktor); s = gr * zufall(0.0055, 0.0068);
+        for (i = 0; i < n; i++) { a = i / n * 6.283; var r = 0.62 + 0.38 * Math.abs(Math.cos(a * 2.5)); sp = s * r; teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: r > 0.9 ? [255, 214, 230] : [255, 140, 185], gr: 0.03, dr: 0.972, max: zufall(1.3, 1.8), s: 2.1, fl: r > 0.9 ? 1 : 0 }); }
+        for (i = 0; i < 14; i++) { a = i / 14 * 6.283; teil({ x: xp, y: yp, vx: Math.cos(a) * s * 0.28, vy: Math.sin(a) * s * 0.28, c: [255, 240, 170], gr: 0.02, dr: 0.96, max: 1.1, s: 2 }); }
+        knall(0.55, xp / W * 2 - 1);
+      } else if (art === 'chry') {
+        n = Math.round(150 * faktor); s = gr * zufall(0.0075, 0.009);
+        for (i = 0; i < n; i++) { a = i / n * 6.283 + zufall(-0.02, 0.02); sp = s * zufall(0.9, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: opt.farbe || [255, 200, 110], c2: [255, 120, 150], gr: 0.03, dr: 0.978, max: zufall(2, 2.6), s: 1.8, sp: 1 }); }
+        knall(0.85, xp / W * 2 - 1); knistern(6);
+      } else if (art === 'mond') {
+        n = Math.round(190 * faktor); s = gr * 0.0095;
+        for (i = 0; i < n; i++) { a = i / n * 6.283; sp = s * zufall(0.75, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 214, 130], gr: 0.022, dr: 0.982, max: zufall(3, 3.8), s: 1.8, sp: 1, wd: 1 }, 1); }
+        knall(1, xp / W * 2 - 1); knistern(14);
+        if (opt.name) T.push({ typ: 'name', text: opt.name, x: xp, y: yp + gr * 0.2, t: 0, d: 3.6, gross: 1.1, gold: 1 });
+      } else if (art === 'herz') {
+        for (i = 0; i < 120; i++) { a = i / 120 * 6.283; var hx2 = 16 * Math.pow(Math.sin(a), 3), hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); teil({ x: xp, y: yp, vx: hx2 * gr * 0.00042, vy: hy * gr * 0.00042, c: [255, 110, 160], gr: 0.006, dr: 0.958, max: 2.2, s: 2.4 }); }
+        knall(0.8, 0);
+      }
+    }
+    // ✍️ Text aus Funken (Himmelsschrift, Namen, „2027“)
+    function textPunkte(text, px, schrift) {
+      var c = document.createElement('canvas'), g = c.getContext('2d'); g.font = '800 ' + px + 'px ' + schrift; var w = Math.ceil(g.measureText(text).width) + 10;
+      c.width = w; c.height = Math.ceil(px * 1.3); g.font = '800 ' + px + 'px ' + schrift; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(text, 5, c.height / 2);
+      var dd = g.getImageData(0, 0, c.width, c.height).data, out = [], st = Math.max(2, Math.round(px / 14));
+      for (var yy = 0; yy < c.height; yy += st) for (var xx = 0; xx < c.width; xx += st) if (dd[(yy * c.width + xx) * 4 + 3] > 140) out.push([xx - c.width / 2, yy - c.height / 2]);
+      return out;
+    }
+    function schrift(text, cx, cy, px, farbe1, dauer) {
+      var pts = textPunkte(text, px, 'system-ui, sans-serif'), maxn = Math.round(900 * faktor);
+      if (pts.length > maxn) { var k = pts.length / maxn; pts = pts.filter(function (_, i) { return (i % k) < 1; }); }
+      knall(0.7, cx / W * 2 - 1);
+      pts.forEach(function (q) { teil({ x: cx, y: cy, zx: cx + q[0], zy: cy + q[1], c: farbe1, gr: 0, dr: 1, max: dauer, s: Math.max(1.6, px / 22), ziel: 1, fl: 0.4 }, 1); });
+    }
+    // 🐉 Himmelsfiguren: Funken fahren die Umrisse nach, während die Figur über den Himmel zieht
+    function figur(k, namen) {
+      var F = hbFigD && hbFigD[k]; if (!F) return;
+      var hoch = k === 'koi', breite = hoch ? Math.min(W * 0.36, H * 0.27) : Math.min(W * (W < 700 ? 0.86 : 0.6), H * 1.0), sk = breite / (hoch ? F.w : 1);
+      var linien = F.linien.map(function (l) { return l.map(function (q) { return [q[0] * sk, q[1] * sk]; }); });
+      var dichte = [];   // gleichmäßig verteilte Punkte für das Glitzern
+      linien.forEach(function (l) { for (var i = 1; i < l.length; i++) { var dx = l[i][0] - l[i - 1][0], dy = l[i][1] - l[i - 1][1], n = Math.max(1, Math.round(Math.hypot(dx, dy) / 9)); for (var j = 0; j < n; j++) dichte.push([l[i - 1][0] + dx * j / n, l[i - 1][1] + dy * j / n]); } });
+      T.push({ typ: 'fig', k: k, linien: linien, dichte: dichte, bw: F.w * sk, bh: F.h * sk, t: 0, d: k === 'ryu' ? 9 : 7.5, namen: namen });
+      knall(0.5, 0);
+    }
+    function figurPos(f, k) {   // Bahn je Figur
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      if (f.k === 'koi') return [W / 2 - f.bw / 2 + Math.sin(k * 6) * W * 0.05, H * 1.0 - (H * 0.95 + f.bh) * e * 0.85];
+      if (f.k === 'tiger') return [-f.bw + (W + f.bw * 1.6) * e, H * 0.5 - Math.sin(k * Math.PI) * H * 0.25 - f.bh / 2];
+      if (f.k === 'kitsune') return [-f.bw + (W + f.bw * 1.4) * e, H * 0.52 - f.bh / 2 + Math.sin(k * 14) * 6];
+      return [-f.bw + (W + f.bw * 1.5) * e, H * 0.38 - f.bh / 2 + Math.sin(k * 7) * H * 0.04];
+    }
+    // ✨ Etappen-Extras
+    function sakuraRegen(d) { T.push({ typ: 'regen', t: 0, d: d }); }
+    function wirbel() { T.push({ typ: 'wirbel', t: 0, d: 4 }); knall(0.6, 0); }
+
+    // 🗓️ Ablauf zusammenstellen – feste Zeit-Budgets, damit es bei viel Kauf dichter wird statt endlos (gesamt ca. 90 s)
+    var M = S.menge || {}, plan = [], zeit = 0, gr = Math.min(W, H), eng = W < 700, ablauf = [];
+    function bei(t, f) { plan.push({ t: t, f: f }); }
+    function teilab(n) { ablauf.push([n, Math.round(zeit * 10) / 10]); }
+    function xr() { return zufall(W * 0.12, W * 0.88); } function yr() { return zufall(H * 0.14, H * 0.42); }
+    teilab('titel'); bei(0.4, function () { T.push({ typ: 'name', text: 'Kazetopia Hanabi 2027', x: W / 2, y: H * 0.3, t: 0, d: 3.6, gross: eng ? 1.05 : 1.5, titel: 1 }); });
+    zeit = 3.2;
+    // Hauptteil: Mengen auf eine schöne Dichte bringen
+    teilab('haupt');
+    var anz = { wunder: Math.min(28, Math.ceil((+M.wunder || 0) / 3)), rakete: Math.min(46, Math.ceil((+M.rakete || 0) / 2)), sakura: Math.min(16, +M.sakura || 0), chry: Math.min(20, +M.chry || 0) };
+    var liste = [];
+    Object.keys(anz).forEach(function (k) { for (var i = 0; i < anz[k]; i++) liste.push(k); });
+    while (liste.length < 30) liste.push(liste.length % 3 ? 'rakete' : 'wunder');   // Grundfeuerwerk: auch bei wenig Käufen ein voller Himmel
+    liste.sort(function (a, b) { var o = { wunder: 0, rakete: 1, sakura: 2, chry: 3 }; return o[a] - o[b] + (Math.random() - 0.5) * 2.2; });
+    var haupt = Math.max(16, Math.min(26, liste.length * 0.42));
+    liste.forEach(function (k, i) {
+      var tt = zeit + haupt * Math.pow(i / liste.length, 0.92);
+      if (k === 'sakura') { var bx = zufall(W * 0.25, W * 0.75); for (var j = 0; j < 5; j++) (function (j, bx) { bei(tt + j * 0.28, function () { rakete('sakura', bx + (j - 2) * W * (eng ? 0.1 : 0.06), yr()); }); })(j, bx); }
+      else bei(tt, (function (k) { return function () { rakete(k, xr(), yr()); }; })(k));
+    });
+    zeit += haupt + 2;
+    // Mondfächer: eigener Moment je Käufer (mehr Fächer = größerer Moment), Abstand schrumpft bei vielen
+    var MO = S.mond || [];
+    if (MO.length) {
+      teilab('mond'); var mab = Math.max(1.4, Math.min(2.4, 14 / MO.length));
+      MO.forEach(function (m, i) {
+        bei(zeit + i * mab, function () { var px = eng ? W / 2 : W * (0.3 + 0.4 * (i % 2)), n = Math.min(3, m.n); for (var j = 0; j < n; j++) (function (j) { setTimeout(function () { if (laeuft) rakete('mond', px + (j - (n - 1) / 2) * W * (eng ? 0.22 : 0.16), H * 0.3, { name: j === 0 ? '🌕 ' + (prof(m.l).n || m.l) : '' }); }, j * 260); })(j); });
+      });
+      zeit += MO.length * mab + 1.8;
+    }
+    // Himmelsfiguren: jede Art einmal, alle Besitzer als Leuchtspur
+    var proArt = {}; (S.figuren || []).forEach(function (f) { (proArt[f.a] = proArt[f.a] || []).push(prof(f.l).n || f.l); });
+    var figs = ['ryu', 'tiger', 'koi', 'kitsune'].filter(function (k) { return proArt[k]; });
+    if (figs.length && hbFigD) {
+      teilab('figuren');
+      figs.forEach(function (k, i) { bei(zeit + i * 4.6, function () { figur(k, proArt[k]); }); });
+      zeit += (figs.length - 1) * 4.6 + 8.5;
+    }
+    // Himmelsschrift: jeder bezahlte Text erscheint – bei vielen drei gleichzeitig
+    var TX = S.texte || [];
+    if (TX.length) {
+      teilab('schrift'); var jeW = TX.length > 8 && !eng ? 3 : 2, tab = TX.length > 12 ? 2.8 : 3.4;
+      TX.forEach(function (q, i) {
+        var slot = i % jeW;
+        bei(zeit + Math.floor(i / jeW) * tab, function () {
+          var sx = eng ? W / 2 : W * (jeW === 3 ? [0.2, 0.5, 0.8][slot] : slot ? 0.72 : 0.28), sy = eng ? H * (slot ? 0.46 : 0.24) : H * (jeW === 3 && slot === 1 ? 0.42 : 0.28);
+          var px = eng ? Math.min(46, W / (q.text.length > 12 ? 13 : 9)) : Math.min(60, W / (jeW === 3 ? 22 : 16));
+          schrift(q.text, sx, sy, px, [255, 236, 200], tab - 0.3);
+          T.push({ typ: 'name', text: '✍️ ' + (prof(q.l).n || q.l), x: sx, y: sy + px * 0.95, t: 0, d: tab - 0.3, gross: 0.55 });
+        });
+      });
+      zeit += Math.ceil(TX.length / jeW) * tab + 0.8;
+    }
+    // Finale mit Etappen-Extras
+    teilab('finale');
+    for (var i = 0; i < Math.round(16 * faktor + 6); i++) bei(zeit + i * 0.22, function () { rakete(Math.random() < 0.3 ? 'chry' : 'rakete', xr(), yr()); });
+    zeit += 5.5;
+    if (topf >= 100000) { bei(zeit, function () { rakete('herz', W / 2, H * 0.34, {}); }); zeit += 3.4; }
+    if (topf >= 250000) { bei(zeit - 1.5, function () { sakuraRegen(7.5); }); zeit += 2.2; }
+    if (topf >= 500000) { bei(zeit, wirbel); zeit += 3.8; }
+    if (topf >= 750000) { bei(zeit, function () { schrift('2027', W / 2, H * 0.32, Math.min(170, W / 3.6), [255, 214, 130], 4.4); }); zeit += 5; }
+    // Namen in Wellen: klein zuerst, Gold zum Schluss – höchstens ca. 24 s, sonst mehr Namen je Welle
+    teilab('namen');
+    var L = (S.leute || []).slice().sort(function (a, b) { return a.r - b.r; });
+    var r1 = L.filter(function (p) { return p.r === 1; }), r2 = L.filter(function (p) { return p.r === 2; }), r3 = L.filter(function (p) { return p.r === 3; });
+    var pw = [eng ? 5 : 8, eng ? 3 : 4, eng ? 2 : 2], ab = [2.1, 2.4, 2.8];
+    var dauerN = function () { return Math.ceil(r1.length / pw[0]) * ab[0] + Math.ceil(r2.length / pw[1]) * ab[1] + Math.ceil(r3.length / pw[2]) * ab[2]; };
+    while (dauerN() > 24 && pw[0] < 16) { pw[0]++; if (dauerN() > 24) pw[1]++; if (dauerN() > 24 && pw[2] < 4) pw[2]++; }
+    function welle(arr, gross, gold, proWelle, abstand) {
+      for (var w = 0; w < arr.length; w += proWelle) (function (grp, tt) {
+        bei(tt, function () {
+          var sp = grp.length, spalten = eng ? Math.min(2, sp) : sp;
+          grp.forEach(function (p, j) {
+            var c = j % spalten, z = Math.floor(j / spalten), zeilen = Math.ceil(sp / spalten);
+            T.push({ typ: 'name', text: prof(p.l).n || p.l, x: W * (spalten === 1 ? 0.5 : 0.14 + 0.72 * c / (spalten - 1)) + zufall(-14, 14), y: H * (zeilen === 1 ? zufall(0.26, 0.5) : 0.2 + 0.42 * z / Math.max(1, zeilen - 1)) + (eng ? 0 : zufall(-30, 30)), t: 0, d: abstand + 1.4, gross: gross, gold: gold, steig: 1 });
+          });
+          if (gold) rakete('chry', W / 2, H * 0.2, { farbe: [255, 210, 122] });
+        });
+      })(arr.slice(w, w + proWelle), zeit + (w / proWelle) * abstand);
+      zeit += Math.ceil(arr.length / proWelle) * abstand;
+    }
+    welle(r1, eng ? 0.7 : 0.62, 0, pw[0], ab[0]); welle(r2, eng ? 0.95 : 0.9, 0, pw[1], ab[1]); welle(r3, eng ? 1.1 : 1.2, 1, pw[2], ab[2]);
+    zeit += 1.6; teilab('ende');
+    var ende = zeit;
+    try { window.__hbAblauf = ablauf; } catch (e) { }
+    plan = plan.filter(function (q) { return q.f; });
+    plan.sort(function (a, b) { return a.t - b.t; });
+
+    function schritt(now) {
+      if (!laeuft) return;
+      if (now - last > 500) t0 += now - last - 16;   // Tab war im Hintergrund → Show pausiert statt alles auf einmal zu zünden
+      var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; var t = (now - t0) / 1000;
+      if (dt > 0.028) langsam++; else langsam = Math.max(0, langsam - 1);
+      if (langsam > 40 && MAXP > 600) { MAXP = Math.round(MAXP * 0.75); faktor *= 0.8; langsam = 0; }
+      while (plan.length && plan[0].t <= t) plan.shift().f();
+      // Spuren ausblenden statt hart löschen (keine Vollbild-Blitze)
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,' + (ruhig ? 0.35 : 0.22) + ')'; x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'lighter';
+      var k60 = dt * 60; v.clearRect(0, 0, W, H);
+      var Talt = T; T = [];   // was während des Durchlaufs neu entsteht (z. B. Namen beim Mondfächer), landet hier
+      Talt = Talt.filter(function (o) {
+        if (o.s0 === undefined) o.s0 = t - (o.t || 0); o.t = t - o.s0; var k = Math.min(1, o.t / o.d);
+        if (o.typ === 'auf') {
+          var e = 1 - Math.pow(1 - k, 2); var nx = o.x + (o.zx - o.x) * e, ny = o.y + (o.zy - o.y) * e;
+          x.fillStyle = 'rgba(255,230,190,.9)'; x.fillRect(nx - 1.2, ny - 1.2, 2.4, 2.4);
+          if (Math.random() < 0.8) teil({ x: nx, y: ny, vx: zufall(-0.3, 0.3), vy: zufall(0.2, 0.8), c: [255, 190, 120], gr: 0.02, dr: 0.95, max: 0.5, s: 1.3 });
+          if (k >= 1) { explosion(o.art, o.zx, o.zy, o.opt); return false; }
+          return true;
+        }
+        if (o.typ === 'name') {
+          var a = k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1, fs = Math.round(Math.max(13, Math.min(W / 14, 46)) * o.gross);
+          v.save(); v.font = (o.titel ? '800 ' : '700 ') + fs + 'px system-ui, sans-serif'; v.textAlign = 'center'; v.textBaseline = 'middle';
+          var yy = o.y - (o.steig ? k * 30 : 0), tw = v.measureText(o.text).width, xx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, o.x));
+          v.shadowColor = o.gold ? 'rgba(255,190,80,.9)' : 'rgba(255,160,200,.8)'; v.shadowBlur = o.gold ? 18 : 12;
+          v.fillStyle = o.gold ? 'rgba(255,214,130,' + a.toFixed(3) + ')' : 'rgba(255,240,248,' + a.toFixed(3) + ')'; v.fillText(o.text, xx, yy); v.restore();
+          return k < 1;
+        }
+        if (o.typ === 'fig') {
+          var pos = figurPos(o, k), rev = Math.min(1, k / 0.35), aus = k > 0.82 ? (1 - k) / 0.18 : 1;
+          v.save(); v.translate(pos[0], pos[1]); v.lineCap = 'round'; v.lineJoin = 'round'; v.globalCompositeOperation = 'lighter';
+          var bis = Math.floor(o.linien.length * rev), fc = o.k === 'koi' ? '255,170,150' : o.k === 'kitsune' ? '255,200,150' : o.k === 'tiger' ? '255,190,110' : '255,214,140';
+          [[5, 0.12], [2.6, 0.22], [1.3, 0.95]].forEach(function (st) {
+            v.lineWidth = st[0]; v.strokeStyle = 'rgba(' + fc + ',' + (st[1] * aus).toFixed(3) + ')';
+            v.beginPath(); for (var i = 0; i < bis; i++) { var l = o.linien[i]; v.moveTo(l[0][0], l[0][1]); for (var j = 1; j < l.length; j++) v.lineTo(l[j][0], l[j][1]); } v.stroke();
+          });
+          v.restore();
+          var glitz = Math.round(3 * faktor * k60);
+          for (var g2 = 0; g2 < glitz; g2++) { var q = o.dichte[Math.floor(Math.random() * o.dichte.length * rev)]; if (q) teil({ x: pos[0] + q[0], y: pos[1] + q[1], vx: zufall(-0.4, 0.4), vy: zufall(-0.2, 0.6), c: [255, 230, 170], gr: 0.01, dr: 0.95, max: 0.7, s: 1.4 }); }
+          if (o.namen && o.namen.length && rev >= 1) {
+            v.save(); v.font = '700 ' + Math.max(12, Math.min(18, W / 50)) + 'px system-ui, sans-serif'; v.textBaseline = 'middle'; v.shadowColor = 'rgba(255,200,120,.9)'; v.shadowBlur = 10; v.fillStyle = 'rgba(255,236,200,' + aus.toFixed(3) + ')';
+            var spur = { ryu: '🐉 ', tiger: '🐯 ', koi: '🎏 ', kitsune: '🦊 ' }[o.k] + o.namen.slice(0, 12).join(' · ') + (o.namen.length > 12 ? ' · +' + (o.namen.length - 12) : '');
+            if (o.k === 'koi') { v.textAlign = 'center'; v.fillText(spur, pos[0] + o.bw / 2, pos[1] + o.bh + 22); } else { v.textAlign = 'right'; v.fillText(spur, pos[0] + o.bw * 0.05, pos[1] + o.bh * 0.62); }
+            v.restore();
+          }
+          if (k >= 1) { o.dichte.forEach(function (q, i) { if (i % 5 === 0) teil({ x: pos[0] + q[0], y: pos[1] + q[1], vx: zufall(-0.6, 0.6), vy: zufall(-0.6, 0.4), c: [255, 214, 140], gr: 0.03, dr: 0.97, max: zufall(0.8, 1.5), s: 1.5 }); }); return false; }
+          return true;
+        }
+        if (o.typ === 'regen') {
+          if (!o.start) { o.start = 1; for (var r0 = 0; r0 < 90 * faktor; r0++) teil({ x: zufall(0, W), y: zufall(-H * 0.1, H * 0.55), vx: zufall(0.2, 0.8), vy: zufall(0.5, 1.1), c: [255, zufall(120, 170) | 0, zufall(170, 205) | 0], gr: 0, dr: 1, max: zufall(4, 6.5), s: 3.2, blatt: 1 }); }
+          var n2 = Math.round(2.2 * faktor * k60); for (var r = 0; r < n2 && k < 0.8; r++) teil({ x: zufall(0, W), y: -10, vx: zufall(0.2, 0.8), vy: zufall(0.5, 1.1), c: [255, zufall(120, 170) | 0, zufall(170, 205) | 0], gr: 0, dr: 1, max: zufall(4, 6.5), s: 3.2, blatt: 1 });
+          return k < 1;
+        }
+        if (o.typ === 'wirbel') {
+          var n3 = Math.round(10 * faktor * k60); for (var w2 = 0; w2 < n3 && k < 0.8; w2++) { var an = o.t * 6 + w2 * 0.6, rr = gr * (0.05 + k * 0.32); teil({ x: W / 2 + Math.cos(an) * rr, y: H * 0.38 + Math.sin(an) * rr * 0.55, vx: -Math.sin(an) * 2, vy: Math.cos(an) * 1.1, c: [160, 230, 255], gr: 0, dr: 0.97, max: 1.2, s: 1.8 }); }
+          return k < 1;
+        }
+        return false;
+      });
+      T = Talt.concat(T);
+      for (var i = P.length - 1; i >= 0; i--) {
+        var p = P[i]; p.l -= dt;
+        if (p.l <= 0) { P[i] = P[P.length - 1]; P.pop(); continue; }
+        p.px = p.x; p.py = p.y;
+        if (p.ziel) { var kz = 1 - p.l / p.max; if (kz < 0.18) { var e2 = kz / 0.18; p.x += (p.zx - p.x) * Math.min(1, e2 * 0.35 * k60); p.y += (p.zy - p.y) * Math.min(1, e2 * 0.35 * k60); } else if (kz > 0.8) { p.vy = (p.vy || 0) + 0.04 * k60; p.y += p.vy; } else { p.x = p.zx + zufall(-0.4, 0.4); p.y = p.zy + zufall(-0.4, 0.4); } }
+        else { p.vx *= Math.pow(p.dr, k60); p.vy = p.vy * Math.pow(p.dr, k60) + p.gr * k60; if (p.wd) p.vx *= Math.pow(0.985, k60); p.x += p.vx * k60; p.y += p.vy * k60; if (p.blatt) p.x += Math.sin((p.l + p.y * 0.02)) * 0.6; }
+        var al = Math.min(1, p.l / p.max * 1.6); if (p.fl && Math.random() < 0.3 * p.fl) al *= 0.25; if (p.blatt) al *= 0.55;
+        var cc = p.c2 && p.l / p.max < 0.45 ? p.c2 : p.c;
+        if (p.sp) { x.strokeStyle = farbe(cc, al * 0.9); x.lineWidth = p.s; x.beginPath(); x.moveTo(p.px - p.vx * 2.2, p.py - p.vy * 2.2); x.lineTo(p.x, p.y); x.stroke(); }
+        else { x.fillStyle = farbe(cc, al); x.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+      }
+      if (t > ende && !T.length && P.length < 30) { fertig(); return; }
+      requestAnimationFrame(schritt);
+    }
+    function fertig() {
+      laeuft = false; var e = $('hbende'); if (!e) return;
+      e.innerHTML = '<b>Frohes neues Jahr 2027! 🎆</b><span>Danke an alle ' + (S.leute || []).length + ' Feuerwerker 💜</span><div><button class="vbtn gold" id="hbnochmal">Nochmal ansehen</button><button class="vbtn" id="hbfertig">Schließen</button></div>';
+      e.hidden = false; $('hbnochmal').onclick = function () { hbShowZu(); setTimeout(function () { hbShow({ test: test }); }, 60); }; $('hbfertig').onclick = hbShowZu;
+    }
+    requestAnimationFrame(schritt);
+    return {
+      stopp: function () { laeuft = false; removeEventListener('resize', groesse); try { if (audio) audio.close(); } catch (e) { } },
+      ton: function () {
+        tonAn = !tonAn; if (tonAn && !audio) tonStart(); if (audio && audio.state === 'suspended') audio.resume();
+        var b = $('hbton'); if (b) { b.textContent = tonAn ? '🔊 Ton aus' : '🔇 Ton an'; b.setAttribute('aria-pressed', tonAn ? 'true' : 'false'); }
+      }
+    };
+  }
+
+  document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-hb]') : null; if (t) { e.preventDefault(); hbDialog(); } });
+  if (hbRelevant()) {
+    setTimeout(function () {
+      Promise.all([hbLaden(), hbFiguren()]).then(function () {
+        if (daten && reiter === 'start') zeigen();
+        var g = ''; try { g = localStorage.getItem('kz_hb_gesehen') || ''; } catch (e) { }
+        if (hb && hb.phase === 'show' && hb.show && !g && reiter === 'start') hbShow();
+      });
+    }, 300);
+    setInterval(function () { if (!document.hidden && !hbS) hbLaden().then(function () { if (daten && reiter === 'start' && !($('kartebg') && /offen/.test($('kartebg').className))) zeigen(); }); }, 2 * 60 * 1000);
+  }
+
+  // ==========================================================
   // 🎯 Tippspiel + ⚔️ Herausforderungen (Supabase-Update 92, Bot v20.64)
   //    Tippspiel: Kaze stellt im Admin Fragen zum Stream, man setzt 100–5.000 Zeni auf eine Antwort.
   //    Jeder wettet für sich: richtig = doppelter Einsatz minus 10 % (×1,8), falsch = Einsatz weg. Bei Zahlen gewinnt, wer am nächsten dran ist.
@@ -7941,8 +8622,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function adminOeffnen(tab) {
     if (!sitzung || sitzung.name !== 'kazenity') { if (!$('admseite').getAttribute('data-gebaut')) admZu(); if (ich === 'kazenity') karteOeffnen('<button class="zu" id="zu" aria-label="Schließen">×</button><div class="ds"><div class="kopf"><div><b>🛠️ Admin</b><div class="kk">Deine Anmeldung ist abgelaufen</div></div></div><p class="leise">Bitte oben rechts neu mit Twitch anmelden und den Admin-Bereich dann wieder öffnen.</p></div>'); return; }
     var advZeit = new Date().getMonth() >= 10;   // Advent nur im Nov./Dez. oben, sonst unter „Selten genutzt“
-    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', ['tipps', 'shop', 'quests', 'plan', 'erinner'].concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'pass', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
-    var ADM_N = { tipps: '🎯 Tippspiel', pass: '🎟️ Saisonpass', wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
+    var ADM_GR = [['heute', '🏠 Heute', ['start']], ['comm', '📥 Community', ['feedback', 'clips', 'voting', 'umfragen', 'nutzer']], ['inh', '✏️ Inhalte', (Date.now() < new Date(2027, 0, 7).getTime() ? ['hanabi'] : []).concat(['tipps', 'shop', 'quests', 'plan', 'erinner']).concat(advZeit ? ['advent'] : [])], ['zahl', '📊 Zahlen', ['nutzung', 'pass', 'protokoll']], ['selten', '🗂️ Selten genutzt', ['manuell', 'fazit', 'push', 'codes', 'geheim', 'wrapped'].concat(advZeit ? [] : ['advent'])]];
+    var ADM_N = { hanabi: '🎆 Feuerwerk', tipps: '🎯 Tippspiel', pass: '🎟️ Saisonpass', wrapped: '🎁 Wrapped', shop: '🛍️ Shop', quests: '🎯 Quests', manuell: '🏅 Von Hand', erinner: '📌 Stream-Erinnerungen', clips: '🎬 Clips', advent: '🎄 Advent', start: '🏠 Heute', feedback: '💡 Feedback', voting: '🎮 Spiele-Vorschläge', umfragen: '🗳️ Umfragen', nutzer: '🔍 Nutzer', plan: '📅 Streamplan', fazit: '💬 Fazit', push: '🔔 Push', codes: '🎟️ Codes', nutzung: '👀 Nutzung & Buchungen', protokoll: '📜 Protokoll', geheim: '🔒 Geheim' };
     admRahmen(tab, ADM_GR, ADM_N);
     if (!adminOeffnen.menueZu) {   // ⋯-Menüs schließen, sobald man irgendwo daneben tippt (oder Esc drückt)
       adminOeffnen.menueZu = true;
@@ -7959,6 +8640,25 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }).catch(function () { });
     var fehler = function (x) { var el = $('adm'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Supabase-Update 18 fehlt noch.' : x.message) + '</p>'; };
     function wann(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+    if (Date.now() < new Date(2027, 0, 7).getTime()) rpc('admin_hanabi_texte').then(function (L) { admZahlen.hanabi = (L || []).filter(function (x) { return x.status === 'offen'; }).length; admBadges(); }).catch(function () { });
+    if (tab === 'hanabi') {
+      $('adm').innerHTML = '<p class="leise">Lade …</p>';
+      Promise.all([rpc('admin_hanabi_texte'), rpc('hanabi_status')]).then(function (r) {
+        var L = r[0] || [], St = r[1] || {}, of = L.filter(function (x) { return x.status === 'offen'; });
+        var h = '<div class="sbox"><h3>🎆 Hanabi 2027</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
+          '<p class="leise">Verkauf 27.–31.12. · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p><button class="vbtn" id="hbadmtest">Show jetzt testen</button></div>';
+        h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
+          return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span> · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
+            (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
+        }).join('') || '<p class="leise">Noch keine eigenen Texte.</p>') + '<p class="leise">Ablehnen gibt der Person die ' + zahl((St.preise || {}).eigen || 75000) + ' Zeni automatisch zurück. Vorlagen brauchen keine Freigabe.</p></div>';
+        $('adm').innerHTML = h;
+        $('hbadmtest').onclick = function () { hbShow({ test: true }); };
+        Array.prototype.forEach.call(document.querySelectorAll('#adm [data-hbok],#adm [data-hbnein]'), function (b) {
+          b.onclick = function () { var ok = b.hasAttribute('data-hbok'), l = b.getAttribute(ok ? 'data-hbok' : 'data-hbnein'); b.disabled = true; rpc('admin_hanabi_text_setzen', { p_login: l, p_status: ok ? 'frei' : 'abgelehnt' }).then(function () { hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
+        });
+      }).catch(fehler);
+      return;
+    }
     if (tab === 'tipps') {
       $('adm').innerHTML = '<p class="leise">Lade …</p>';
       rpc('admin_tipps').then(function (D) {
