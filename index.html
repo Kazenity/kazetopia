@@ -7440,7 +7440,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   // ==========================================================
   // 🎇 Die Show – Vollbild-Feuerwerk auf Canvas, ohne Blitze, Funkenzahl passt sich dem Gerät an
   // ==========================================================
-  var hbS = null;
+  var hbS = null, hbStumm = null;
   function hbShow(opt) {
     opt = opt || {};
     if (hbS) return;
@@ -7942,9 +7942,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     }
     requestAnimationFrame(schritt);
     return {
-      stopp: function () { laeuft = false; removeEventListener('resize', groesse); if (window.visualViewport) visualViewport.removeEventListener('resize', groesse); try { if (audio) audio.close(); } catch (e) { } },
+      stopp: function () { laeuft = false; if (hbStumm) { try { hbStumm.pause(); } catch (e) { } } removeEventListener('resize', groesse); if (window.visualViewport) visualViewport.removeEventListener('resize', groesse); try { if (audio) audio.close(); } catch (e) { } },
       ton: function () {
-        tonAn = !tonAn; if (tonAn && !audio) tonStart(); if (audio && audio.state === 'suspended') audio.resume();
+        tonAn = !tonAn;
+        if (tonAn) {   // iPhone: ohne das bleibt Web-Audio stumm, sobald der Lautlos-Schalter an ist
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+          try { if (!hbStumm) { hbStumm = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); hbStumm.loop = true; hbStumm.setAttribute('playsinline', ''); } hbStumm.play().catch(function () { }); } catch (e) { }
+        } else if (hbStumm) { try { hbStumm.pause(); } catch (e) { } }
+        if (tonAn && !audio) tonStart(); if (audio && audio.state === 'suspended') audio.resume();
         var b = $('hbton'); if (b) { b.textContent = tonAn ? '🔊 Ton aus' : '🔇 Ton an'; b.setAttribute('aria-pressed', tonAn ? 'true' : 'false'); }
       }
     };
