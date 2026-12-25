@@ -7636,10 +7636,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         for (i = 0; i < n; i++) { a = i / n * 6.283 + zufall(-0.02, 0.02); sp = s * zufall(0.9, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: opt.farbe || [255, 200, 110], c2: [255, 120, 150], gr: 0.03, dr: 0.978, max: zufall(2, 2.6), s: 1.8, sp: 1 }); }
         knall(0.85, xp / W * 2 - 1); knistern(18, xp / W * 2 - 1, 2);
       } else if (art === 'mond') {
-        n = Math.round(190 * faktor); s = gr * 0.0095;
+        n = Math.round(190 * faktor); s = gr * (opt.klein ? 0.0075 : 0.0095);
         for (i = 0; i < n; i++) { a = i / n * 6.283; sp = s * zufall(0.75, 1); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: [255, 214, 130], gr: 0.022, dr: 0.982, max: zufall(3, 3.8), s: 1.8, sp: 1, wd: 1 }, 1); }
         knall(1, xp / W * 2 - 1); knistern(30, xp / W * 2 - 1, 2.6); rieseln(xp / W * 2 - 1, 3.4);
-        if (opt.name) T.push({ typ: 'name', text: opt.name, x: xp, y: yp + gr * 0.2, t: 0, d: 3.6, gross: 1.1, gold: 1 });
+        if (opt.name) T.push({ typ: 'name', text: opt.name, x: xp, y: yp + gr * (opt.klein ? 0.15 : 0.2), t: 0, d: 2.6, gross: opt.klein ? 0.9 : 1.1, gold: 1 });
       } else if (art === 'blatt') {   // 🌸 Sakura-Regen: Blüten platzen oben auf, die Blätter segeln langsam herab
         for (i = 0; i < Math.round(75 * Math.max(0.6, faktor)); i++) { a = Math.random() * 6.283; sp = gr * zufall(0.001, 0.0045); teil({ x: xp, y: yp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.3, c: [255, zufall(110, 165) | 0, zufall(165, 205) | 0], gr: 0.0045, dr: 0.985, max: zufall(4.5, 6.5), s: 3, blatt: 1 }, 1); }
         knall(0.4, xp / W * 2 - 1);
@@ -7697,14 +7697,20 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       return [px, py];
     }
     var SPROJ = function () { return W < 700 ? W * 1.45 : Math.min(W, H) * 1.0; };
-    function figurBahn(o, u) {   // Weltposition (X, Y, Z) – Z groß = weit weg
-      var nr = o.nr, dy = o.bahnen === 3 ? [-0.24, 0.04, 0.3][nr % 3] : (nr % 2 ? 0.2 : -0.2), e;
-      var r = o.dir;
-      if (o.k === 'ryu') { e = Math.pow(u, 1.7); return { X: r * (-1.4 + 1.65 * u + Math.sin(u * Math.PI * 2) * 0.3), Y: -0.28 + dy + 0.3 * u + Math.sin(u * Math.PI * 3) * 0.07, Z: 3.9 - 3.55 * e }; }
-      if (o.k === 'koi') { var lx = (o.bahnen === 3 ? [-0.75, 0, 0.75][nr % 3] : (nr % 2 ? 0.65 : -0.65)) * (W < 700 ? 0.45 : 1); if (u < 0.62) { e = u / 0.62; e = e * e * (3 - 2 * e); return { X: lx + Math.sin(u * 8) * 0.08, Y: 0.75 - 1.15 * e, Z: 3 }; } e = (u - 0.62) / 0.38; return { X: lx * (1 - e), Y: -0.4 + 0.35 * e, Z: 3 - 2.68 * e * e }; }
-      var tiger = o.k === 'tiger', hops = tiger ? 4 : 7, amp = tiger ? 0.12 : 0.06; dy *= 1.5;
-      if (u < 0.68) { e = u / 0.68; return { X: r * (-2.1 + 3.4 * e), Y: 0.28 + dy - Math.abs(Math.sin(e * Math.PI * hops)) * amp, Z: 2.6 }; }
-      e = (u - 0.68) / 0.32; return { X: r * (1.3 + 0.25 * e), Y: 0.28 + dy - 0.12 * Math.sin(e * Math.PI), Z: 2.6 - 2.25 * e * e };   // springt auf seiner eigenen Bahn auf dich zu
+    function figurBahn(o, u) {   // Weltposition (X, Y, Z) – Z groß = weit weg. Start und Bahn sind so berechnet, dass die Figur im Bild beginnt.
+      var nr = o.nr, r = o.dir, e, S0 = SPROJ(), hoch = H > W;
+      var bahn = o.bahnen === 3 ? [-1, 0, 1][nr % 3] : (nr % 2 ? 1 : -1), abstand = hoch ? H * 0.2 : H * 0.17;
+      function lauf(Z) { var s = S0 / Z, halb = o.D.w * s / 2; return Math.max(0, (W / 2 - halb - W * 0.03) / s); }   // wie weit die Figur seitlich darf, ohne aus dem Bild zu ragen
+      function yv(Z, px) { return (px + bahn * abstand) / (S0 / Z); }
+      if (o.k === 'ryu') { e = Math.pow(u, 1.7); var Zr = 3.9 - 3.55 * e, xr0 = lauf(3.9); return { X: r * (-xr0 * (1 - u) + 0.12 * u) + Math.sin(u * Math.PI * 2) * 0.25 * xr0, Y: yv(Zr, -H * 0.08) + Math.sin(u * Math.PI * 3) * 0.06, Z: Zr }; }
+      if (o.k === 'koi') {
+        var Zk = 3, sk2 = S0 / Zk, lx = (o.bahnen === 3 ? [-1, 0, 1][nr % 3] : (nr % 2 ? 1 : -1)) * Math.min(W * 0.3, W / 2 - o.D.w * sk2 / 2 - W * 0.04) / sk2;
+        if (u < 0.62) { e = u / 0.62; e = e * e * (3 - 2 * e); return { X: lx + Math.sin(u * 8) * 0.05, Y: (H * 0.36 - (H * 0.62) * e) / sk2, Z: Zk }; }
+        e = (u - 0.62) / 0.38; var Zk2 = 3 - 2.68 * e * e; return { X: lx * (1 - e), Y: (-H * 0.26 + H * 0.2 * e) / (S0 / Zk2), Z: Zk2 };
+      }
+      var tiger = o.k === 'tiger', hops = tiger ? 4 : 7, amp = tiger ? 0.12 : 0.06, Zl = 2.6, xl = lauf(Zl);
+      if (u < 0.68) { e = u / 0.68; return { X: r * (-xl + 2 * xl * e), Y: yv(Zl, H * 0.02) - Math.abs(Math.sin(e * Math.PI * hops)) * amp, Z: Zl }; }
+      e = (u - 0.68) / 0.32; var Z2 = Zl - 2.25 * e * e; return { X: r * (xl + 0.3 * e), Y: yv(Z2, H * 0.02) - 0.1 * Math.sin(e * Math.PI), Z: Z2 };   // springt auf seiner eigenen Bahn auf dich zu
     }
     function projiziere(p) { var s = SPROJ() / p.Z; return { x: W / 2 + p.X * s, y: H * 0.48 + p.Y * s, s: s }; }
     function figur(k, name, nr, bahnen) {
@@ -7760,7 +7766,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (MO.length) {
       teilab('mond'); var mab = Math.max(1.2, Math.min(2.4, 16 / MO.length));
       MO.forEach(function (m, i) {
-        bei(zeit + i * mab, function () { var px = eng ? W / 2 : W * (0.28 + 0.44 * (i % 2)), n = Math.min(3, m.n); for (var j = 0; j < n; j++) (function (j) { setTimeout(function () { if (laeuft) rakete('mond', px + (j - (n - 1) / 2) * W * (eng ? 0.22 : 0.14), H * 0.3, { name: j === 0 ? '🌕 ' + (prof(m.l).n || m.l) : '' }); }, j * 260); })(j); });
+        bei(zeit + i * mab, function () { var px = eng ? W / 2 : W * (0.28 + 0.44 * (i % 2)), py = H > W ? H * (i % 2 ? 0.5 : 0.2) : H * (i % 2 ? 0.34 : 0.26), n = Math.min(3, m.n); for (var j = 0; j < n; j++) (function (j) { setTimeout(function () { if (laeuft) rakete('mond', px + (j - (n - 1) / 2) * W * (eng ? 0.18 : 0.14), py, { name: j === 0 ? '🌕 ' + (prof(m.l).n || m.l) : '', klein: eng }); }, j * 260); })(j); });
       });
       zeit += MO.length * mab + 1.8;
     }
@@ -7865,7 +7871,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           var D = o.D, u = k, auf = Math.min(1, o.t / 0.7), ea = 1 - Math.pow(1 - auf, 3);
           var p3 = figurBahn(o, u), pr = projiziere(p3), sc = pr.s, F2 = hbFigD && hbFigD[o.k + '2'] ? figurDaten(o.k + '2') : null;   // zweite Pose → Laufzyklus (Tiger, Kitsune)
           var Dn = F2 && Math.floor(o.t * (o.k === 'kitsune' ? 8.5 : 7)) % 2 ? F2 : D;
-          var nah = p3.Z < 1.1 ? Math.max(0, (p3.Z - 0.35) / 0.75) : 1, al = Math.min(1, auf * 1.5) * nah;
+          var nah = p3.Z < 1.7 ? Math.max(0, (p3.Z - 0.4) / 1.3) : 1, al = Math.min(1, auf * 1.5) * nah;
           if (p3.Z < 0.75 && !o.zerfallen) { o.zerfallen = 1; for (var zi = 0; zi < 90 * faktor; zi++) { var za = Math.random() * 6.283, zs = gr * zufall(0.004, 0.012); teil({ x: pr.x, y: pr.y, vx: Math.cos(za) * zs, vy: Math.sin(za) * zs, c: FIG_FARBE[o.k][zi % 2], gr: 0.02, dr: 0.97, max: zufall(1, 1.8), s: 2.2 }, 1); } knall(0.75, (pr.x / W) * 2 - 1); knistern(20, (pr.x / W) * 2 - 1, 1.4); }
           if (al > 0.01 && sc * Dn.w < W * 4) {
             var c1 = FIG_FARBE[o.k][0], c2 = FIG_FARBE[o.k][1], tt = o.t, kx = o.k === 'koi';
