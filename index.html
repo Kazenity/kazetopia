@@ -2335,6 +2335,7 @@ body.istart #liste > .hbkarte { order: 5; }
 .hbmenge input { width: 46px; height: 32px; box-sizing: border-box; text-align: center; border-radius: 10px; border: 1px solid var(--rand); background: rgba(0,0,0,.2); color: var(--hell); font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
 .hbschnell { grid-column: 1 / -1; display: flex; gap: 4px; } .hbschnell button { flex: 1; font: inherit; font-size: 11.5px; font-weight: 800; padding: 4px 0; border-radius: 8px; border: 1px dashed var(--rand); background: transparent; color: var(--grau); cursor: pointer; }
 .hbfuss { font-size: 12px; margin: 10px 2px 4px; }
+.hbanon { display: flex; gap: 8px; align-items: flex-start; margin: 10px 2px 4px; font-size: 13px; color: var(--grau); cursor: pointer; } .hbanon input { margin-top: 3px; accent-color: var(--rosa); flex: none; }
 .hbfigs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hbfig { border: 1px solid var(--rand); border-radius: 14px; padding: 10px; background: radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.08), transparent 70%), var(--flaeche); display: flex; flex-direction: column; gap: 4px; }
 .hbfig.gew { border-color: #ffc46b; } .hbfig.hat { border-color: #d9b45a; }
@@ -7234,7 +7235,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   //    27.–31.12.: Feuerwerk mit Zeni kaufen (Mengen, Himmelsfiguren, Himmelsschrift), alles fließt in die Laterne.
   //    1.–6.1.: das gemeinsame Feuerwerk läuft beim ersten Besuch automatisch, danach über den Knopf.
   // ==========================================================
-  var hb = null, hbLaedt = null, hbKorb = {}, hbTab = 'feuer', hbTextArt = 'vorlage', hbText = '', hbFigD = null, hbFigLaedt = null, hbFrage = false, hbId = 0;
+  var hb = null, hbLaedt = null, hbKorb = {}, hbTab = 'feuer', hbTextArt = 'vorlage', hbText = '', hbFigD = null, hbFigLaedt = null, hbFrage = false, hbId = 0, hbAnon = false;
   var HB_ART = [
     { k: 'wunder', n: 'Wunderkerze', e: '✨', t: 'Knisternder Goldregen' },
     { k: 'rakete', n: 'Rakete', e: '🚀', t: 'Leuchtende Kugel in Kazetopia-Farben' },
@@ -7419,13 +7420,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     } else {
       var mt = m.text;
       if (mt && mt.status !== 'abgelehnt') {
-        h += '<div class="hbschrift fertig"><div class="hbvor">' + esc(mt.text) + '</div><small>' + (mt.status === 'frei' ? '✓ Steht am Himmel' : '⏳ Wartet auf Kazes Freigabe') + '</small></div>';
+        h += '<div class="hbschrift fertig"><div class="hbvor">' + esc(mt.text) + '</div><small>' + (mt.status === 'frei' ? '✓ Steht am Himmel' : '⏳ Wartet auf Kazes Freigabe') + (mt.anonym ? ' · 🕶️ anonym' : '') + '</small></div>';
       } else {
         if (mt && mt.status === 'abgelehnt') h += '<div class="advinfo">↩️ Dein Text „' + esc(mt.text) + '“ wurde nicht freigegeben – die Zeni hast du zurück. Du kannst einen neuen wählen.</div>';
         h += '<div class="hbwahl"><button data-hbta="vorlage" class="' + (hbTextArt === 'vorlage' ? 'an' : '') + '">Vorlage · ' + zahl(hbPreis('vorlage')) + ' Zeni<small>sofort am Himmel</small></button><button data-hbta="eigen" class="' + (hbTextArt === 'eigen' ? 'an' : '') + '"' + (hb.textfrist ? '' : ' disabled') + '>Eigener Text · ' + zahl(hbPreis('eigen')) + ' Zeni<small>' + (hb.textfrist ? 'Kaze gibt ihn frei · bis 31.12., 18 Uhr' : 'nur bis 31.12., 18 Uhr') + '</small></button></div>';
         if (hbTextArt === 'vorlage') h += '<div class="hbvorlagen">' + (hb.vorlagen || []).map(function (v) { return '<button data-hbv="' + esc(v) + '" class="' + (hbText === v ? 'an' : '') + '"' + (kauf ? '' : ' disabled') + '>' + esc(v) + '</button>'; }).join('') + '</div>';
         else h += '<div class="hbeigen"><input id="hbeig" maxlength="20" placeholder="Dein Text, höchstens 20 Zeichen" value="' + esc(hbText) + '"' + (kauf ? '' : ' disabled') + '><small id="hbeigz">' + hbText.length + ' / 20</small></div>';
         h += '<div class="hbschrift"><div class="hbvor" id="hbvor">' + (hbText ? esc(hbText) : '<span class="leise">Vorschau</span>') + '</div></div>';
+        h += '<label class="hbanon"><input type="checkbox" id="hbanon"' + (hbAnon ? ' checked' : '') + (kauf ? '' : ' disabled') + '> <span>🕶️ <b>Anonym senden</b> · am Himmel steht kein Name, und im Twitch-Chat wird sie nicht angesagt</span></label>';
         h += '<div class="leise hbfuss">Eine Himmelsschrift pro Person · wird ein eigener Text nicht freigegeben, bekommst du die Zeni automatisch zurück</div>';
       }
     }
@@ -7467,6 +7469,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     });
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbf]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-hbf'); hbKorb[k] = hbKorb[k] ? 0 : 1; hbFrage = false; hbZeigen(); }; });
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbta]'), function (b) { b.onclick = function () { if (b.disabled) return; hbTextArt = b.getAttribute('data-hbta'); hbText = ''; hbTextWahl = false; hbFrage = false; hbZeigen(); }; });
+    if ($('hbanon')) $('hbanon').onchange = function () { hbAnon = this.checked; };
     Array.prototype.forEach.call(el.querySelectorAll('[data-hbv]'), function (b) { b.onclick = function () { var v = b.getAttribute('data-hbv'); hbText = hbText === v ? '' : v; hbTextWahl = !!hbText; hbFrage = false; hbZeigen(); }; });
     var ei = $('hbeig');
     if (ei) {
@@ -7488,13 +7491,13 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function hbKaufen() {
     var b = $('hbjaz'); if (!b || b.disabled) return; b.disabled = true;
     var korb = {}; Object.keys(hbKorb).forEach(function (k) { if (hbKorb[k] > 0) korb[k] = hbKorb[k]; });
-    var body = { p_korb: korb }; if (hbTextBereit()) { body.p_text_art = hbTextArt; body.p_text = hbText.trim(); }
+    var body = { p_korb: korb }; if (hbTextBereit()) { body.p_text_art = hbTextArt; body.p_text = hbText.trim(); if (hbAnon) body.p_anonym = true; }
     sFrisch().then(function () { return sbFetch('/rest/v1/rpc/hanabi_kaufen', { method: 'POST', body: body }); }).then(function (r) {
       var alt = hbFuell();
       if (r && r.status) hb = r.status;
       if (typeof liveZeni === 'number' && r && r.zeni) { liveZeni = Math.max(0, liveZeni - r.zeni); zeniOben(); }
       try { sofortBesitz['titel_feuerwerker2027'] = true; } catch (x) { }
-      hbKorb = {}; hbText = ''; hbTextWahl = false; hbFrage = false;
+      hbKorb = {}; hbText = ''; hbTextWahl = false; hbFrage = false; hbAnon = false;
       hbZeigen('<div class="advinfo gold hbdanke">🎆 Gezündet! <b>' + zahl(r.zeni) + ' Zeni</b> fliegen in die Laterne.' + (body.p_text_art === 'eigen' ? ' Dein Text wartet auf Kazes Freigabe.' : '') + '</div>');
       try { $('karte').scrollTop = 0; } catch (x) { }
       hbFunke(alt);
@@ -7564,7 +7567,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       menge: { wunder: +lg.wunder || 0, rakete: +lg.rakete || 0, sakura: +lg.sakura || 0, chry: +lg.chry || 0 },
       mond: lg.mond ? [{ l: l, n: +lg.mond }] : [],
       figuren: figs.filter(function (k) { return lg[k]; }).map(function (k) { return { l: l, a: k }; }),
-      texte: m.text && m.text.status === 'frei' ? [{ l: l, text: m.text.text }] : []
+      texte: m.text && m.text.status === 'frei' ? [{ l: l, text: m.text.text, anon: !!m.text.anonym }] : []
     };
   }
   function hbHatMein() { return !!(hb && hb.mein && +hb.mein.summe > 0); }
@@ -7896,7 +7899,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           var sx = eng ? W / 2 : W * (jeW === 3 ? [0.2, 0.5, 0.8][slot] : slot ? 0.72 : 0.28), sy = eng ? H * (slot ? 0.46 : 0.24) : H * (jeW === 3 && slot === 1 ? 0.42 : 0.28);
           if (mein && TX.length === 1) { sx = W / 2; sy = H * 0.3; }
           var px = eng ? Math.min(46, W / (q.text.length > 12 ? 13 : 9)) : Math.min(mein ? 80 : 60, W / (jeW === 3 ? 22 : mein ? 12 : 16));
-          rakete('schrift', sx, sy, { text: q.text, px: px, farbe: [255, 236, 200], dauer: tab + 0.4, label: mein ? '' : '✍️ ' + (prof(q.l).n || q.l) });
+          rakete('schrift', sx, sy, { text: q.text, px: px, farbe: [255, 236, 200], dauer: tab + 0.4, label: mein ? '' : q.l ? '✍️ ' + (prof(q.l).n || q.l) : '' });
         });
       });
       zeit += Math.ceil(TX.length / jeW) * tab + 1.8;
@@ -8956,7 +8959,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         var h = '<div class="sbox"><h3>🎆 Silvesterfeuerwerk</h3><p><b>' + zahl(St.topf || 0) + '</b> Zeni in der Laterne (inkl. deiner ' + zahl(St.start || 50000) + ' zum Start) · <b>' + (St.anzahl || 0) + '</b> Feuerwerker</p>' +
           (St.phase === 'vor' ? '<p><button class="vbtn gold" id="hbadmstart">🎆 Verkauf jetzt starten</button></p><p class="leise">Drück das live im Stream – die Karte erscheint sofort bei allen. Ohne Start geht es am Mo, 28.12., um 0 Uhr von selbst los.</p>' : '<p class="leise">' + (St.phase === 'verkauf' ? '✅ Der Verkauf läuft' : '🎆 Das Feuerwerk läuft') + ' · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p>') + '<button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmmein">Mein Feuerwerk · Beispiel</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
         h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
-          return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span> · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
+          return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span>' + (x.anonym ? ' · 🕶️ anonym' : '') + ' · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
             (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
         }).join('') || '<p class="leise">Noch keine eigenen Texte.</p>') + '<p class="leise">Ablehnen gibt der Person die ' + zahl((St.preise || {}).eigen || 75000) + ' Zeni automatisch zurück. Vorlagen brauchen keine Freigabe.</p></div>';
         $('adm').innerHTML = h;
