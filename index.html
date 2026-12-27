@@ -7380,7 +7380,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     return s;
   }
   var hbTextWahl = false;
-  function hbTextBereit() { var m = hb && hb.mein; if (!m || (m.text && m.text.status !== 'abgelehnt')) return false; return !!(hbTextWahl && hbText.trim()); }
+  // ✍️ bis zu 2 Himmelsschriften pro Person (abgelehnte zählen nicht)
+  function hbMeineTexte(m) { return (m && (m.texte || (m.text ? [m.text] : []))) || []; }
+  function hbTextFrei(m) { return hbMeineTexte(m).filter(function (x) { return x.status !== 'abgelehnt'; }).length < ((m && m.textmax) || 2); }
+  function hbTextBereit() { var m = hb && hb.mein; if (!m || !hbTextFrei(m)) return false; return !!(hbTextWahl && hbText.trim()); }
   function hbMeinRang() {
     var m = hb.mein; if (!m) return '';
     var s = +m.summe || 0, r = +m.rang || 0, next = HB_SCHWELLE.filter(function (x) { return x > s; })[0];
@@ -7418,17 +7421,20 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           (hat ? '<span class="hbhat">✓ Gehört dir · fliegt mit deinem Namen</span>' : kauf ? '<button class="vbtn' + (n ? ' an' : '') + '" data-hbf="' + f.k + '">' + (n ? '✓ Im Warenkorb' : 'In den Warenkorb') + '</button>' : '') + '</div>';
       }).join('') + '</div><div class="leise hbfuss">Jede Figur gibt es einmal pro Person · dein Name fliegt als Leuchtspur hinterher</div>';
     } else {
-      var mt = m.text;
-      if (mt && mt.status !== 'abgelehnt') {
+      var mts = hbMeineTexte(m), aktivT = mts.filter(function (x) { return x.status !== 'abgelehnt'; }), maxT = m.textmax || 2;
+      aktivT.forEach(function (mt) {
         h += '<div class="hbschrift fertig"><div class="hbvor">' + esc(mt.text) + '</div><small>' + (mt.status === 'frei' ? '✓ Steht am Himmel' : '⏳ Wartet auf Kazes Freigabe') + (mt.anonym ? ' · 🕶️ anonym' : '') + '</small></div>';
-      } else {
-        if (mt && mt.status === 'abgelehnt') h += '<div class="advinfo">↩️ Dein Text „' + esc(mt.text) + '“ wurde nicht freigegeben – die Zeni hast du zurück. Du kannst einen neuen wählen.</div>';
+      });
+      mts.filter(function (x) { return x.status === 'abgelehnt'; }).forEach(function (mt) { if (aktivT.length < maxT) h += '<div class="advinfo">↩️ Dein Text „' + esc(mt.text) + '“ wurde nicht freigegeben – die Zeni hast du zurück. Du kannst einen neuen wählen.</div>'; });
+      if (aktivT.length >= maxT) h += '<div class="leise hbfuss">Du hast deine ' + maxT + ' Himmelsschriften – mehr gehen nicht. Danke, dass du den Himmel mitgestaltest 🌸</div>';
+      else {
+        if (aktivT.length) h += '<div class="leise hbfuss" style="margin-top:14px">✍️ Deine ' + (aktivT.length + 1) + '. Himmelsschrift (höchstens ' + maxT + ' pro Person)</div>';
         h += '<div class="hbwahl"><button data-hbta="vorlage" class="' + (hbTextArt === 'vorlage' ? 'an' : '') + '">Vorlage · ' + zahl(hbPreis('vorlage')) + ' Zeni<small>sofort am Himmel</small></button><button data-hbta="eigen" class="' + (hbTextArt === 'eigen' ? 'an' : '') + '"' + (hb.textfrist ? '' : ' disabled') + '>Eigener Text · ' + zahl(hbPreis('eigen')) + ' Zeni<small>' + (hb.textfrist ? 'Kaze gibt ihn frei · bis 31.12., 18 Uhr' : 'nur bis 31.12., 18 Uhr') + '</small></button></div>';
         if (hbTextArt === 'vorlage') h += '<div class="hbvorlagen">' + (hb.vorlagen || []).map(function (v) { return '<button data-hbv="' + esc(v) + '" class="' + (hbText === v ? 'an' : '') + '"' + (kauf ? '' : ' disabled') + '>' + esc(v) + '</button>'; }).join('') + '</div>';
         else h += '<div class="hbeigen"><input id="hbeig" maxlength="20" placeholder="Dein Text, höchstens 20 Zeichen" value="' + esc(hbText) + '"' + (kauf ? '' : ' disabled') + '><small id="hbeigz">' + hbText.length + ' / 20</small></div>';
         h += '<div class="hbschrift"><div class="hbvor" id="hbvor">' + (hbText ? esc(hbText) : '<span class="leise">Vorschau</span>') + '</div></div>';
         h += '<label class="hbanon"><input type="checkbox" id="hbanon"' + (hbAnon ? ' checked' : '') + (kauf ? '' : ' disabled') + '> <span>🕶️ <b>Anonym senden</b> · am Himmel steht kein Name, und im Twitch-Chat wird sie nicht angesagt</span></label>';
-        h += '<div class="leise hbfuss">Eine Himmelsschrift pro Person · wird ein eigener Text nicht freigegeben, bekommst du die Zeni automatisch zurück</div>';
+        h += '<div class="leise hbfuss">Bis zu zwei Himmelsschriften pro Person · wird ein eigener Text nicht freigegeben, bekommst du die Zeni automatisch zurück</div>';
       }
     }
     h += '</div>';
@@ -7567,7 +7573,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       menge: { wunder: +lg.wunder || 0, rakete: +lg.rakete || 0, sakura: +lg.sakura || 0, chry: +lg.chry || 0 },
       mond: lg.mond ? [{ l: l, n: +lg.mond }] : [],
       figuren: figs.filter(function (k) { return lg[k]; }).map(function (k) { return { l: l, a: k }; }),
-      texte: m.text && m.text.status === 'frei' ? [{ l: l, text: m.text.text, anon: !!m.text.anonym }] : []
+      texte: hbMeineTexte(m).filter(function (x) { return x.status === 'frei'; }).map(function (x) { return { l: l, text: x.text, anon: !!x.anonym }; })
     };
   }
   function hbHatMein() { return !!(hb && hb.mein && +hb.mein.summe > 0); }
@@ -8960,7 +8966,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           (St.phase === 'vor' ? '<p><button class="vbtn gold" id="hbadmstart">🎆 Verkauf jetzt starten</button></p><p class="leise">Drück das live im Stream – die Karte erscheint sofort bei allen. Ohne Start geht es am Mo, 28.12., um 0 Uhr von selbst los.</p>' : '<p class="leise">' + (St.phase === 'verkauf' ? '✅ Der Verkauf läuft' : '🎆 Das Feuerwerk läuft') + ' · eigene Texte bis 31.12., 18 Uhr · Feuerwerk 1.–6.1.</p>') + '<button class="vbtn" id="hbadmdemo">Show testen · Beispiel mit 10 Käufern</button> <button class="vbtn" id="hbadmmein">Mein Feuerwerk · Beispiel</button> <button class="vbtn" id="hbadmtest">Show testen · echter Stand</button></div>';
         h += '<div class="sbox"><h3>✍️ Eigene Texte freigeben' + (of.length ? ' · ' + of.length + ' offen' : '') + '</h3>' + (L.filter(function (x) { return x.art === 'eigen'; }).map(function (x) {
           return '<div class="kzzeile"><b>„' + esc(x.text) + '“</b><span class="leise"><span class="admname" data-akte="' + esc(x.login) + '">' + esc(prof(x.login).n || x.login) + '</span>' + (x.anonym ? ' · 🕶️ anonym' : '') + ' · ' + wann(x.t) + ' · ' + (x.status === 'offen' ? '⏳ offen' : x.status === 'frei' ? '✅ freigegeben' : '↩️ abgelehnt, Zeni zurück') + '</span>' +
-            (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '">Ablehnen</button></span>' : '') + '</div>';
+            (x.status !== 'abgelehnt' ? '<span>' + (x.status === 'offen' ? '<button class="vbtn" data-hbok="' + esc(x.login) + '" data-hbnr="' + (x.nr || 1) + '">Freigeben</button> ' : '') + '<button class="vbtn" data-hbnein="' + esc(x.login) + '" data-hbnr="' + (x.nr || 1) + '">Ablehnen</button></span>' : '') + '</div>';
         }).join('') || '<p class="leise">Noch keine eigenen Texte.</p>') + '<p class="leise">Ablehnen gibt der Person die ' + zahl((St.preise || {}).eigen || 75000) + ' Zeni automatisch zurück. Vorlagen brauchen keine Freigabe.</p></div>';
         $('adm').innerHTML = h;
         $('hbadmtest').onclick = function () { hbShow({ test: true }); };
@@ -8968,7 +8974,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         $('hbadmdemo').onclick = function () { hbShow({ test: true, demo: true }); };
         $('hbadmmein').onclick = function () { hbShow({ test: true, demo: true, mein: true }); };
         Array.prototype.forEach.call(document.querySelectorAll('#adm [data-hbok],#adm [data-hbnein]'), function (b) {
-          b.onclick = function () { var ok = b.hasAttribute('data-hbok'), l = b.getAttribute(ok ? 'data-hbok' : 'data-hbnein'); b.disabled = true; rpc('admin_hanabi_text_setzen', { p_login: l, p_status: ok ? 'frei' : 'abgelehnt' }).then(function () { hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
+          b.onclick = function () { var ok = b.hasAttribute('data-hbok'), l = b.getAttribute(ok ? 'data-hbok' : 'data-hbnein'); b.disabled = true; rpc('admin_hanabi_text_setzen', { p_login: l, p_status: ok ? 'frei' : 'abgelehnt', p_nr: +(b.getAttribute('data-hbnr') || 1) }).then(function () { hbLaden(); adminOeffnen('hanabi'); }).catch(function (x) { b.disabled = false; alert(x.message); }); };
         });
       }).catch(fehler);
       return;
