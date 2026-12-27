@@ -1640,6 +1640,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .pkz { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; }
   .pkz .pinnav .av { width: 28px; height: 28px; font-size: 12px; }
   .pkz .pinnt { font-size: 13.5px; }
+  .pkz .reak { margin-top: 4px; gap: 4px; } .pkz .reakc, .pkz .reakplus { font-size: 11.5px; } .pkz .reakc img { width: 17px; height: 17px; }
   .pkmehr { font-size: 12px; padding: 2px 0 4px; }
   .pkform { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
   .pkform input { flex: 1; min-width: 0; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 10px; color: var(--hell); padding: 7px 10px; font: inherit; font-size: 13.5px; }
@@ -4407,7 +4408,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function reakLaden(root) {
     var els = root ? root.querySelectorAll('[data-reak]') : []; if (!els.length) return;
     var z = Array.prototype.map.call(els, function (e) { return e.getAttribute('data-reak'); });
-    pinnRpc('reaktionen', { p_ziele: z }).then(function (d) { Array.prototype.forEach.call(els, function (el) { reakFuellen(el, d || {}); }); }).catch(function () { });
+    for (var i = 0; i < z.length; i += 60) (function (teil) {
+      pinnRpc('reaktionen', { p_ziele: teil }).then(function (d) { Array.prototype.forEach.call(els, function (el) { if (teil.indexOf(el.getAttribute('data-reak')) >= 0) reakFuellen(el, d || {}); }); }).catch(function () { });
+    })(z.slice(i, i + 60));
   }
   function reakFuellen(el, d) {
     var z = el.getAttribute('data-reak'), n = (d.n || {})[z] || {}, ich = (d.ich || {})[z], m = {};
@@ -8697,7 +8700,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var K = x.k || [], zu = K.length > 3 && !pinnAuf[x.id], sicht = zu ? K.slice(-3) : K, h = '';
       if (K.length) h += '<div class="pinnkom">' + (zu ? '<button class="vlink pkmehr" data-pkmehr="' + x.id + '">Weitere ' + (K.length - 3) + ' anzeigen</button>' : '') + sicht.map(function (k) {
         var kn = me && (k.von === me || eigen) ? '<button class="vlink" data-pkweg="' + k.id + '" title="Löschen">🗑️</button>' : me ? '<button class="vlink" data-pkmeld="' + k.id + '" title="Melden">🚩</button>' : '';
-        return '<div class="pkz"><span class="pinnav"' + dl(k.von) + '>' + bild(k.von) + '</span><div class="pinnt"><div class="pinnk"><b' + fs(k.von) + dl(k.von) + '>' + esc(prof(k.von).n || k.von) + '</b><span class="leise">' + new Date(k.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + '</span></div><div>' + emotify(esc(k.x)) + '</div></div><div class="pinnkn">' + kn + '</div></div>';
+        return '<div class="pkz"><span class="pinnav"' + dl(k.von) + '>' + bild(k.von) + '</span><div class="pinnt"><div class="pinnk"><b' + fs(k.von) + dl(k.von) + '>' + esc(prof(k.von).n || k.von) + '</b><span class="leise">' + new Date(k.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + '</span></div><div>' + emotify(esc(k.x)) + '</div>' + reakHtml('k:' + k.id) + '</div><div class="pinnkn">' + kn + '</div></div>';
       }).join('') + '</div>';
       if (me && (d.kdarf || x.von === me) && !x.kich) h += '<div class="pkform"><input id="pk' + x.id + '" maxlength="200" placeholder="Kommentieren …" aria-label="Kommentar"><button class="vlink" data-pksend="' + x.id + '">Senden</button></div>';
       return h;
