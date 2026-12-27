@@ -410,6 +410,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vzeile.erster { background: linear-gradient(90deg, rgba(255,201,92,.16), rgba(255,158,191,.06) 60%, transparent); border: 1.5px solid rgba(255,201,92,.55); box-shadow: 0 0 18px rgba(255,201,92,.18); border-radius: 14px; margin: 6px -8px; padding: 12px 8px; }
   .vzeile.erster .vcov { box-shadow: 0 0 0 2px rgba(255,201,92,.7); }
   .vzeile.erster .vb i { background: linear-gradient(90deg, #ffc95c, #ff9ebf); }
+  .vplat { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; vertical-align: 2px; background: var(--hover); color: var(--grau); border: 1px solid var(--rand); } .vplat.switch { color: #ff6b6b; border-color: rgba(255,107,107,.5); } .vplat.ps { color: #7aa7ff; border-color: rgba(122,167,255,.5); }
+  .vneuh { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; vertical-align: 2px; color: var(--rosa); background: rgba(255,158,191,.12); border: 1px solid var(--rosa); }
+  .vplatz { margin: 2px 0 10px; }
   .vvorne { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: #ffd27a; background: rgba(255,201,92,.14); border: 1px solid rgba(255,201,92,.45); border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
   .vsieg { position: relative; overflow: hidden; display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; margin: 10px 0 14px; padding: 14px; border-radius: 16px; border: 1.5px solid rgba(255,201,92,.6); background: linear-gradient(135deg, rgba(255,201,92,.18), rgba(255,98,131,.14) 55%, rgba(120,60,160,.16)); box-shadow: 0 0 26px rgba(255,201,92,.18); }
   .vsieg .vscov { width: 74px; height: 98px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
@@ -2772,7 +2775,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 
   // ================= Login mit Twitch + Spiele-Voting (Supabase) =================
   var SB_URL = 'https://deqkkuzjsieqwvamodzs.supabase.co', SB_KEY = 'sb_publishable_FiNFYUZPeSeaaDYtx69wNQ_nXzLm3Ui';
-  var sitzung = null, vote = { ergebnis: null, ergebnisFun: [], art: 'story', meine: {}, offen: [], fehler: '', belegt: [], treffer: [], wahl: null, suche: '' }, suchTimer = null;
+  var sitzung = null, vote = { ergebnis: null, ergebnisFun: [], art: 'story', meine: {}, offen: [], fehler: '', belegt: [], treffer: [], wahl: null, suche: '', plat: 'alle' }, suchTimer = null;
   function sLesen() { try { return JSON.parse(localStorage.getItem('kz_sitzung') || 'null'); } catch (x) { return null; } }
   function sSchreiben(v) { sitzung = v; try { if (v) localStorage.setItem('kz_sitzung', JSON.stringify(v)); else localStorage.removeItem('kz_sitzung'); } catch (x) { } }
   // Rückkehr vom Twitch-Login: Token steht in der Adresse
@@ -3008,6 +3011,19 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     Array.prototype.forEach.call(document.querySelectorAll('[data-vart]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-vart'); if (a === vote.art && spieleAnsicht === 'voting') return; if (a !== vote.art) { vote.art = a; vote.wahl = null; vote.suche = ''; vote.treffer = []; vote.fehler = ''; } spieleAnsicht = 'voting'; zeigen(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sliste]'), function (b) { b.onclick = function () { if (spieleAnsicht === 'liste') return; spieleAnsicht = 'liste'; zeigen(); }; });
   }
+  // 🕹️ Plattform je Spiel (legt Kaze beim Freigeben fest) + Filter, sobald es Spiele auf mindestens zwei Plattformen gibt
+  var PLAT = { pc: 'PC', ps: 'PlayStation', switch: 'Switch' }, PLAT_REIHE = ['ps', 'switch', 'pc'];
+  function platPill(p) { return PLAT[p] ? '<span class="vplat ' + p + '">' + PLAT[p] + '</span>' : ''; }
+  // ✨ Neu: Spiele, die seit dem letzten Besuch dazugekommen sind (nur lokal gemerkt, wie im Shop; beim ersten Besuch ist nichts neu)
+  var voteNeuJetzt = null;
+  function voteNeuBerechnen() {
+    if (voteNeuJetzt || vote.ergebnis === null) return;
+    var ids = (vote.ergebnis || []).concat(vote.ergebnisFun || []).map(function (x) { return x.id; }), b = null;
+    try { b = JSON.parse(localStorage.getItem('kz_voting_bekannt') || 'null'); } catch (x) { }
+    voteNeuJetzt = b ? ids.filter(function (id) { return b.indexOf(id) < 0; }) : [];
+    var alle = (b || []).concat(ids.filter(function (id) { return !b || b.indexOf(id) < 0; }));
+    try { localStorage.setItem('kz_voting_bekannt', JSON.stringify(alle.slice(-500))); } catch (x) { }
+  }
   function votingHtml() {
     var h = '';
     if (vote.ergebnis === null) { votingLaden().then(zeigen); return '<div class="liste"><div class="leer">Lade Voting …</div></div>'; }
@@ -3024,16 +3040,23 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       h += '<div class="vsieg"><div class="vscov">' + (gc ? '<img alt="" src="' + esc(gc) + '">' : '🎮') + '</div><div><small>🎉 IHR HABT GEVOTED! ALS NÄCHSTES SPIELEN WIR:</small><b>' + esc(akt.spiel) + '</b><span>' + (akt.ab ? esc(akt.ab) + ' · ' : '') + (akt.stimmen ? akt.stimmen + (akt.stimmen === 1 ? ' Stimme' : ' Stimmen') + ' · ' : '') + 'Danke fürs Abstimmen – eure Stimme ist wieder frei fürs nächste Spiel!</span></div></div>';
     }
     var e = (fun ? vote.ergebnisFun : vote.ergebnis) || [], max = 1; e.forEach(function (x) { if (x.stimmen > max) max = x.stimmen; });
+    voteNeuBerechnen();
+    var plats = PLAT_REIHE.filter(function (p) { return e.some(function (x) { return x.plattform === p; }); });
+    if (plats.length < 2 || plats.indexOf(vote.plat) < 0) vote.plat = 'alle';
     if (sitzung) {   // Suche oben (Idee von gojynku)
       h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Fun-, Indie- oder Partyspiel suchen …' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
       if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Das merkt die Seite nach ein paar Stunden.)</div>';
       if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎉' : ''); }).join(', ') + '</div>';
     }
+    if (plats.length >= 2) h += '<div class="unterreiter klein vplatz">' + ['alle'].concat(plats).map(function (p) { var n = p === 'alle' ? e.length : e.filter(function (x) { return x.plattform === p; }).length; return '<button data-vplat="' + p + '"' + (vote.plat === p ? ' class="aktiv"' : '') + '>' + (p === 'alle' ? 'Alle' : PLAT[p]) + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
+    var neuHier = (voteNeuJetzt || []).filter(function (id) { return e.some(function (x) { return x.id === id; }); }).length;
+    if (neuHier) h += '<div class="vhinweis">✨ <b>' + neuHier + (neuHier === 1 ? ' neues Spiel' : ' neue Spiele') + '</b> seit deinem letzten Besuch – mit „Neu“ markiert</div>';
     h += '<div class="liste">';
     if (!e.length) h += '<div class="leer">' + (fun ? 'Noch keine Zwischendurch-Spiele freigegeben – schlag als Erstes eins vor!' : 'Noch keine Vorschläge freigegeben – schlag als Erstes ein Spiel vor!') + '</div>';
     e.forEach(function (x, i) {
+      if (vote.plat !== 'alle' && x.plattform !== vote.plat) return;   // Platz-Nummer bleibt die aus der Gesamtliste
       var meins = vote.meine[fun ? 'fun' : 'story'] === x.id;
-      h += '<div class="vzeile' + (meins ? ' meins' : '') + (i === 0 && x.stimmen > 0 ? ' erster' : '') + '"><div class="vcov">' + ((sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id])) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.cover) || sicher(daten.spielcover[x.spiel_id])) + '">' : '🎮') + '<i>' + (i === 0 && x.stimmen > 0 ? '👑' : '#' + (i + 1)) + '</i></div><div class="vn"><b>' + esc(x.spiel) + (i === 0 && x.stimmen > 0 ? '<span class="vvorne">👑 Liegt vorne</span>' : '') + '</b><div class="vb"><i style="width:' + Math.max(3, x.stimmen / max * 100) + '%"></i></div><span>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + (x.von_name ? ' · vorgeschlagen von ' + esc(prof(x.von_name).n || x.von_name) : '') + '</span></div>' +
+      h += '<div class="vzeile' + (meins ? ' meins' : '') + (i === 0 && x.stimmen > 0 ? ' erster' : '') + '"><div class="vcov">' + ((sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id])) ? '<img loading="lazy" alt="" src="' + esc(sicher(x.cover) || sicher(daten.spielcover[x.spiel_id])) + '">' : '🎮') + '<i>' + (i === 0 && x.stimmen > 0 ? '👑' : '#' + (i + 1)) + '</i></div><div class="vn"><b>' + esc(x.spiel) + platPill(x.plattform) + ((voteNeuJetzt || []).indexOf(x.id) >= 0 ? '<span class="vneuh">✨ Neu</span>' : '') + (i === 0 && x.stimmen > 0 ? '<span class="vvorne">👑 Liegt vorne</span>' : '') + '</b><div class="vb"><i style="width:' + Math.max(3, x.stimmen / max * 100) + '%"></i></div><span>' + x.stimmen + (x.stimmen === 1 ? ' Stimme' : ' Stimmen') + (x.von_name ? ' · vorgeschlagen von ' + esc(prof(x.von_name).n || x.von_name) : '') + '</span></div>' +
         '<button class="vbtn' + (meins ? ' an' : '') + '" data-vote="' + x.id + '">' + (meins ? '✓ Deine Stimme' : 'Abstimmen') + '</button></div>';
     });
     h += '</div>';
@@ -3049,6 +3072,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if ($('vsend')) $('vsend').onclick = vorschlagen;
     if ($('vinput')) { $('vinput').oninput = function () { $('vsend').disabled = true; suchen(this.value); }; $('vinput').onkeydown = function (e) { if (e.key === 'Enter' && vote.wahl) vorschlagen(); }; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-vote]'), function (b) { b.onclick = function () { abstimmen(Number(b.getAttribute('data-vote'))); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vplat]'), function (b) { b.onclick = function () { vote.plat = b.getAttribute('data-vplat'); zeigen(); }; });
     spieleZeileEvents();
   }
   var $ = function (id) { return document.getElementById(id); };
@@ -9621,8 +9645,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var wartend = v.filter(function (x) { return !x.frei && !x.gewonnen; });
       var h = '';
       // ⏳ Wartet auf Freigabe – die eine Aufgabe, die regelmäßig ansteht
-      if (wartend.length) h += '<div class="sbox vowarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Wartet auf Freigabe <span class="leise">· ' + wartend.length + '</span></h3>' + wartend.map(function (x) {
-        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe"><button class="vtw" data-vakt="frei" data-vnr="' + x.id + '">✓ Freigeben</button>' + wechsel(x) + loesch(x) + '</span></div>';
+      if (wartend.length) h += '<div class="sbox vowarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Wartet auf Freigabe <span class="leise">· ' + wartend.length + '</span></h3><p class="leise">Freigeben mit der Plattform, auf der du es spielen würdest.</p>' + wartend.map(function (x) {
+        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' + PLAT_REIHE.map(function (p) { return '<button class="vtw" data-vakt="frei_' + p + '" data-vnr="' + x.id + '" title="Freigeben als ' + PLAT[p] + '-Spiel">✓ ' + PLAT[p] + '</button>'; }).join('') + wechsel(x) + loesch(x) + '</span></div>';
       }).join('') + '</div>';
       // 🎮 / 🎉 Umschalter – immer nur eine Kategorie
       var zahl2 = function (a) { return v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === a; }).length; };
@@ -9638,10 +9662,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         var st = Number(x.stimmen) || 0; if (st !== vorher) { platz = i + 1; vorher = st; }
         var vorn = top > 0 && st === top;
         // nur das Wichtigste sichtbar – Seltenes (und Löschen) im „⋯“-Menü, damit man nichts Falsches erwischt
-        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : st ? '#' + platz : '·') + '</span> ' + esc(x.spiel || '?') + '</b><span class="leise">' + (st ? '<button class="vlink vowerknopf" data-vwer="' + x.id + '">👥 ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' ▾</button><span class="vowarn" id="vowarn' + x.id + '"></span>' : 'noch keine Stimme') + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
+        return '<div class="kzzeile vozeile' + (vorn ? ' vovorn' : '') + '">' + cov(x) + '<div class="kztext"><b><span class="vonr">' + (vorn ? '👑' : st ? '#' + platz : '·') + '</span> ' + esc(x.spiel || '?') + platPill(x.plattform) + '</b><span class="leise">' + (st ? '<button class="vlink vowerknopf" data-vwer="' + x.id + '">👥 ' + st + (st === 1 ? ' Stimme' : ' Stimmen') + ' ▾</button><span class="vowarn" id="vowarn' + x.id + '"></span>' : 'noch keine Stimme') + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' +
           (vorn ? '<button class="vtw" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Gewinner</button>' : '') +
           '<details class="vomehr"><summary class="vlink" title="Weitere Aktionen">⋯</summary><div class="vomenu">' +
           (vorn ? '' : '<button class="vlink" data-vgw="' + x.id + '" data-vgn="' + esc(x.spiel || '') + '">🏆 Zum Gewinner machen</button>') +
+          PLAT_REIHE.filter(function (p) { return p !== x.plattform; }).map(function (p) { return '<button class="vlink" data-vakt="pl_' + p + '" data-vnr="' + x.id + '">🕹️ Plattform: ' + PLAT[p] + '</button>'; }).join('') +
           '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">🚫 Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</div></details></span></div><div class="vowerbox" id="vower' + x.id + '" hidden></div>';
       };
       var mitSt = liste.filter(function (x) { return (Number(x.stimmen) || 0) > 0; }), ohneSt = liste.filter(function (x) { return !(Number(x.stimmen) || 0); });
