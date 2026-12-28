@@ -474,6 +474,20 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .pst .pb { text-align: right; font-size: 12px; font-weight: 700; max-width: 46vw; }
   .pst small { display: block; color: var(--grau); font-size: 11.5px; }
   .pch { padding: 9px 2px; border-bottom: 1px solid var(--rand); font-size: 13px; }
+  /* 🎫 Saison 2: zwei Spuren (Gratis + Premium) */
+  .pst.zwei { grid-template-columns: 30px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .pst.zwei .pb { max-width: none; text-align: left; font-size: 11.5px; line-height: 1.35; }
+  .pst.zwei .pb.pp { color: #ffe08a; }
+  .pst.zwei .pb.pp.gesperrt { opacity: .45; color: var(--grau); }
+  .pst.kopfz { font-size: 11px; font-weight: 800; color: var(--grau); text-transform: none; border-bottom: 2px solid var(--rand); }
+  .pst.hl { background: rgba(255,209,102,.06); border-radius: 10px; }
+  .passprem { margin: 10px 0 4px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,209,102,.16), rgba(255,120,80,.12)); border: 1px solid rgba(255,209,102,.4); font-size: 13px; line-height: 1.5; }
+  .passprem b { color: #ffe08a; }
+  .passprem .vtw { margin-top: 8px; }
+  .ppglow { color: #ffe08a !important; text-shadow: 0 0 6px rgba(255,209,102,.85), 0 0 14px rgba(255,170,60,.55); animation: ppglow 2.4s ease-in-out infinite; }
+  @keyframes ppglow { 0%, 100% { text-shadow: 0 0 5px rgba(255,209,102,.7), 0 0 10px rgba(255,170,60,.4); } 50% { text-shadow: 0 0 9px rgba(255,220,130,1), 0 0 20px rgba(255,170,60,.7); } }
+  .pfarbe { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 3px; border: 1px solid rgba(255,255,255,.4); }
+  @media (max-width: 520px) { .pst.zwei { grid-template-columns: 26px 1fr 1fr; } .pst.zwei > span:nth-child(2) { grid-column: 2 / 4; } .pst.zwei > .pb { grid-column: 2; } .pst.zwei > .pb.pp { grid-column: 3; } }
   .passup { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(5,10,25,.72); animation: pupein .25s ease; }
   .passup div { text-align: center; color: #fff; animation: pupzoom .6s cubic-bezier(.2,1.4,.4,1); }
   .passup b { display: block; font-size: 62px; font-weight: 900; color: #bfefff; text-shadow: 0 0 30px rgba(155,231,255,.8); }
@@ -1229,6 +1243,12 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   @keyframes neffwelle { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
   @keyframes neffneon { 0%, 100% { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor; } 50% { text-shadow: 0 0 3px currentColor, 0 0 14px currentColor; } }
   .neffshop { font-size: 20px; font-weight: 800; }
+  /* 🎫 Saisonpass „Neujahr 2027“: Funkenregen (Gratis), Laternenglühen + Goldregen (Premium) */
+  [data-ne="funkenregen"], [data-ne="laternengluehen"], [data-ne="goldregen"] { width: fit-content; max-width: 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
+  [data-ne="funkenregen"] { background-image: linear-gradient(100deg, #ff7a3d 0%, #ffe3a3 18%, #ff4d6d 36%, #ffd166 54%, #ffffff 62%, #ff7a3d 100%); filter: drop-shadow(0 0 4px rgba(255,140,80,.6)); animation: neffwelle 2.6s linear infinite; }
+  [data-ne="laternengluehen"] { background-image: linear-gradient(90deg, #ff3b30, #ff8a3d, #ffcf6b, #ff8a3d, #ff3b30); filter: drop-shadow(0 0 5px rgba(255,90,40,.7)); animation: neffwelle 5s linear infinite, laternenpuls 2.8s ease-in-out infinite; }
+  [data-ne="goldregen"] { background-image: linear-gradient(100deg, #b8860b 0%, #ffe9a8 15%, #ffd24a 30%, #fff7dc 42%, #ffb703 60%, #ffe9a8 80%, #b8860b 100%); filter: drop-shadow(0 0 4px rgba(255,209,102,.75)); animation: neffwelle 3.2s linear infinite; }
+  @keyframes laternenpuls { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,90,40,.55)); } 50% { filter: drop-shadow(0 0 9px rgba(255,120,50,.95)); } }
   /* 🏅 Gründungsmitglied + 💰 Für dich */
   .gruenderhw { margin: 10px 0 12px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,209,102,.35); background: linear-gradient(135deg, rgba(255,209,102,.10), rgba(255,159,67,.06)); font-size: 13px; line-height: 1.4; }
   .gruenderhw b { color: var(--gold); }
@@ -1431,6 +1451,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .bg-kazamachi { background: radial-gradient(circle at 15% 30%, rgba(255,150,60,.7) 0 6px, rgba(255,120,40,.18) 7px, transparent 22px), radial-gradient(circle at 82% 25%, rgba(255,170,70,.6) 0 5px, rgba(255,120,40,.15) 6px, transparent 20px), radial-gradient(circle at 60% 80%, rgba(255,140,50,.45) 0 4px, transparent 16px), linear-gradient(160deg, rgba(20,25,70,.85), rgba(60,20,60,.7) 70%, rgba(10,10,30,.6)); }
   .bg-sterne { background: radial-gradient(circle at 8% 22%, rgba(255,255,255,.95) 0 1.2px, transparent 2.2px), radial-gradient(circle at 17% 70%, rgba(255,240,200,.9) 0 1.6px, transparent 2.6px), radial-gradient(circle at 23% 38%, rgba(200,215,255,.8) 0 0.9px, transparent 1.9px), radial-gradient(circle at 31% 84%, rgba(255,255,255,.85) 0 1.1px, transparent 2.1px), radial-gradient(circle at 38% 15%, rgba(255,255,255,1) 0 2px, transparent 3px), radial-gradient(circle at 46% 58%, rgba(255,255,255,.7) 0 0.8px, transparent 1.8px), radial-gradient(circle at 52% 28%, rgba(255,235,190,.9) 0 1.4px, transparent 2.4px), radial-gradient(circle at 61% 76%, rgba(200,215,255,.85) 0 1.1px, transparent 2.1px), radial-gradient(circle at 67% 12%, rgba(255,255,255,.8) 0 0.9px, transparent 1.9px), radial-gradient(circle at 74% 48%, rgba(255,255,255,1) 0 1.8px, transparent 2.8px), radial-gradient(circle at 81% 85%, rgba(255,240,200,.8) 0 1px, transparent 2px), radial-gradient(circle at 88% 30%, rgba(255,255,255,.9) 0 1.3px, transparent 2.3px), radial-gradient(circle at 94% 62%, rgba(200,215,255,.8) 0 0.9px, transparent 1.9px), radial-gradient(circle at 13% 50%, rgba(255,255,255,.6) 0 0.7px, transparent 1.7px), radial-gradient(circle at 57% 92%, rgba(255,255,255,.7) 0 0.8px, transparent 1.8px), radial-gradient(circle at 98% 10%, rgba(255,240,200,.9) 0 1.2px, transparent 2.2px), radial-gradient(circle at 3% 90%, rgba(255,255,255,.7) 0 0.9px, transparent 1.9px), radial-gradient(circle at 43% 40%, rgba(255,255,255,.55) 0 0.7px, transparent 1.7px), radial-gradient(circle at 38% 15%, rgba(255,255,255,.35), transparent 9px), radial-gradient(circle at 74% 48%, rgba(220,200,255,.3), transparent 8px), radial-gradient(circle, rgba(255,255,255,.35) 0 .5px, transparent 1px) 7px 5px/29px 31px, radial-gradient(ellipse at 70% 30%, rgba(140,80,255,.45), transparent 60%), radial-gradient(ellipse at 20% 85%, rgba(255,120,190,.2), transparent 55%), linear-gradient(135deg, rgba(10,15,50,.9), rgba(40,20,80,.75)); }
   .karte .bg-sakura, .hgvor.bg-sakura, .probe .bg-sakura, .edbg button.bg-sakura { animation: hgsakura 9s linear infinite; }
+  .bg-neujahrsfeuerwerk { background: radial-gradient(circle at 20% 28%, rgba(255,90,90,.85) 0 2px, rgba(255,90,90,.25) 3px, transparent 26px), radial-gradient(circle at 74% 22%, rgba(255,214,102,.9) 0 2px, rgba(255,214,102,.25) 3px, transparent 30px), radial-gradient(circle at 52% 58%, rgba(140,190,255,.8) 0 2px, rgba(140,190,255,.22) 3px, transparent 24px), radial-gradient(circle at 86% 70%, rgba(255,120,200,.7) 0 2px, transparent 20px), linear-gradient(180deg, #120a24 0%, #2a1236 55%, #5a1e2a 100%); background-size: 100% 100%; }
+  .karte .bg-neujahrsfeuerwerk, .hgvor.bg-neujahrsfeuerwerk, .probe .bg-neujahrsfeuerwerk, .edbg button.bg-neujahrsfeuerwerk { animation: hgfeuerwerk 3.2s ease-in-out infinite; }
+  @keyframes hgfeuerwerk { 0%, 100% { background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%; filter: brightness(1); } 30% { filter: brightness(1.25); } 60% { background-size: 112% 112%, 96% 96%, 108% 108%, 120% 120%, 100% 100%; filter: brightness(1.05); } }
   .karte .bg-neon, .hgvor.bg-neon, .probe .bg-neon, .edbg button.bg-neon { animation: hgneon 3s linear infinite; }
   .karte .bg-kazamachi, .hgvor.bg-kazamachi, .probe .bg-kazamachi, .edbg button.bg-kazamachi { animation: hglaterne 4s ease-in-out infinite; }
   .karte .bg-sterne, .hgvor.bg-sterne, .probe .bg-sterne, .edbg button.bg-sterne { animation: hgsterne 14s ease-in-out infinite alternate, hgfunkel 2.6s ease-in-out infinite; }
@@ -3754,10 +3777,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 
   // ================= Profil gestalten =================
   var eigenesDesign = null;   // gerade gespeichert, für dich sofort sichtbar (für alle ab dem nächsten Update)
-  var HG_KAUF = ['sakura', 'neon', 'kazamachi', 'sterne'];
-  var HG = { sakura: ['🌸', 'Kirschblüte', 'Shop'], neon: ['🌃', 'Vice City Neon', 'Shop'], kazamachi: ['🏮', 'Kazamachi bei Nacht', 'Shop'], sterne: ['🌌', 'Sternenhimmel', 'Shop'], w: ['🐉', 'Dragon Ball', 'Watchtime'], c: ['🍥', 'Naruto', 'Chat'], f: ['🏴‍☠️', 'One Piece', 'Treue'], s: ['⚔️', 'Bleach', 'Sub-Treue'], x: ['❄️', 'Schneefall', 'Saisonpass'] };
+  var HG_KAUF = ['sakura', 'neon', 'kazamachi', 'sterne', 'neujahrsfeuerwerk'];
+  var HG = { sakura: ['🌸', 'Kirschblüte', 'Shop'], neon: ['🌃', 'Vice City Neon', 'Shop'], kazamachi: ['🏮', 'Kazamachi bei Nacht', 'Shop'], sterne: ['🌌', 'Sternenhimmel', 'Shop'], w: ['🐉', 'Dragon Ball', 'Watchtime'], c: ['🍥', 'Naruto', 'Chat'], f: ['🏴‍☠️', 'One Piece', 'Treue'], s: ['⚔️', 'Bleach', 'Sub-Treue'], x: ['❄️', 'Schneefall', 'Saisonpass'], neujahrsfeuerwerk: ['🎆', 'Neujahrsfeuerwerk', 'Saisonpass'] };
   function passStufeVon(l) { var p = daten && daten.pass && daten.pass.stufen && daten.pass.stufen[String(l || '').toLowerCase()]; return p ? p.s || 0 : 0; }
-  function passEisblau(l) { return !!(daten && daten.pass && daten.pass.aktiv) && passStufeVon(l) >= 10; }
+  function passEisblau(l) { return !!(daten && daten.pass && daten.pass.aktiv && (!daten.pass.saison || daten.pass.saison === 'w26')) && passStufeVon(l) >= 10; }
+  // 🎨 Namensfarben aus dem Saisonpass (Artikel farbe_* mit hex) – bleiben für immer
+  function passFarben(l) { return shopArtikel().filter(function (a) { return /^farbe_[a-z0-9_]+$/.test(a.id) && /^#[0-9a-fA-F]{6}$/.test(a.hex || '') && besitzt(l, a.id); }); }
+  function passFarbeOk(l, f) { f = String(f || '').toLowerCase(); return passFarben(l).some(function (a) { return a.hex.toLowerCase() === f; }); }
+  function passPremium(l) { return !!(daten && daten.pass && (daten.pass.premium || []).indexOf(String(l || '').toLowerCase()) >= 0); }
   function passSchnee(l) { return !!(daten && daten.pass && (daten.pass.schnee || []).indexOf(String(l || '').toLowerCase()) >= 0); }
   var ROLLE = { streamer: ['👑', 'Streamer'], mod: ['🛡️', 'Moderator'], vip: ['💎', 'VIP'] };
   function rolle(l) { var r = daten && daten.rollen && daten.rollen[String(l || '').toLowerCase()]; return ROLLE[r] ? r : ''; }
@@ -3774,7 +3801,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if ((!sp && !ro) || !d) return null;
     sp = sp || {};
     var r = {};
-    if (d.f && /^#[0-9a-fA-F]{6}$/.test(d.f) && (ro || (sp.w || 0) >= 100 || (d.f.toLowerCase() === '#9be7ff' && passEisblau(l)))) r.f = d.f;
+    if (d.f && /^#[0-9a-fA-F]{6}$/.test(d.f) && (ro || (sp.w || 0) >= 100 || (d.f.toLowerCase() === '#9be7ff' && passEisblau(l)) || passFarbeOk(l, d.f))) r.f = d.f;
     if (d.t && erlaubteTitel(sp, l).indexOf(d.t) >= 0) r.t = d.t;
     if (d.v && d.v.length) r.v = d.v.filter(function (id) { return ABZEICHEN.some(function (a) { return a.id === id; }) && hatAbzeichen(sp, id); }).slice(0, 3);
     if (d.e && /^[a-z0-9_]{1,30}$/.test(d.e) && (ro || besitzt(l, 'effekt_' + d.e))) r.e = d.e;
@@ -3794,8 +3821,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     sFrisch().then(function () { return bestellungenLaden(); }).then(function () { return sbFetch('/rest/v1/profil?select=*'); }).then(function (r) {
       var d = (r && r[0]) || {}, wahl = { farbe: d.farbe || '', titel: d.titel || '', vitrine: d.vitrine || [], hintergrund: d.hintergrund || '', effekt: d.effekt || '', spiel: d.spiel || '', emote: d.emote || '' };
       var e = '';
-      e += '<h4><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg></span>Namensfarbe</h4>' + (farbeFrei ? '<div class="edfarben">' + '<button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button>' + FARBEN_W.map(function (f) { return '<button data-f="' + f + '" class="edf' + (wahl.farbe.toLowerCase() === f ? ' an' : '') + '" style="background:' + f + '"></button>'; }).join('') + '<input type="color" id="edeigen" value="' + (wahl.farbe || '#ff9ebf') + '" title="Eigene Farbe"></div>'
-        : passEisblau(login) ? '<div class="edfarben"><button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button><button data-f="#9be7ff" class="edf' + (wahl.farbe.toLowerCase() === '#9be7ff' ? ' an' : '') + '" style="background:#9be7ff" title="Eisblau"></button></div><p class="leise">❄️ „Eisblau“ aus dem Saisonpass – bis Saisonende. Freie Farbwahl ab 100 Std. Watchtime.</p>'
+      e += '<h4><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg></span>Namensfarbe</h4>' + (farbeFrei ? '<div class="edfarben">' + '<button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button>' + FARBEN_W.concat(passFarben(login).map(function (a) { return a.hex.toLowerCase(); })).map(function (f) { return '<button data-f="' + f + '" class="edf' + (wahl.farbe.toLowerCase() === f ? ' an' : '') + '" style="background:' + f + '"></button>'; }).join('') + '<input type="color" id="edeigen" value="' + (wahl.farbe || '#ff9ebf') + '" title="Eigene Farbe"></div>'
+        : (passEisblau(login) || passFarben(login).length) ? '<div class="edfarben"><button data-f="" class="edf keine' + (!wahl.farbe ? ' an' : '') + '">Twitch</button>' + (passEisblau(login) ? '<button data-f="#9be7ff" class="edf' + (wahl.farbe.toLowerCase() === '#9be7ff' ? ' an' : '') + '" style="background:#9be7ff" title="Eisblau"></button>' : '') + passFarben(login).map(function (a) { return '<button data-f="' + a.hex + '" class="edf' + (wahl.farbe.toLowerCase() === a.hex.toLowerCase() ? ' an' : '') + '" style="background:' + a.hex + '" title="' + esc(a.name.replace(/^\S+\s/, '')) + '"></button>'; }).join('') + '</div><p class="leise">🎫 Farben aus dem Saisonpass' + (passEisblau(login) ? ' („Eisblau“ bis Saisonende)' : '') + '. Freie Farbwahl ab 100 Std. Watchtime.</p>'
         : '<p class="leise">🔒 Ab 100 Std. Watchtime – du hast ' + zahl(sp.w || 0) + ' Std.</p>');
       e += '<h4><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tag"/></svg></span>Titel</h4><select id="edtitel" class="edsel"><option value="">Kein Titel</option>' + titel.map(function (t) { return '<option' + (wahl.titel === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
       var effInv = kosInventar(login).effekt;
@@ -4015,6 +4042,10 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     gta26: ['🌴', 'GTA VI Release-Nacht', 'War beim GTA-VI-Release in der Nacht zum 19.11.2026 live dabei (mind. 30 Min. ab 0 Uhr) · gibt es nie wieder'],
     gta26n: ['🌙', 'Nightwalker', 'War in der GTA-VI-Release-Nacht bis zum Streamende dabei · gibt es nie wieder'],
     ws26: ['❄️', 'Winter-Saison 2026', 'Saisonpass „Winter 2026“ · Stufe 20 erreicht'],
+    nj27: ['🎍', 'Neujahr 2027', 'Saisonpass „Neujahr 2027“ · Stufe 5 erreicht'],
+    nj27x: ['🏮', 'Laternenwächter 2027', 'Geheimer Saison-Erfolg · Saisonpass „Neujahr 2027“ Stufe 70 erreicht'],
+    pp27: ['💎', 'Premium 2027', 'Hat den Premium-Pass „Neujahr 2027“'],
+    nj27p: ['🏯', 'Siegel des Shōgun', 'Geheimer Premium-Erfolg · Premium-Pass „Neujahr 2027“ bis Stufe 80'],
     geb33: ['🎂', 'Kaze\'s Partygast 33', 'War bei Kazes Geburtstagsstream zum 33. am 26.12.2026 dabei, hat im Chat geschrieben und ist Follower · gibt es nie wieder']
   };
   // 🎁 Wrapped-Abzeichen: jedes Jahr automatisch (wr26, wr27, …)
@@ -4029,6 +4060,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     { name: 'GTA VI Release-Nacht', jahr: '26', codes: ['gta26'] },
     { name: 'GTA VI Nightwalker', jahr: '26', codes: ['gta26n'] },
     { name: 'Saisonpass Winter 2026', jahr: '26', codes: ['ws26'] },
+    { name: 'Saisonpass Neujahr 2027', jahr: '27', codes: ['nj27', 'nj27x'] },
+    { name: 'Premium-Pass Neujahr 2027', jahr: '27', codes: ['pp27', 'nj27p'] },
     { name: 'Kazes 33. Geburtstag', jahr: '26', codes: ['geb33'] }
   ];
   for (var wrJ2 = 2026; wrJ2 <= 2040; wrJ2++) EVENT_GRUPPEN.push({ name: 'Kazetopia Wrapped ' + wrJ2, jahr: String(wrJ2).slice(2), codes: ['wr' + String(wrJ2).slice(2)] });
@@ -6495,7 +6528,12 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     gutschein: ['🛍️', 'Shop-Gutschein', 'Dein nächster Kauf im Shop kostet 20 % weniger (nicht beim Thron).'],
     umfaerben: ['🖌️', 'Gratis-Umfärben', 'Deine nächste Rahmen-Umfärbung ist kostenlos.'],
     geschenk: ['🎁', 'Geschenk-Gutschein', 'Dein nächstes Geschenk an einen Freund kostet keinen Aufpreis (statt +25 %).'],
-    zbooster: ['⚡', 'Zeni-Booster', 'In den nächsten 2 Streams, die du schaust: +1 Zeni pro Minute Zuschauen extra (ab 10 Min., gebucht nach dem Stream).']
+    zbooster: ['⚡', 'Zeni-Booster', 'In den nächsten 2 Streams, die du schaust: +1 Zeni pro Minute Zuschauen extra (ab 10 Min., gebucht nach dem Stream).'],
+    orakel: ['🔮', 'Orakel-Frage gratis', 'Ein kostenloser Hinweis zu einem geheimen Erfolg – zählt nicht als deine tägliche Befragung. Kennst du schon alle Hinweise, gibt es stattdessen 10.000 Zeni.'],
+    freikarte: ['🔓', 'Tresor-Freikarte', 'Hol deinen laufenden Tresor sofort raus – ohne die 5 % Gebühr (ohne Zins). Nur im sicheren Tresor.'],
+    schnell: ['🔑', 'Schnellschlüssel', 'Öffne deinen laufenden Tresor sofort – mit vollem Zins, ohne die 7 Tage zu warten. Nur im sicheren Tresor.'],
+    verdreifacher: ['🎯', 'Verdreifacher', 'Gilt für deinen nächsten neuen Tipp: liegst du richtig, gibt es auf bis zu 10.000 Zeni Einsatz ×3 statt ×1,8. Nur eine Tippspiel-Karte pro Tipp.'],
+    versicherung: ['🛡️', 'Tipp-Versicherung', 'Gilt für deinen nächsten neuen Tipp: liegst du daneben, bekommst du die Hälfte von bis zu 10.000 Zeni Einsatz zurück. Nur eine Tippspiel-Karte pro Tipp.']
   };
   function gsLaden() {
     if (!sitzung) return Promise.resolve([]);
@@ -6506,37 +6544,51 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   function gsStatus(g) {
     var i = g.info || {};
     if (!g.eingeloest) return '';
+    if (i.umgewandelt) return '✓ Nicht benutzt – zu ' + zahl(i.umgewandelt) + ' Zeni umgewandelt';
     if (g.art === 'dreh') return i.gewinn === 'titel' ? '✓ Titel „Glückspilz“ gewonnen!' : '✓ +' + zahl(i.zeni || 0) + ' Zeni gewonnen';
     if (g.art === 'booster') return '✓ +1 % auf deinen Tresor';
     if (g.art === 'gutschein') return g.benutzt ? '✓ Benutzt: ' + esc(kosName(i.artikel) || i.artikel || '') + ' für ' + zahl(i.preis || 0) + ' statt ' + zahl(i.statt || 0) + ' Zeni' : '✅ Aktiv – dein nächster Shop-Kauf kostet 20 % weniger';
     if (g.art === 'umfaerben') return g.benutzt ? '✓ Benutzt' : '✅ Aktiv – deine nächste Umfärbung ist gratis';
     if (g.art === 'geschenk') return g.benutzt ? '✓ Benutzt: ' + esc(kosName(i.artikel) || i.artikel || '') + ' an ' + esc(prof(i.an).n || i.an || '') + ' verschenkt' : '✅ Aktiv – dein nächstes Geschenk kostet keinen Aufpreis';
     if (g.art === 'zbooster') { var n = (i.streams || []).length; return g.benutzt ? '✓ 2 Streams geboostet' : '⚡ Aktiv – ' + n + ' von 2 Streams geboostet'; }
+    if (g.art === 'orakel') return i.zeni ? '✓ Alle Hinweise bekannt – +' + zahl(i.zeni) + ' Zeni' : '✓ Hinweis bekommen – steht beim Orakel unter „Deine Hinweise“';
+    if (g.art === 'freikarte') return '✓ ' + zahl(i.auszahlung || 0) + ' Zeni ohne Gebühr rausgeholt';
+    if (g.art === 'schnell') return '✓ Tresor sofort geöffnet: ' + (i.zins || 0) + ' % Zins (+' + zahl(i.gewinn || 0) + ' Zeni)';
+    if (g.art === 'verdreifacher' || g.art === 'versicherung') return g.benutzt ? '✓ Benutzt' + (i.frage ? ' bei „' + esc(i.frage) + '“' : '') : '✅ Aktiv – gilt für deinen nächsten neuen Tipp';
     return '✓';
   }
+  function gsQuelle(s) { return s > 1000 ? '💎 Premium-Stufe ' + (s - 1000) : s > 100 && s < 200 ? '🎄 Adventskalender, Türchen ' + (s - 100) : 'Stufe ' + s; }
   function gsHtml() {
     if (!sitzung) return '<p class="leise">Melde dich an, um deine Gutscheine zu sehen.</p>';
     if (gsDaten === null) { gsLaden().then(function () { if (passReiter === 'gut') passTeil(); }); return '<p class="leise">Lade …</p>'; }
-    if (!gsDaten.length) return '<p class="leise">Noch keine Gutscheine. Die gibt es auf den Stufen 3, 7, 9, 12, 14, 17 … – einfach weiterspielen.</p>';
-    return '<p class="leise">Gutscheine aus Saisonpass und Adventskalender. Einlösen, wann du willst – bis 31 Tage nach Saisonende.</p>' + gsDaten.map(function (g) {
+    if (!gsDaten.length) return '<p class="leise">Noch keine Gutscheine – die gibt es auf vielen Stufen, einfach weiterspielen.</p>';
+    var offen = gsDaten.filter(function (g) { return !g.eingeloest; }), rest = gsDaten.filter(function (g) { return g.eingeloest; });
+    return '<p class="leise">Einlösen, wann du willst – bis 31 Tage nach Saisonende. Tippspiel-Karten, die bis 14 Tage nach Saisonende nicht benutzt sind, werden automatisch zu Zeni (🎯 500, 🛡️ 300).</p>' + offen.concat(rest).map(function (g) {
       var a = GS_INFO[g.art] || ['🎟️', g.art, ''];
-      return '<div class="pch"><b>' + a[0] + ' ' + a[1] + '</b> <span class="leise">· ' + (g.stufe > 100 ? '🎄 Adventskalender, Türchen ' + (g.stufe - 100) : 'Stufe ' + g.stufe) + '</span><br><span class="leise">' + a[2] + '</span>' +
+      return '<div class="pch"><b>' + a[0] + ' ' + a[1] + '</b> <span class="leise">· ' + gsQuelle(g.stufe) + '</span><br><span class="leise">' + a[2] + '</span>' +
         (g.eingeloest ? '<br><b>' + gsStatus(g) + '</b>' : '<div class="edknoepfe" style="margin-top:8px"><button class="vtw" data-gs="' + g.id + '">Einlösen</button></div><p class="leise" id="gsi' + g.id + '"></p>') + '</div>';
     }).join('');
   }
+  function gsToast(e, k, b) { var t = document.createElement('div'); t.className = 'gehtoast'; t.innerHTML = '<span>' + e + '</span><div><small>' + k + '</small><b>' + b + '</b></div>'; document.body.appendChild(t); setTimeout(function () { t.classList.add('weg'); }, 6500); setTimeout(function () { t.remove(); }, 7200); }
   function gsEvents(el) {
     Array.prototype.forEach.call(el.querySelectorAll('[data-gs]'), function (b) {
       b.onclick = function () {
-        var id = Number(b.getAttribute('data-gs')), info = $('gsi' + id); b.disabled = true; if (info) info.textContent = 'Wird eingelöst …';
+        var id = Number(b.getAttribute('data-gs')), info = $('gsi' + id), g = (gsDaten || []).filter(function (x) { return x.id === id; })[0] || {};
+        if ((g.art === 'freikarte' || g.art === 'schnell') && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = g.art === 'schnell' ? '🔑 Tresor jetzt öffnen?' : '🔓 Tresor jetzt rausholen?'; if (info) info.textContent = 'Nochmal tippen zum Bestätigen.'; return; }
+        b.disabled = true; if (info) info.textContent = 'Wird eingelöst …';
         sFrisch().then(function () { return sbFetch('/rest/v1/rpc/gutschein_einloesen', { method: 'POST', body: { p_id: id } }); })
           .then(function (r) {
             zaehlen('gutschein');
             if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); }
-            if (r && r.art === 'dreh') { var t = document.createElement('div'); t.className = 'gehtoast'; t.innerHTML = '<span>🍀</span><div><small>Saisonpass · Extra-Dreh</small><b>' + (r.gewinn === 'titel' ? 'Titel „Glückspilz“ gewonnen!' : '+' + zahl(r.zeni) + ' Zeni' + (r.gewinn === 'jackpot' ? ' – JACKPOT!' : '')) + '</b></div>'; document.body.appendChild(t); setTimeout(function () { t.classList.add('weg'); }, 6000); setTimeout(function () { t.remove(); }, 6700); }
+            if (r && r.art === 'dreh') gsToast('🍀', 'Saisonpass · Extra-Dreh', r.gewinn === 'titel' ? 'Titel „Glückspilz“ gewonnen!' : '+' + zahl(r.zeni) + ' Zeni' + (r.gewinn === 'jackpot' ? ' – JACKPOT!' : ''));
+            if (r && r.art === 'orakel') { if (r.text) { orakel.fuer = null; gsToast('🔮', 'Das Orakel spricht', esc(r.text)); } else gsToast('🔮', 'Du kennst schon alle Hinweise', '+' + zahl(r.zeni) + ' Zeni'); }
+            if (r && r.art === 'schnell') { tresorDaten = null; gsToast('🔑', 'Tresor sofort geöffnet', r.zins + ' % Zins · +' + zahl(r.gewinn) + ' Zeni'); }
+            if (r && r.art === 'freikarte') { tresorDaten = null; gsToast('🔓', 'Tresor ohne Gebühr rausgeholt', zahl(r.auszahlung) + ' Zeni'); }
+            if (r && (r.art === 'verdreifacher' || r.art === 'versicherung')) { tippD = null; gsToast(r.art === 'verdreifacher' ? '🎯' : '🛡️', 'Tippspiel-Karte aktiv', 'Gilt für deinen nächsten neuen Tipp'); }
             return gsLaden();
           })
           .then(function () { passTeil(); })
-          .catch(function (x) { b.disabled = false; if (info) info.textContent = '❌ ' + x.message; });
+          .catch(function (x) { b.disabled = false; delete b.dataset.sicher; b.textContent = 'Einlösen'; if (info) info.textContent = '❌ ' + x.message; });
       };
     });
   }
@@ -6544,17 +6596,31 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     cs: ['💬', function (z) { return z == 1 ? 'Im Chat geschrieben' : 'In ' + z + ' verschiedenen Streams geschrieben'; }, ''], cm: ['✍️', function (z) { return zahl(z) + ' Chat-Nachrichten'; }, ''],
     b: ['🌐', function (z) { return 'Kazetopia an ' + z + ' Tagen besucht'; }, ''], g: ['🍀', function (z) { return 'Glücks-Knopf an ' + z + ' Tagen'; }, ''],
     q: ['📜', function (z) { return z == 1 ? '1 Wochen-Quest' : z + ' Wochen-Quests'; }, ''], se: ['🔥', function (z) { return 'Besuchs-Serie ' + z + ' Tage'; }, ''] };
-  function passBel(b, w) {
-    return b === 'zeni' ? '💰 ' + zahl(w) + ' Zeni' : b === 'titel' ? '🏷️ Titel „' + esc(kosName(w)) + '“' : b === 'banner' ? '🖼️ Banner „' + esc(kosName(w).replace(/^\S+\s/, '')) + '“'
-      : b === 'rahmen' ? '💎 Rahmen „' + esc(kosName(w).replace(/^\S+\s/, '')) + '“' : b === 'farbe' ? '🎨 Namensfarbe „Eisblau“' : b === 'abzeichen' ? '❄️ Saison-Abzeichen'
-      : b === 'hintergrund' ? '🌨️ Hintergrund „Schneefall“' : b === 'dreh' ? '🍀 Extra-Dreh' : b === 'booster' ? '🔐 Tresor-Booster +1 %' : b === 'gutschein' ? '🛍️ Shop-Gutschein −20 %'
-      : b === 'umfaerben' ? '🖌️ Gratis-Umfärben' : b === 'zbooster' ? '⚡ Zeni-Booster (2 Streams)' : esc(b);
+  var PASS_GEHEIM = ['nj27x', 'nj27p'];
+  function passOhneEmoji(n) { return String(n || '').replace(/^\S+\s/, ''); }
+  function passBel(b, w, offen) {
+    if (!b) return '';
+    if (b === 'zeni') return '💰 ' + zahl(w) + ' Zeni';
+    if (b === 'dreh') return +w > 1 ? '🍀 ' + w + '× Extra-Dreh' : '🍀 Extra-Dreh';
+    if (GS_INFO[b]) return GS_INFO[b][0] + ' ' + (b === 'gutschein' ? 'Shop-Gutschein −20 %' : b === 'zbooster' ? 'Zeni-Booster (2 Streams)' : b === 'booster' ? 'Tresor-Booster +1 %' : b === 'umfaerben' ? 'Gratis-Umfärben' : GS_INFO[b][1]);
+    if (b === 'umfaerben') return '🖌️ Gratis-Umfärben';
+    if (b === 'titel') return '🏷️ Titel „' + esc(kosName(w)) + '“';
+    if (b === 'banner') return '🖼️ Banner „' + esc(passOhneEmoji(kosName(w))) + '“';
+    if (b === 'rahmen') return '💎 Rahmen „' + esc(passOhneEmoji(kosName(w))) + '“';
+    if (b === 'effekt') return '✨ Namenseffekt „' + esc(passOhneEmoji(kosName(w))) + '“';
+    if (b === 'farbe') { if (!w || w === 'eisblau') return '🎨 Namensfarbe „Eisblau“'; var a = kosArtikel(w); return '🎨 <span class="pfarbe" style="background:' + esc((a && a.hex) || '#fff') + '"></span>Namensfarbe „' + esc(passOhneEmoji(kosName(w))) + '“'; }
+    if (b === 'hintergrund') return !w || w === 'schneefall' ? '🌨️ Hintergrund „Schneefall“' : '🌌 Hintergrund „' + esc(passOhneEmoji(kosName(w))) + '“';
+    if (b === 'abzeichen') { if (PASS_GEHEIM.indexOf(w) >= 0 && !offen) return '🏆 Geheimer Saison-Erfolg'; var ev = EVENTS[w]; return ev ? '🎖️ Abzeichen „' + esc(ev[1]) + '“' : '❄️ Saison-Abzeichen'; }
+    return esc(b);
   }
+  function passGratis(x, offen) { return [passBel(x.bel, x.wert, offen), passBel(x.bel2, x.wert2, offen), passBel(x.bel3, x.wert3, offen)].filter(Boolean).join(' + '); }
+  function passPrem(x, offen) { return [passBel(x.pbel, x.pwert, offen), passBel(x.pbel2, x.pwert2, offen), passBel(x.pbel3, x.pwert3, offen)].filter(Boolean).join(' + '); }
+  function passEmoji(p) { return p && p.saison && p.saison.id === 'w26' ? '❄️' : '🏮'; }
   function passKurz() {
-    var p = passDaten; if (!p || !p.ok) return 'Winter-Saison · 50 Stufen';
-    var heute = p.heute || '';
-    if (heute < p.saison.start) return 'startet am ' + p.saison.start.split('-').reverse().slice(0, 2).join('.') + '.';
-    return 'Stufe ' + (p.stufe || 0) + ' von 50' + (p.sterne ? ' ✦' + p.sterne : '');
+    var p = passDaten; if (!p || !p.ok) return 'Saisonpass';
+    var heute = p.heute || '', max = (p.stufen || []).length || 50;
+    if (heute < p.saison.start) return p.saison.name + ' · startet am ' + p.saison.start.split('-').reverse().slice(0, 2).join('.') + '.';
+    return 'Stufe ' + (p.stufe || 0) + ' von ' + max + (p.premium ? ' · 💎' : '') + (p.sterne ? ' ✦' + p.sterne : '');
   }
   function passLaden() {
     return sFrisch().then(function () { return sbFetch('/rest/v1/rpc/pass_stand', { method: 'POST', body: {} }); }).then(function (r) { passDaten = r; return r; });
@@ -6565,51 +6631,79 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     passLaden().then(function () { passZeigen(true); }).catch(function (x) { var el = $('passinh'); if (el) el.innerHTML = '<p class="leise">❌ ' + esc(/404|PGRST202/.test(x.message) ? 'Der Saisonpass ist noch nicht freigeschaltet.' : x.message) + '</p>'; });
   }
   function passTage(ende) { var p = String(ende).split('-'), e = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 23, 59), t = Math.ceil((e - Date.now()) / 86400000); return Math.max(0, t); }
+  function passPremiumBox(p) {
+    if (!p.saison.premium || !sitzung || sitzung.name === 'kazenity') return '';
+    if (p.premium) return '<div class="passprem">💎 <b>Premium aktiv</b> – auf jeder Stufe gibt es eine Extra-Belohnung, dein Name leuchtet in der Saison-Rangliste.</div>';
+    var laeuft = p.heute >= p.saison.start && p.heute <= p.saison.ende;
+    return '<div class="passprem">💎 <b>Premium-Pass · ' + zahl(p.saison.preis || 30000) + ' Zeni</b><br>Auf <b>jeder</b> Stufe eine Extra-Belohnung – Schnellschlüssel, Verdreifacher, Banner, Rahmen „Goldene Glückskatze“ und Titel „Shōgun 2027“. Sofort: ✨ leuchtender Name in der Saison-Rangliste + 🎖️ Abzeichen „Premium 2027“.<br>Wer bis Stufe 80 spielt, bekommt die ' + zahl(p.saison.preis || 30000) + ' Zeni über die Stufen zurück. Alles, was du schon erreicht hast, kommt beim Kauf sofort nach.' +
+      (laeuft ? '<div class="edknoepfe"><button class="vtw" id="passkauf">💎 Premium kaufen</button></div><p class="leise" id="passkaufinfo"></p>' : '<p class="leise">Kaufen geht ab dem ' + p.saison.start.split('-').reverse().join('.') + '.</p>') + '</div>';
+  }
+  function passKaufen(b) {
+    var info = $('passkaufinfo');
+    if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = '✓ Für ' + zahl((passDaten.saison && passDaten.saison.preis) || 30000) + ' Zeni kaufen?'; if (info) info.textContent = 'Nochmal tippen zum Bestätigen.'; return; }
+    b.disabled = true; if (info) info.textContent = 'Kaufe …';
+    sFrisch().then(function () { return sbFetch('/rest/v1/rpc/pass_premium_kaufen', { method: 'POST', body: {} }); })
+      .then(function (r) { zaehlen('pass_premium'); if (r && typeof r.rest === 'number') { liveZeni = r.rest; zeniOben(); } gsDaten = null; gsToast('💎', 'Premium-Pass', 'Willkommen im Premium-Pass!'); return passLaden(); })
+      .then(function () { passZeigen(false); })
+      .catch(function (x) { b.disabled = false; delete b.dataset.sicher; b.textContent = '💎 Premium kaufen'; if (info) info.textContent = '❌ ' + x.message; });
+  }
   function passZeigen(erstesMal) {
     var el = $('passinh'), p = passDaten; if (!el || !p) return;
     if (!p.ok) { el.innerHTML = '<p class="leise">Gerade läuft keine Saison.</p>'; $('passunter').textContent = ''; return; }
-    var S = p.stufen || [], st = p.stufe || 0, v = p.werte || {}, vor = p.heute < p.saison.start;
-    $('passunter').textContent = '❄️ ' + p.saison.name + ' · ' + (vor ? 'startet am ' + p.saison.start.split('-').reverse().join('.') : 'noch ' + passTage(p.saison.ende) + ' Tage');
-    var h = '<div class="passkopf"><img src="' + kosBild('rahmen_frostkrone') + '" alt=""><div><b>Stufe 50: Rahmen „Frostkrone“ + Titel „Winterkönig“</b><small>Gibt es nur in dieser Saison – danach nie wieder. Alles, was du tust, zählt automatisch mit.</small></div></div>';
+    var S = p.stufen || [], st = p.stufe || 0, v = p.werte || {}, vor = p.heute < p.saison.start, max = S.length, oben = S[max - 1] || {}, zwei = !!p.saison.premium;
+    $('passunter').textContent = passEmoji(p) + ' ' + p.saison.name + ' · ' + (vor ? 'startet am ' + p.saison.start.split('-').reverse().join('.') : 'noch ' + passTage(p.saison.ende) + ' Tage');
+    var topBild = oben.bel === 'rahmen' ? oben.wert : '';
+    var h = '<div class="passkopf">' + (topBild ? '<img src="' + kosBild(topBild) + '" alt="" onerror="this.remove()">' : '') + '<div><b>Stufe ' + max + ': ' + passGratis(oben, true) + '</b>' + (zwei ? '<small>💎 Premium: ' + passPrem(oben, false) + '</small>' : '') + '<small>Gibt es nur in dieser Saison – danach nie wieder. Alles, was du tust, zählt automatisch mit.</small></div></div>';
+    h += passPremiumBox(p);
     if (!sitzung) h += '<p class="leise">Melde dich an, dann siehst du hier deinen Fortschritt.</p>';
     else {
       var nx = S[st] || null;
-      h += '<div class="passstufe"><div class="pzahl">' + st + (p.sterne ? ' <small>✦' + p.sterne + '</small>' : '') + ' <small>/ 50</small></div>';
+      h += '<div class="passstufe"><div class="pzahl">' + st + (p.sterne ? ' <small>✦' + p.sterne + '</small>' : '') + ' <small>/ ' + max + '</small></div>';
       if (nx) {
         var ist = Number(v[nx.art] || 0), pr = Math.max(0, Math.min(1, ist / nx.ziel));
-        h += '<div class="passbalken"><i style="width:' + Math.round(pr * 100) + '%"></i></div><div class="passnext">Nächste Stufe: ' + PASS_ART[nx.art][0] + ' ' + PASS_ART[nx.art][1](nx.ziel) + ' · ' + zahl(Math.floor(ist * 10) / 10) + ' / ' + zahl(nx.ziel) + '<br>Belohnung: ' + passBel(nx.bel, nx.wert) + (nx.bel2 ? ' + ' + passBel(nx.bel2, nx.wert2) : '') + '</div>';
+        h += '<div class="passbalken"><i style="width:' + Math.round(pr * 100) + '%"></i></div><div class="passnext">Nächste Stufe: ' + PASS_ART[nx.art][0] + ' ' + PASS_ART[nx.art][1](nx.ziel) + ' · ' + zahl(Math.floor(ist * 10) / 10) + ' / ' + zahl(nx.ziel) +
+          '<br>Belohnung: ' + passGratis(nx, false) + (zwei && nx.pbel ? '<br>💎 ' + (p.premium ? '' : '🔒 ') + passPrem(nx, false) : '') + '</div>';
       } else h += '<div class="passnext">👑 Alles geschafft! Jede weitere 5 Std. Watchtime gibt einen ✦ für die Rangliste.</div>';
       h += '</div>';
     }
-    h += '<div class="passreiter">' + [['stufen', '🪜 Stufen'], ['wochen', '❄️ Challenges'], ['gut', '🎟️ Gutscheine'], ['rang', '🏆 Rangliste']].map(function (r) { return '<button data-pr="' + r[0] + '" class="' + (passReiter === r[0] ? 'an' : '') + '">' + r[1] + '</button>'; }).join('') + '</div><div id="passteil"></div>';
+    var reiter = [['stufen', '🪜 Stufen']];
+    if ((p.challenges || []).length) reiter.push(['wochen', '❄️ Challenges']);
+    reiter.push(['gut', '🎟️ Gutscheine'], ['rang', '🏆 Rangliste']);
+    if (!reiter.some(function (r) { return r[0] === passReiter; })) passReiter = 'stufen';
+    h += '<div class="passreiter">' + reiter.map(function (r) { return '<button data-pr="' + r[0] + '" class="' + (passReiter === r[0] ? 'an' : '') + '">' + r[1] + '</button>'; }).join('') + '</div><div id="passteil"></div>';
     el.innerHTML = h;
     Array.prototype.forEach.call(el.querySelectorAll('[data-pr]'), function (b) { b.onclick = function () { passReiter = b.getAttribute('data-pr'); passZeigen(false); }; });
+    var kb = $('passkauf'); if (kb) kb.onclick = function () { passKaufen(kb); };
     passTeil();
     if (erstesMal) {
       try {
-        if (!localStorage.getItem('kz_pass_intro')) { localStorage.setItem('kz_pass_intro', '1'); passIntro(); }
-        else if (sitzung) { var alt = Number(localStorage.getItem('kz_pass_st') || 0); if (st > alt) passUp(st); }
-        if (sitzung) localStorage.setItem('kz_pass_st', String(st));
+        var ik = 'kz_pass_intro_' + p.saison.id, sk = 'kz_pass_st_' + p.saison.id;
+        if (!localStorage.getItem(ik) && (p.saison.id !== 'w26' || !localStorage.getItem('kz_pass_intro'))) { localStorage.setItem(ik, '1'); passIntro(p); }
+        else if (sitzung) { var alt = Number(localStorage.getItem(sk) || (p.saison.id === 'w26' ? localStorage.getItem('kz_pass_st') : 0) || 0); if (st > alt) passUp(st, p); }
+        if (sitzung) localStorage.setItem(sk, String(st));
       } catch (x) { }
     }
   }
   function passTeil() {
     var el = $('passteil'), p = passDaten; if (!el) return;
-    var S = p.stufen || [], st = p.stufe || 0, v = p.werte || {}, h = '';
+    var S = p.stufen || [], st = p.stufe || 0, v = p.werte || {}, h = '', zwei = !!p.saison.premium;
     if (passReiter === 'stufen') {
-      h = S.map(function (x) {
-        var ok = x.n <= st, jetzt = x.n === st + 1;
-        return '<div class="pst' + (ok ? ' ok' : '') + (jetzt ? ' jetzt' : '') + '"><span class="pn">' + (ok ? '✓' : x.n) + '</span><span>' + PASS_ART[x.art][0] + ' ' + PASS_ART[x.art][1](x.ziel) + (jetzt && sitzung ? '<small>' + zahl(Math.floor(Number(v[x.art] || 0) * 10) / 10) + ' / ' + zahl(x.ziel) + '</small>' : '') + '</span><span class="pb">' + passBel(x.bel, x.wert) + (x.bel2 ? '<br>' + passBel(x.bel2, x.wert2) : '') + '</span></div>';
+      if (zwei) h = '<div class="pst zwei kopfz"><span class="pn">#</span><span>Aufgabe</span><span class="pb">Gratis</span><span class="pb pp">💎 Premium' + (p.premium ? '' : ' 🔒') + '</span></div>';
+      h += S.map(function (x) {
+        var ok = x.n <= st, jetzt = x.n === st + 1, hl = x.n % 5 === 0;
+        var auf = '<span>' + PASS_ART[x.art][0] + ' ' + PASS_ART[x.art][1](x.ziel) + (jetzt && sitzung ? '<small>' + zahl(Math.floor(Number(v[x.art] || 0) * 10) / 10) + ' / ' + zahl(x.ziel) + '</small>' : '') + '</span>';
+        if (!zwei) return '<div class="pst' + (ok ? ' ok' : '') + (jetzt ? ' jetzt' : '') + '"><span class="pn">' + (ok ? '✓' : x.n) + '</span>' + auf + '<span class="pb">' + passGratis(x, ok) + '</span></div>';
+        return '<div class="pst zwei' + (ok ? ' ok' : '') + (jetzt ? ' jetzt' : '') + (hl ? ' hl' : '') + '"><span class="pn">' + (ok ? '✓' : x.n) + '</span>' + auf + '<span class="pb">' + passGratis(x, ok) + '</span><span class="pb pp' + (p.premium ? '' : ' gesperrt') + '">' + passPrem(x, ok && p.premium) + '</span></div>';
       }).join('');
       var g = p.gutscheine || [];
-      if (g.length) { var offenG = g.filter(function (x) { return !x.eingeloest; }).length; h += '<div class="pch"><b>🎟️ Deine Gutscheine</b><br>' + g.map(function (x) { return passBel(x.art) + (x.eingeloest ? ' ✓' : ''); }).join(' · ') + '<br><span class="leise">' + (offenG ? offenG + ' bereit zum Einlösen – im Reiter „🎟️ Gutscheine“.' : 'Alle eingelöst.') + '</span></div>'; }
+      if (g.length) { var offenG = g.filter(function (x) { return !x.eingeloest; }).length; h += '<div class="pch"><b>🎟️ Deine Gutscheine</b><br><span class="leise">' + (offenG ? offenG + ' bereit zum Einlösen – im Reiter „🎟️ Gutscheine“.' : 'Alle eingelöst.') + '</span></div>'; }
     } else if (passReiter === 'gut') {
       h = gsHtml();
     } else if (passReiter === 'wochen') {
       var C = p.challenges || [], wochen = [];
       C.forEach(function (c) { if (wochen.indexOf(c.woche) < 0) wochen.push(c.woche); });
       var bel = p.belohnt || [], fertig = 0;
-      h = '<p class="leise"><b>Saison-Challenges:</b> Jeden Montag kommen 3 neue dazu – und alle bleiben bis Saisonende offen. Urlaub? Kein Problem, einfach später nachholen. Alle 3 Challenges eines Montags geschafft = 💰 1.500 Zeni. Alle ' + C.length + ' Challenges bis 31.12. geschafft = 🏷️ Titel „Frostjäger“.</p>', chOk = 0;
+      h = '<p class="leise"><b>Saison-Challenges:</b> Jeden Montag kommen 3 neue dazu – und alle bleiben bis Saisonende offen. Alle 3 Challenges eines Montags geschafft = 💰 1.500 Zeni.' + (p.saison.id === 'w26' ? ' Alle ' + C.length + ' Challenges bis 31.12. geschafft = 🏷️ Titel „Frostjäger“.' : '') + '</p>', chOk = 0;
       wochen.forEach(function (w, i) {
         var done = bel.indexOf(101 + i) >= 0; if (done) fertig++;
         var zukunft = w > p.heute, wv = (p.wochenwerte || {})[w] || {};
@@ -6624,20 +6718,23 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     } else {
       var R = p.rangliste || [];
       if (!R.length) h = '<p class="leise">Noch niemand auf der Rangliste – die Saison startet am ' + p.saison.start.split('-').reverse().join('.') + '.</p>';
-      else h = R.map(function (x, i) { var me = sitzung && x.l === String(sitzung.name).toLowerCase(); return '<div class="pst' + (me ? ' jetzt' : '') + '"><span class="pn">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><span><b' + fs(x.l) + '>' + esc(prof(x.l).n || x.l) + '</b></span><span class="pb">Stufe ' + x.s + (x.st ? ' ✦' + x.st : '') + '</span></div>'; }).join('');
+      else h = R.map(function (x, i) { var me = sitzung && x.l === String(sitzung.name).toLowerCase(); return '<div class="pst' + (me ? ' jetzt' : '') + '"><span class="pn">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><span><b' + (x.p ? ' class="ppglow"' : fs(x.l)) + '>' + esc(prof(x.l).n || x.l) + '</b>' + (x.p ? ' 💎' : '') + '</span><span class="pb">Stufe ' + x.s + (x.st ? ' ✦' + x.st : '') + '</span></div>'; }).join('');
     }
     el.innerHTML = h;
     if (passReiter === 'gut') gsEvents(el);
   }
-  function passIntro() {
-    var t = document.createElement('div'); t.className = 'passup';
-    t.innerHTML = '<div style="max-width:340px;padding:22px;background:#151a2e;border-radius:18px;border:1px solid rgba(155,231,255,.35)"><b style="font-size:40px">❄️</b><span>WINTER-SAISON</span><p style="font-size:14px;line-height:1.55;font-weight:500;margin:12px 0">Bis 31.12. gibt es 50 Stufen. Jede Stufe hat eine Aufgabe – Zuschauen, Chatten, Vorbeischauen, Glücks-Knopf, Quests.<br><br>Alles zählt <b style="display:inline;font-size:14px;color:#bfefff;text-shadow:none">automatisch</b> ab Saisonstart mit, auch was du schon erledigt hast. Belohnungen landen direkt bei dir.<br><br>Ganz oben wartet der Rahmen „Frostkrone“ – den gibt es nur diesen Winter.</p><button class="vtw" id="passok">Los geht\'s</button></div>';
+  function passIntro(p) {
+    var t = document.createElement('div'), w26 = !!(p && p.saison && p.saison.id === 'w26'), max = ((p && p.stufen) || []).length || 50; t.className = 'passup';
+    t.innerHTML = '<div style="max-width:340px;padding:22px;background:#151a2e;border-radius:18px;border:1px solid ' + (w26 ? 'rgba(155,231,255,.35)' : 'rgba(255,209,102,.4)') + '"><b style="font-size:40px">' + (w26 ? '❄️' : '🏮') + '</b><span>' + esc(String(p && p.saison && p.saison.name || 'Saisonpass').toUpperCase()) + '</span><p style="font-size:14px;line-height:1.55;font-weight:500;margin:12px 0">' +
+      (w26 ? 'Bis 31.12. gibt es 50 Stufen. Jede Stufe hat eine Aufgabe – Zuschauen, Chatten, Vorbeischauen, Glücks-Knopf, Quests.<br><br>Alles zählt <b style="display:inline;font-size:14px;color:#bfefff;text-shadow:none">automatisch</b> ab Saisonstart mit, auch was du schon erledigt hast. Belohnungen landen direkt bei dir.<br><br>Ganz oben wartet der Rahmen „Frostkrone“ – den gibt es nur diesen Winter.'
+        : 'Bis ' + p.saison.ende.split('-').reverse().slice(0, 2).join('.') + '. gibt es ' + max + ' Stufen – und auf jeder eine Belohnung. Jede Stufe hat eine Aufgabe: Zuschauen, Chatten, Vorbeischauen, Glücks-Knopf, Quests.<br><br>Alles zählt <b style="display:inline;font-size:14px;color:#ffe08a;text-shadow:none">automatisch</b> mit. Mit dem 💎 Premium-Pass gibt es auf jeder Stufe noch eine Extra-Belohnung.<br><br>Ganz oben warten der Rahmen „Daruma“ und der Titel „Neujahrskaiser“ – nur in dieser Saison.') +
+      '</p><button class="vtw" id="passok">Los geht\'s</button></div>';
     document.body.appendChild(t);
     $('passok').onclick = function () { t.remove(); };
   }
-  function passUp(st) {
+  function passUp(st, p) {
     var t = document.createElement('div'); t.className = 'passup';
-    t.innerHTML = '<div><span>STUFE ERREICHT</span><b>' + st + '</b><span style="font-weight:600;opacity:.8">❄️ Saisonpass</span></div>';
+    t.innerHTML = '<div><span>STUFE ERREICHT</span><b>' + st + '</b><span style="font-weight:600;opacity:.8">' + passEmoji(p) + ' Saisonpass</span></div>';
     document.body.appendChild(t); t.onclick = function () { t.remove(); };
     setTimeout(function () { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 2200); setTimeout(function () { t.remove(); }, 2700);
   }
@@ -8139,7 +8236,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       h += '<div class="tlsg">✓ Richtig: <b>' + zahl(f.loesung) + '</b>' + (f.zahlen && f.zahlen.length ? ' · Tipps von ' + zahl(f.zahlen[0].w) + ' bis ' + zahl(f.zahlen[f.zahlen.length - 1].w) : '') + '</div>';
     }
     if (mein) {
-      var txt = 'Dein Tipp: <b>' + esc(tAntwort(f, mein.wahl)) + '</b> · ' + zahl(mein.einsatz) + ' Zeni';
+      var txt = 'Dein Tipp: <b>' + esc(tAntwort(f, mein.wahl)) + '</b> · ' + zahl(mein.einsatz) + ' Zeni' + (mein.karte === 'verdreifacher' ? ' · 🎯 Verdreifacher' : mein.karte === 'versicherung' ? ' · 🛡️ versichert' : '');
       if (f.status === 'ausgewertet') txt += (+mein.aus > 0 ? ' · <b class="tplus">+' + zahl(mein.aus) + ' Zeni zurück</b> 🎉' : ' · <span class="tminus">leider daneben</span>');
       else if (f.status === 'abgebrochen') txt += ' · Einsatz zurück';
       else txt += ' · stimmt dein Tipp: <b>' + zahl(Math.floor(mein.einsatz * 1.8)) + ' Zeni</b>' + (f.art === 'zahl' ? ' (wer am nächsten dran ist)' : '');
@@ -8157,7 +8254,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         h += '<div class="tsetz">' + (f.art === 'zahl' ? '<input class="codefeld" type="number" inputmode="numeric" min="0" step="1" placeholder="Dein Tipp (Zahl)" data-tzahl="' + f.id + '">' : '') +
           '<input class="codefeld" type="number" inputmode="numeric" min="100" max="100000" step="100" placeholder="Einsatz (100 – 100.000)" data-tein="' + f.id + '" value="' + Math.max(100, Math.min(1000, Math.floor(frei / 100) * 100)) + '">' +
           '<div class="tschnell">' + [1000, 10000, 50000].filter(function (b) { return b <= frei; }).map(function (b) { return '<button class="vlink" data-tschnell="' + f.id + ':' + b + '">' + zahl(b) + '</button>'; }).join('') + (frei >= 100 ? '<button class="vlink" data-tschnell="' + f.id + ':' + Math.min(100000, Math.floor(frei / 100) * 100) + '">Max</button>' : '') + '</div>' +
-          '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni · richtig = doppelter Einsatz minus 10 %</span></div>';
+          '<button class="vtw" data-tgo="' + f.id + '">🎯 Tipp abgeben</button><span class="leise tinfo" data-tinfo="' + f.id + '">Du hast ' + zahl(frei) + ' Zeni · richtig = doppelter Einsatz minus 10 %' + (tippD && tippD.karte === 'verdreifacher' ? '<br>🎯 <b>Verdreifacher aktiv:</b> liegst du richtig, gibt es auf bis zu 10.000 Zeni Einsatz ×3 statt ×1,8' : tippD && tippD.karte === 'versicherung' ? '<br>🛡️ <b>Versicherung aktiv:</b> liegst du daneben, bekommst du die Hälfte von bis zu 10.000 Zeni Einsatz zurück' : '') + '</span></div>';
       }
     }
     if (f.status === 'ausgewertet' && typeof f.gew_anzahl === 'number')
