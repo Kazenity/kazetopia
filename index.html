@@ -2247,6 +2247,9 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .ichbox .mkopf > * { position: relative; z-index: 1; }
   .ichbox .mkopf b { font-family: var(--disp); font-size: 24px; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.7); filter: brightness(1.25); }
   .ichbox .mkopf .leise { color: #fff !important; opacity: .85; }
+  /* Namenseffekte mit Verlaufsschrift: text-shadow würde über der transparenten Schrift liegen → stattdessen drop-shadow (Hinweis Evalyn) */
+  .ichbox .mkopf b[data-ne] { text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.75)); }
+  .ichbox .mkopf b[data-ne="neon"] { text-shadow: 0 0 2px currentColor, 0 0 8px currentColor, 0 2px 8px rgba(0,0,0,.8); filter: none; }
   /* Ich-Reiter: Banner füllt die Karte, Kacheln am Handy kompakter */
   .sbox.ichbox:has(> .mkopf:only-child) { padding: 6px !important; }
   .ichbox > .mkopf:only-child { margin: 0; border-radius: calc(var(--r-card) - 6px); }
