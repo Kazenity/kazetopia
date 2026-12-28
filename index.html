@@ -414,6 +414,17 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vneuh { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; vertical-align: 2px; color: var(--rosa); background: rgba(255,158,191,.12); border: 1px solid var(--rosa); }
   .vplatz { margin: 2px 0 10px; }
   .vvorne { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: #ffd27a; background: rgba(255,201,92,.14); border: 1px solid rgba(255,201,92,.45); border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+  .vbald { margin: 18px 0 6px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(127,156,255,.45); background: rgba(127,156,255,.07); }
+  .vbald h3 { margin: 0 0 4px; font-size: 15px; }
+  .vbald > p { margin: 0 0 10px; font-size: 12.5px; opacity: .75; }
+  .vbald .vbz { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+  .vbald .vbz:first-of-type { border-top: 0; }
+  .vbald .vbz .vcov { width: 40px; height: 53px; border-radius: 6px; overflow: hidden; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; }
+  .vbald .vbz .vcov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vbald .vbz b { display: block; font-size: 14px; }
+  .vbald .vbz span.leise { font-size: 12px; opacity: .7; }
+  .vbald .vbdat { font-size: 12.5px; font-weight: 700; color: #a9bcff; text-align: right; white-space: nowrap; }
+  .vbald .vbdat small { display: block; font-weight: 400; opacity: .7; }
   .vsieg { position: relative; overflow: hidden; display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; margin: 10px 0 14px; padding: 14px; border-radius: 16px; border: 1.5px solid rgba(255,201,92,.6); background: linear-gradient(135deg, rgba(255,201,92,.18), rgba(255,98,131,.14) 55%, rgba(120,60,160,.16)); box-shadow: 0 0 26px rgba(255,201,92,.18); }
   .vsieg .vscov { width: 74px; height: 98px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   .vsieg .vscov img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -2799,7 +2810,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
 
   // ================= Login mit Twitch + Spiele-Voting (Supabase) =================
   var SB_URL = 'https://deqkkuzjsieqwvamodzs.supabase.co', SB_KEY = 'sb_publishable_FiNFYUZPeSeaaDYtx69wNQ_nXzLm3Ui';
-  var sitzung = null, vote = { ergebnis: null, ergebnisFun: [], art: 'story', meine: {}, offen: [], fehler: '', belegt: [], treffer: [], wahl: null, suche: '', plat: 'alle' }, suchTimer = null;
+  var sitzung = null, vote = { ergebnis: null, ergebnisFun: [], art: 'story', meine: {}, offen: [], fehler: '', belegt: [], treffer: [], wahl: null, suche: '', plat: 'alle', bald: [] }, suchTimer = null;
   function sLesen() { try { return JSON.parse(localStorage.getItem('kz_sitzung') || 'null'); } catch (x) { return null; } }
   function sSchreiben(v) { sitzung = v; try { if (v) localStorage.setItem('kz_sitzung', JSON.stringify(v)); else localStorage.removeItem('kz_sitzung'); } catch (x) { } }
   // Rückkehr vom Twitch-Login: Token steht in der Adresse
@@ -2958,6 +2969,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var a = Promise.all([
         sbFetch('/rest/v1/ergebnis?select=*').then(function (r) { vote.ergebnis = r || []; }),
         sbFetch('/rest/v1/ergebnis_fun?select=*').then(function (r) { vote.ergebnisFun = r || []; }).catch(function () { vote.ergebnisFun = []; }),
+        sbFetch('/rest/v1/demnaechst?select=*').then(function (r) { vote.bald = r || []; }).catch(function () { vote.bald = []; }),
         sbFetch('/rest/v1/belegt?select=*').then(function (r) { vote.belegt = r || []; }).catch(function () { vote.belegt = []; }),
         sbFetch('/rest/v1/rpc/voting_gewinner', { method: 'POST', body: {} }).then(function (r) { vote.gewinner = Array.isArray(r) ? r : []; }).catch(function () { vote.gewinner = []; })
       ]);
@@ -2974,7 +2986,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var art = vote.art === 'fun' ? 'fun' : 'story', weg = vote.meine[art] === id;
     var p = weg ? sbFetch('/rest/v1/stimmen?nutzer=eq.' + sitzung.id + '&art=eq.' + art, { method: 'DELETE' })
       : sbFetch('/rest/v1/stimmen?on_conflict=nutzer,art', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: { nutzer: sitzung.id, vorschlag: id, art: art, geaendert: new Date().toISOString() } });
-    sFrisch().then(function () { return p; }).then(votingLaden).then(zeigen).catch(function (e) { vote.fehler = e.message; zeigen(); });
+    sFrisch().then(function () { return p; }).then(votingLaden).then(zeigen).catch(function (e) { vote.fehler = /noch nicht erschienen/.test(e.message) ? 'Dieses Spiel ist noch nicht erschienen – abstimmen geht ab Release.' : e.message; votingLaden().then(zeigen); });
   }
   function normName(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß]+/g, ''); }
   // Grundname ohne Editionen: „Ghost of Yōtei: Complete Edition“ -> „ghostofyotei“
@@ -3048,6 +3060,26 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var alle = (b || []).concat(ids.filter(function (id) { return !b || b.indexOf(id) < 0; }));
     try { localStorage.setItem('kz_voting_bekannt', JSON.stringify(alle.slice(-500))); } catch (x) { }
   }
+  // 🔜 Demnächst: Termin lesbar machen („Mar 2027“ → „März 2027“, „Q1 2027“ bleibt)
+  var MON_EN = { Jan: 'Jan.', Feb: 'Feb.', Mar: 'März', Apr: 'Apr.', May: 'Mai', Jun: 'Juni', Jul: 'Juli', Aug: 'Aug.', Sep: 'Sep.', Oct: 'Okt.', Nov: 'Nov.', Dec: 'Dez.' };
+  function baldTermin(x) {
+    if (x.erscheint) {
+      var d = new Date(x.erscheint + 'T00:00:00'), h = new Date(); h.setHours(0, 0, 0, 0);
+      var tage = Math.round((d - h) / 864e5);
+      return [d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }), tage <= 1 ? 'morgen' : 'in ' + tage + ' Tagen'];
+    }
+    var t = String(x.erscheint_txt || '').replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/, function (m) { return MON_EN[m]; });
+    return [t === 'noch offen' ? 'Termin offen' : t, 'noch kein Tag bekannt'];
+  }
+  function baldHtml(fun) {
+    var l = (vote.bald || []).filter(function (x) { return (x.art === 'fun') === fun; });
+    if (!l.length) return '';
+    return '<div class="vbald"><h3>🔜 Demnächst <span class="leise">· ' + l.length + '</span></h3><p>Diese Spiele sind noch nicht erschienen. Am Release-Tag rutschen sie automatisch ins Voting – dann kannst du für sie stimmen.</p>' +
+      l.map(function (x) {
+        var c = sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id]), tm = baldTermin(x);
+        return '<div class="vbz"><div class="vcov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</div><div><b>' + esc(x.spiel) + platPill(x.plattform) + '</b><span class="leise">vorgeschlagen von ' + esc(x.von_name || '–') + '</span></div><div class="vbdat">' + esc(tm[0]) + '<small>' + esc(tm[1]) + '</small></div></div>';
+      }).join('') + '</div>';
+  }
   function votingHtml() {
     var h = '';
     if (vote.ergebnis === null) { votingLaden().then(zeigen); return '<div class="liste"><div class="leer">Lade Voting …</div></div>'; }
@@ -3084,6 +3116,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         '<button class="vbtn' + (meins ? ' an' : '') + '" data-vote="' + x.id + '">' + (meins ? '✓ Deine Stimme' : 'Abstimmen') + '</button></div>';
     });
     h += '</div>';
+    h += baldHtml(fun);
     var alt = gw.filter(function (g) { return g !== akt; }).slice(0, 6);
     if (alt.length) h += '<div class="valt">🏆 <b>Bisherige Gewinner:</b> ' + alt.map(function (g) { return esc(g.spiel); }).join(' · ') + '</div>';
     h += '<div class="vhinweis">Jeder hat <b>eine Stimme pro Kategorie</b> (Story-Games und Zwischendurch) und kann sie jederzeit ändern. Vorschläge erscheinen, sobald Kaze sie freigibt.</div>';
@@ -9748,11 +9781,12 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var wechsel = function (x) { var fu = kat(x) === 'fun'; return '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '">' + (fu ? 'Zu Story' : 'Zu Zwischendurch') + '</button>'; };
       var cov = function (x) { var c = sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id]); return '<span class="vocov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</span>'; };
       var loesch = function (x) { return '<button class="vlink vweg" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button>'; };
+      var bald = function (x) { return x.bald ? ' · 🔜 erscheint ' + esc(baldTermin(x)[0]) : ''; };
       var wartend = v.filter(function (x) { return !x.frei && !x.gewonnen; });
       var h = '';
       // ⏳ Wartet auf Freigabe – die eine Aufgabe, die regelmäßig ansteht
       if (wartend.length) h += '<div class="sbox vowarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Wartet auf Freigabe <span class="leise">· ' + wartend.length + '</span></h3><p class="leise">Freigeben mit der Plattform, auf der du es spielen würdest.</p>' + wartend.map(function (x) {
-        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe">' + PLAT_REIHE.map(function (p) { return '<button class="vtw" data-vakt="frei_' + p + '" data-vnr="' + x.id + '" title="Freigeben als ' + PLAT[p] + '-Spiel">✓ ' + PLAT[p] + '</button>'; }).join('') + wechsel(x) + loesch(x) + '</span></div>';
+        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + bald(x) + '</span></div><span class="kzknoepfe">' + PLAT_REIHE.map(function (p) { return '<button class="vtw" data-vakt="frei_' + p + '" data-vnr="' + x.id + '" title="Freigeben als ' + PLAT[p] + '-Spiel">✓ ' + PLAT[p] + '</button>'; }).join('') + wechsel(x) + loesch(x) + '</span></div>';
       }).join('') + '</div>';
       // 🎮 / 🎉 Umschalter – immer nur eine Kategorie
       var zahl2 = function (a) { return v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === a; }).length; };
@@ -9762,7 +9796,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         h += '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>🏆 ' + esc(x.spiel || '?') + '</b><span class="leise">Gewinner seit ' + new Date(x.gewonnen).toLocaleDateString('de-DE') + (x.ab ? ' · ' + esc(x.ab) : '') + ' · ' + (x.gst || 0) + ' Stimmen · ' + (x.banner ? '📣 Banner sichtbar' : 'Banner aus') + '</span></div><span class="kzknoepfe"><button class="vlink" data-vgb="' + x.id + '" data-van="' + (x.banner ? '0' : '1') + '">' + (x.banner ? 'Banner ausblenden' : 'Banner zeigen') + '</button><button class="vlink" data-vgz="' + x.id + '">Rückgängig</button></span></div>';
       });
       // Freigegebene Spiele der Kategorie, nach Stimmen – großer Gewinner-Knopf nur bei Platz 1 (bei Gleichstand bei allen Erstplatzierten)
-      var liste = v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === admVoArt; }).sort(function (a, b) { return (Number(b.stimmen) || 0) - (Number(a.stimmen) || 0); });
+      var baldL = v.filter(function (x) { return x.frei && !x.gewonnen && x.bald && kat(x) === admVoArt; });
+      var liste = v.filter(function (x) { return x.frei && !x.gewonnen && !x.bald && kat(x) === admVoArt; }).sort(function (a, b) { return (Number(b.stimmen) || 0) - (Number(a.stimmen) || 0); });
       var top = liste.length ? (Number(liste[0].stimmen) || 0) : 0, platz = 0, vorher = -1;
       var zeileV = function (x, i) {
         var st = Number(x.stimmen) || 0; if (st !== vorher) { platz = i + 1; vorher = st; }
@@ -9778,6 +9813,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var mitSt = liste.filter(function (x) { return (Number(x.stimmen) || 0) > 0; }), ohneSt = liste.filter(function (x) { return !(Number(x.stimmen) || 0); });
       h += mitSt.map(zeileV).join('');
       if (ohneSt.length) h += '<details class="voohne"><summary class="vlink">Ohne Stimmen (' + ohneSt.length + ') ▾</summary>' + ohneSt.map(function (x) { return zeileV(x, 0); }).join('') + '</details>';
+      if (baldL.length) h += '<details class="voohne"><summary class="vlink">🔜 Demnächst (' + baldL.length + ') ▾</summary>' + baldL.map(function (x) {
+        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + platPill(x.plattform) + '</b><span class="leise">erscheint ' + esc(baldTermin(x)[0]) + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe"><details class="vomehr"><summary class="vlink" title="Weitere Aktionen">⋯</summary><div class="vomenu">' +
+          PLAT_REIHE.filter(function (p) { return p !== x.plattform; }).map(function (p) { return '<button class="vlink" data-vakt="pl_' + p + '" data-vnr="' + x.id + '">🕹️ Plattform: ' + PLAT[p] + '</button>'; }).join('') +
+          '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">🚫 Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</div></details></span></div>';
+      }).join('') + '</details>';
       if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
       $('adm').innerHTML = h;
       Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
