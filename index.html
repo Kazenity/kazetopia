@@ -2170,6 +2170,7 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .unterreiter button.aktiv { background: var(--rosa) !important; color: #1a0f1f !important; }
   .unterreiter.klein { margin-top: 0; }
   @media (max-width: 700px) { .unterreiter { width: auto; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; } .unterreiter button { flex: 0 0 auto; } }
+  @media (max-width: 700px) { .unterreiter.vartreiter:not(#admvoart) { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; } .unterreiter.vartreiter:not(#admvoart) button { width: 100%; } }
   /* Überschriften außerhalb von Karten (Shop-Abschnitte, Dialoge) */
   h3.shoph { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--disp); font-size: 18px; font-weight: 900; letter-spacing: 0; color: var(--hell); margin: 30px 0 14px; }
   h3.shoph .shopunter { font-family: Poppins, sans-serif; font-size: 12.5px; font-weight: 600; color: var(--grau); letter-spacing: 0; }
@@ -3035,17 +3036,19 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       .then(function () { vote.wahl = null; vote.suche = ''; }).then(votingLaden).then(zeigen)
       .catch(function (e) { vote.fehler = /3 offene/.test(e.message) ? 'Du hast schon 3 Vorschläge, die auf Freigabe warten.' : /schon vorgeschlagen|duplicate/.test(e.message) ? 'Dieses Spiel wurde schon vorgeschlagen.' : e.message; zeigen(); });
   }
-  var VOTE_ARTEN = [['story', '🎮 Story-Games'], ['fun', '🎉 Zwischendurch']];
+  var VOTE_ARTEN = [['story', '🎮 Story-Games'], ['fun', '🎲 Variety']];
   var admVoArt = 'story';   // Admin → Spiele-Vorschläge: welche Kategorie gerade angezeigt wird
-  // Eine Zeile für alle Ansichten der Spieleliste: Story-Games · Zwischendurch · Kazes Bewertungen
+  // Eine Zeile für alle Ansichten der Spieleliste: Story-Games · Variety · Demnächst · Bewertungen
   function spieleZeile() {
-    var liste = spieleAnsicht === 'liste';
+    var liste = spieleAnsicht !== 'voting', nb = (vote.bald || []).length;
     return '<div class="unterreiter klein vartreiter">' + VOTE_ARTEN.map(function (a) { var n = (a[0] === 'fun' ? vote.ergebnisFun : vote.ergebnis) || []; return '<button data-vart="' + a[0] + '"' + (!liste && vote.art === a[0] ? ' class="aktiv"' : '') + '>' + a[1] + (n.length ? ' <small>' + n.length + '</small>' : '') + '</button>'; }).join('') +
-      '<button data-sliste="1"' + (liste ? ' class="aktiv"' : '') + '>⭐ Kazes Bewertungen</button></div>';
+      '<button data-sbald="1"' + (spieleAnsicht === 'bald' ? ' class="aktiv"' : '') + '>🔜 Demnächst' + (nb ? ' <small>' + nb + '</small>' : '') + '</button>' +
+      '<button data-sliste="1"' + (spieleAnsicht === 'liste' ? ' class="aktiv"' : '') + '>⭐ Bewertungen</button></div>';
   }
   function spieleZeileEvents() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-vart]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-vart'); if (a === vote.art && spieleAnsicht === 'voting') return; if (a !== vote.art) { vote.art = a; vote.wahl = null; vote.suche = ''; vote.treffer = []; vote.fehler = ''; } spieleAnsicht = 'voting'; zeigen(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sliste]'), function (b) { b.onclick = function () { if (spieleAnsicht === 'liste') return; spieleAnsicht = 'liste'; zeigen(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sbald]'), function (b) { b.onclick = function () { if (spieleAnsicht === 'bald') return; spieleAnsicht = 'bald'; zeigen(); }; });
   }
   // 🕹️ Plattform je Spiel (legt Kaze beim Freigeben fest) + Filter, sobald es Spiele auf mindestens zwei Plattformen gibt
   var PLAT = { pc: 'PC', ps: 'PlayStation', switch: 'Switch' }, PLAT_REIHE = ['ps', 'switch', 'pc'];
@@ -3071,13 +3074,14 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var t = String(x.erscheint_txt || '').replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/, function (m) { return MON_EN[m]; });
     return [t === 'noch offen' ? 'Termin offen' : t, 'noch kein Tag bekannt'];
   }
-  function baldHtml(fun) {
-    var l = (vote.bald || []).filter(function (x) { return (x.art === 'fun') === fun; });
-    if (!l.length) return '';
-    return '<div class="vbald"><h3>🔜 Demnächst <span class="leise">· ' + l.length + '</span></h3><p>Diese Spiele sind noch nicht erschienen. Am Release-Tag rutschen sie automatisch ins Voting – dann kannst du für sie stimmen.</p>' +
+  function baldHtml() {
+    if (vote.ergebnis === null) { votingLaden().then(zeigen); return '<div class="liste"><div class="leer">Lade …</div></div>'; }
+    var l = vote.bald || [];
+    if (!l.length) return '<div class="liste"><div class="leer">Gerade wartet kein vorgeschlagenes Spiel auf seinen Release.</div></div>';
+    return '<div class="vbald"><p>Diese Spiele sind noch nicht erschienen. Am Release-Tag kommen sie automatisch ins Voting – dann kannst du für sie stimmen.</p>' +
       l.map(function (x) {
         var c = sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id]), tm = baldTermin(x);
-        return '<div class="vbz"><div class="vcov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</div><div><b>' + esc(x.spiel) + platPill(x.plattform) + '</b><span class="leise">vorgeschlagen von ' + esc(x.von_name || '–') + '</span></div><div class="vbdat">' + esc(tm[0]) + '<small>' + esc(tm[1]) + '</small></div></div>';
+        return '<div class="vbz"><div class="vcov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</div><div><b>' + esc(x.spiel) + platPill(x.plattform) + '</b><span class="leise">' + (x.art === 'fun' ? '🎲 Variety' : '🎮 Story-Games') + ' · von ' + esc(x.von_name || '–') + '</span></div><div class="vbdat">' + esc(tm[0]) + '<small>' + esc(tm[1]) + '</small></div></div>';
       }).join('') + '</div>';
   }
   function votingHtml() {
@@ -3100,7 +3104,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var plats = PLAT_REIHE.filter(function (p) { return e.some(function (x) { return x.plattform === p; }); });
     if (plats.length < 2 || plats.indexOf(vote.plat) < 0) vote.plat = 'alle';
     if (sitzung) {   // Suche oben (Idee von gojynku)
-      h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Fun-, Indie- oder Partyspiel suchen …' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
+      h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Party-, Koop-, Simulator-Spiel … suchen' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
       if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Das merkt die Seite nach ein paar Stunden.)</div>';
       if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎉' : ''); }).join(', ') + '</div>';
     }
@@ -3108,7 +3112,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var neuHier = (voteNeuJetzt || []).filter(function (id) { return e.some(function (x) { return x.id === id; }); }).length;
     if (neuHier) h += '<div class="vhinweis">✨ <b>' + neuHier + (neuHier === 1 ? ' neues Spiel' : ' neue Spiele') + '</b> seit deinem letzten Besuch – mit „Neu“ markiert</div>';
     h += '<div class="liste">';
-    if (!e.length) h += '<div class="leer">' + (fun ? 'Noch keine Zwischendurch-Spiele freigegeben – schlag als Erstes eins vor!' : 'Noch keine Vorschläge freigegeben – schlag als Erstes ein Spiel vor!') + '</div>';
+    if (!e.length) h += '<div class="leer">' + (fun ? 'Noch keine Variety-Spiele freigegeben – schlag als Erstes eins vor!' : 'Noch keine Vorschläge freigegeben – schlag als Erstes ein Spiel vor!') + '</div>';
     e.forEach(function (x, i) {
       if (vote.plat !== 'alle' && x.plattform !== vote.plat) return;   // Platz-Nummer bleibt die aus der Gesamtliste
       var meins = vote.meine[fun ? 'fun' : 'story'] === x.id;
@@ -3116,10 +3120,9 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
         '<button class="vbtn' + (meins ? ' an' : '') + '" data-vote="' + x.id + '">' + (meins ? '✓ Deine Stimme' : 'Abstimmen') + '</button></div>';
     });
     h += '</div>';
-    h += baldHtml(fun);
     var alt = gw.filter(function (g) { return g !== akt; }).slice(0, 6);
     if (alt.length) h += '<div class="valt">🏆 <b>Bisherige Gewinner:</b> ' + alt.map(function (g) { return esc(g.spiel); }).join(' · ') + '</div>';
-    h += '<div class="vhinweis">Jeder hat <b>eine Stimme pro Kategorie</b> (Story-Games und Zwischendurch) und kann sie jederzeit ändern. Vorschläge erscheinen, sobald Kaze sie freigibt.</div>';
+    h += '<div class="vhinweis">Jeder hat <b>eine Stimme pro Kategorie</b> (Story-Games und Variety) und kann sie jederzeit ändern. Vorschläge erscheinen, sobald Kaze sie freigibt.</div>';
     return h;
   }
   function votingEvents() {
@@ -5515,7 +5518,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       if (!m || !m.r || gruppeVon(m.r) === 'start' && m.r !== 'start') return;
       reiter = m.r;
       if (GRUPPEN[gruppeVon(reiter)].length > 1) letzteUnter[gruppeVon(reiter)] = reiter;
-      if (m.s === 'voting' || m.s === 'liste') spieleAnsicht = m.s;
+      if (m.s === 'voting' || m.s === 'liste' || m.s === 'bald') spieleAnsicht = m.s;
       if (m.v === 'story' || m.v === 'fun') vote.art = m.v;
     } catch (x) { }
   })();
@@ -9409,7 +9412,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           // 🗳️ Votings
           var sp = e.spiele || [], um = e.umfragen || [];
           h += '<div class="sbox"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-vote"/></svg></span>Votings</h3><p class="leise">' + (e.follower_bekannt ? (e.folgt ? '✅ Folgt dir auf Twitch' : '⚠️ Folgt dir nicht – Spiele-Stimmen zählen nicht') : 'Follower-Liste noch nicht da (kommt mit Bot v20.62)') + (e.gesperrt ? ' · 🚫 von dir aus dem Spiele-Voting genommen' : '') + '</p>' +
-            (sp.length ? sp.map(function (x) { return '<div class="kzzeile"><b>🎮 ' + esc(String(x.spiel || '?').trim()) + '</b><span class="leise">' + (x.art === 'fun' ? 'Zwischendurch' : 'Story') + ' · ' + (x.zaehlt ? 'zählt' : 'zählt nicht') + '</span></div>'; }).join('') : '<p class="leise">Keine Spiele-Stimme.</p>') +
+            (sp.length ? sp.map(function (x) { return '<div class="kzzeile"><b>🎮 ' + esc(String(x.spiel || '?').trim()) + '</b><span class="leise">' + (x.art === 'fun' ? 'Variety' : 'Story') + ' · ' + (x.zaehlt ? 'zählt' : 'zählt nicht') + '</span></div>'; }).join('') : '<p class="leise">Keine Spiele-Stimme.</p>') +
             (um.length ? um.map(function (x) { return '<div class="kzzeile"><b>📊 ' + esc(x.wahl) + '</b><span class="leise">' + esc(x.frage) + '</span></div>'; }).join('') : '') + '</div>';
           // ⚠️ Fehler
           var fe = e.fehler || [];
@@ -9777,8 +9780,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       try {
       v = Array.isArray(v) ? v : [];
       var kat = function (x) { return x.art === 'fun' ? 'fun' : 'story'; };
-      var katName = function (fu) { return '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎉 Zwischendurch' : '🎮 Story') + '</span>'; };
-      var wechsel = function (x) { var fu = kat(x) === 'fun'; return '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '">' + (fu ? 'Zu Story' : 'Zu Zwischendurch') + '</button>'; };
+      var katName = function (fu) { return '<span class="vkat' + (fu ? ' fun' : '') + '">' + (fu ? '🎲 Variety' : '🎮 Story') + '</span>'; };
+      var wechsel = function (x) { var fu = kat(x) === 'fun'; return '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '">' + (fu ? 'Zu Story' : 'Zu Variety') + '</button>'; };
       var cov = function (x) { var c = sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id]); return '<span class="vocov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</span>'; };
       var loesch = function (x) { return '<button class="vlink vweg" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button>'; };
       var bald = function (x) { return x.bald ? ' · 🔜 erscheint ' + esc(baldTermin(x)[0]) : ''; };
@@ -9790,7 +9793,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       }).join('') + '</div>';
       // 🎮 / 🎉 Umschalter – immer nur eine Kategorie
       var zahl2 = function (a) { return v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === a; }).length; };
-      h += '<div class="unterreiter klein vartreiter" id="admvoart"><button data-aart="story"' + (admVoArt === 'story' ? ' class="aktiv"' : '') + '>🎮 Story-Games <small>' + zahl2('story') + '</small></button><button data-aart="fun"' + (admVoArt === 'fun' ? ' class="aktiv"' : '') + '>🎉 Zwischendurch <small>' + zahl2('fun') + '</small></button></div>';
+      h += '<div class="unterreiter klein vartreiter" id="admvoart"><button data-aart="story"' + (admVoArt === 'story' ? ' class="aktiv"' : '') + '>🎮 Story-Games <small>' + zahl2('story') + '</small></button><button data-aart="fun"' + (admVoArt === 'fun' ? ' class="aktiv"' : '') + '>🎲 Variety <small>' + zahl2('fun') + '</small></button></div>';
       // 🏆 Bisherige Gewinner dieser Kategorie (Banner an/aus, Rückgängig)
       v.filter(function (x) { return x.gewonnen && kat(x) === admVoArt; }).forEach(function (x) {
         h += '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>🏆 ' + esc(x.spiel || '?') + '</b><span class="leise">Gewinner seit ' + new Date(x.gewonnen).toLocaleDateString('de-DE') + (x.ab ? ' · ' + esc(x.ab) : '') + ' · ' + (x.gst || 0) + ' Stimmen · ' + (x.banner ? '📣 Banner sichtbar' : 'Banner aus') + '</span></div><span class="kzknoepfe"><button class="vlink" data-vgb="' + x.id + '" data-van="' + (x.banner ? '0' : '1') + '">' + (x.banner ? 'Banner ausblenden' : 'Banner zeigen') + '</button><button class="vlink" data-vgz="' + x.id + '">Rückgängig</button></span></div>';
@@ -9818,7 +9821,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
           PLAT_REIHE.filter(function (p) { return p !== x.plattform; }).map(function (p) { return '<button class="vlink" data-vakt="pl_' + p + '" data-vnr="' + x.id + '">🕹️ Plattform: ' + PLAT[p] + '</button>'; }).join('') +
           '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">🚫 Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</div></details></span></div>';
       }).join('') + '</details>';
-      if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Zwischendurch-Spiele' : 'Story-Games') + '.</p>';
+      if (!liste.length) h += '<p class="leise">Keine freigegebenen ' + (admVoArt === 'fun' ? 'Variety-Spiele' : 'Story-Games') + '.</p>';
       $('adm').innerHTML = h;
       Array.prototype.forEach.call(document.querySelectorAll('[data-aart]'), function (b) { b.onclick = function () { admVoArt = b.getAttribute('data-aart'); adminOeffnen('voting'); }; });
       // 🔁 Stimmen-Verlauf – wer hat wann gewechselt, neu abgestimmt oder zurückgezogen (nur Admin, 90 Tage gespeichert)
@@ -11120,11 +11123,18 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       return true;
     }
     if (reiter === 'spiele') {
+      if (spieleAnsicht === 'bald') {
+        $('liste').className = '';
+        $('liste').innerHTML = umfragenHtml() + spieleZeile() + baldHtml();
+        spieleZeileEvents();
+        $('hinweis').textContent = 'Vorgeschlagene Spiele, die noch nicht erschienen sind';
+        return true;
+      }
       if (spieleAnsicht === 'voting') {
         $('liste').className = '';
         $('liste').innerHTML = umfragenHtml() + votingHtml();
         votingEvents();
-        $('hinweis').textContent = vote.art === 'fun' ? 'Community-Voting für Spiele zwischendurch' : 'Community-Voting für das nächste Story-Game';
+        $('hinweis').textContent = vote.art === 'fun' ? 'Community-Voting für Variety-Spiele – Party, Koop, Simulatoren & Co.' : 'Community-Voting für das nächste Story-Game';
         return true;
       }
       var sp = daten.spiele || [];
