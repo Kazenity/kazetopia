@@ -3038,11 +3038,11 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
   }
   var VOTE_ARTEN = [['story', '🎮 Story-Games'], ['fun', '🎲 Variety']];
   var admVoArt = 'story';   // Admin → Spiele-Vorschläge: welche Kategorie gerade angezeigt wird
-  // Eine Zeile für alle Ansichten der Spieleliste: Story-Games · Variety · Demnächst · Bewertungen
+  // Eine Zeile für alle Ansichten der Spieleliste: Story-Games · Variety · Erscheint bald · Bewertungen
   function spieleZeile() {
     var liste = spieleAnsicht !== 'voting', nb = (vote.bald || []).length;
     return '<div class="unterreiter klein vartreiter">' + VOTE_ARTEN.map(function (a) { var n = (a[0] === 'fun' ? vote.ergebnisFun : vote.ergebnis) || []; return '<button data-vart="' + a[0] + '"' + (!liste && vote.art === a[0] ? ' class="aktiv"' : '') + '>' + a[1] + (n.length ? ' <small>' + n.length + '</small>' : '') + '</button>'; }).join('') +
-      '<button data-sbald="1"' + (spieleAnsicht === 'bald' ? ' class="aktiv"' : '') + '>🔜 Demnächst' + (nb ? ' <small>' + nb + '</small>' : '') + '</button>' +
+      '<button data-sbald="1"' + (spieleAnsicht === 'bald' ? ' class="aktiv"' : '') + '>📅 Erscheint bald' + (nb ? ' <small>' + nb + '</small>' : '') + '</button>' +
       '<button data-sliste="1"' + (spieleAnsicht === 'liste' ? ' class="aktiv"' : '') + '>⭐ Bewertungen</button></div>';
   }
   function spieleZeileEvents() {
@@ -3063,7 +3063,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     var alle = (b || []).concat(ids.filter(function (id) { return !b || b.indexOf(id) < 0; }));
     try { localStorage.setItem('kz_voting_bekannt', JSON.stringify(alle.slice(-500))); } catch (x) { }
   }
-  // 🔜 Demnächst: Termin lesbar machen („Mar 2027“ → „März 2027“, „Q1 2027“ bleibt)
+  // 📅 Erscheint bald: Termin lesbar machen („Mar 2027“ → „März 2027“, „Q1 2027“ bleibt)
   var MON_EN = { Jan: 'Jan.', Feb: 'Feb.', Mar: 'März', Apr: 'Apr.', May: 'Mai', Jun: 'Juni', Jul: 'Juli', Aug: 'Aug.', Sep: 'Sep.', Oct: 'Okt.', Nov: 'Nov.', Dec: 'Dez.' };
   function baldTermin(x) {
     if (x.erscheint) {
@@ -9784,7 +9784,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var wechsel = function (x) { var fu = kat(x) === 'fun'; return '<button class="vlink" data-vakt="' + (fu ? 'art_story' : 'art_fun') + '" data-vnr="' + x.id + '">' + (fu ? 'Zu Story' : 'Zu Variety') + '</button>'; };
       var cov = function (x) { var c = sicher(x.cover) || sicher((daten && daten.spielcover || {})[x.spiel_id]); return '<span class="vocov">' + (c ? '<img loading="lazy" alt="" src="' + esc(c) + '">' : '🎮') + '</span>'; };
       var loesch = function (x) { return '<button class="vlink vweg" data-vakt="loeschen" data-vnr="' + x.id + '">Löschen</button>'; };
-      var bald = function (x) { return x.bald ? ' · 🔜 erscheint ' + esc(baldTermin(x)[0]) : ''; };
+      var bald = function (x) { return x.bald ? ' · 📅 erscheint ' + esc(baldTermin(x)[0]) : ''; };
       var wartend = v.filter(function (x) { return !x.frei && !x.gewonnen; });
       var h = '';
       // ⏳ Wartet auf Freigabe – die eine Aufgabe, die regelmäßig ansteht
@@ -9816,7 +9816,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var mitSt = liste.filter(function (x) { return (Number(x.stimmen) || 0) > 0; }), ohneSt = liste.filter(function (x) { return !(Number(x.stimmen) || 0); });
       h += mitSt.map(zeileV).join('');
       if (ohneSt.length) h += '<details class="voohne"><summary class="vlink">Ohne Stimmen (' + ohneSt.length + ') ▾</summary>' + ohneSt.map(function (x) { return zeileV(x, 0); }).join('') + '</details>';
-      if (baldL.length) h += '<details class="voohne"><summary class="vlink">🔜 Demnächst (' + baldL.length + ') ▾</summary>' + baldL.map(function (x) {
+      if (baldL.length) h += '<details class="voohne"><summary class="vlink">📅 Erscheint bald (' + baldL.length + ') ▾</summary>' + baldL.map(function (x) {
         return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + platPill(x.plattform) + '</b><span class="leise">erscheint ' + esc(baldTermin(x)[0]) + ' · von ' + esc(x.von || '–') + '</span></div><span class="kzknoepfe"><details class="vomehr"><summary class="vlink" title="Weitere Aktionen">⋯</summary><div class="vomenu">' +
           PLAT_REIHE.filter(function (p) { return p !== x.plattform; }).map(function (p) { return '<button class="vlink" data-vakt="pl_' + p + '" data-vnr="' + x.id + '">🕹️ Plattform: ' + PLAT[p] + '</button>'; }).join('') +
           '<button class="vlink" data-vakt="sperren" data-vnr="' + x.id + '">🚫 Aus Voting nehmen</button>' + wechsel(x) + loesch(x) + '</div></details></span></div>';
