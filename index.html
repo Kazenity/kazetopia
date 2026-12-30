@@ -447,6 +447,13 @@ try { (function () { var d = new Date(), m = d.getMonth() + 1, t = d.getDate(); 
   .vleer { font-size: 12.5px; color: var(--grau); padding: 6px 2px; }
   .vgewaehlt { display: flex; align-items: center; gap: 12px; background: var(--flaeche); border: 1px solid var(--rosa); border-radius: 12px; padding: 8px 12px; }
   .vgewaehlt img { width: 42px; height: 56px; border-radius: 6px; object-fit: cover; } .vgewaehlt b { display: block; } .vgewaehlt span { font-size: 12px; color: var(--grau); }
+  .vwahl { display: grid; gap: 10px; margin-top: 8px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 12px; }
+  .vwahl > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .vwahl > div > span { font-size: 12.5px; color: var(--grau); min-width: 150px; }
+  .vwahl button { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--hell); background: transparent; border: 1px solid var(--rand); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+  .vwahl button:hover { border-color: var(--rosa); } .vwahl button.an { background: var(--rosa); border-color: var(--rosa); color: var(--dunkel, #1a0d16); }
+  .vwahl em { font-style: normal; font-size: 12px; color: var(--grau); }
+  .vtw.wunsch { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .vzeile.meins .vn b { color: var(--rosa); }
   .vn { min-width: 0; } .vn b { display: block; font-size: 14.5px; } .vn span { font-size: 11.5px; color: var(--grau); }
   .vzeile .vb { height: 5px; border-radius: 99px; background: var(--rand); margin: 6px 0 4px; overflow: hidden; } .vzeile .vb i { display: block; height: 100%; background: linear-gradient(90deg, var(--rosa2), var(--rosa)); border-radius: 99px; }
@@ -3030,13 +3037,32 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     });
     if (vote.suche.trim().length >= 2 && !vote.treffer.length) h = '<div class="vleer">Kein Spiel gefunden – prüf die Schreibweise.</div>';
     box.innerHTML = h;
-    Array.prototype.forEach.call(box.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { vote.wahl = vote.treffer[Number(b.getAttribute('data-tr'))]; vote.treffer = []; $('vinput').value = vote.wahl.name; box.innerHTML = '<div class="vgewaehlt"><img alt="" loading="lazy" src="' + esc(sicher(vote.wahl.cover)) + '"><div><b>' + esc(vote.wahl.name) + '</b><span>Bereit zum Vorschlagen</span></div></div>'; $('vsend').disabled = false; }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { vote.wahl = vote.treffer[Number(b.getAttribute('data-tr'))]; vote.treffer = []; $('vinput').value = vote.wahl.name; vote.wahlArt = vote.art === 'fun' ? 'fun' : 'story'; vote.wahlPlat = ''; vote.wahlPlats = null; wahlZeigen(); plattformenLaden(vote.wahl); }; });
+  }
+  // Nach der Spielwahl: Der Vorschlagende legt Kategorie und Plattform fest (Kaze bestätigt beim Freigeben)
+  function wahlZeigen() {
+    var box = $('vtreffer'), g = vote.wahl; if (!box || !g) return;
+    var plats = vote.wahlPlats, laedt = plats === null;
+    var liste = (plats && plats.length) ? PLAT_REIHE.filter(function (p) { return plats.indexOf(p) >= 0; }) : PLAT_REIHE;
+    if (!laedt && liste.length === 1) vote.wahlPlat = liste[0];
+    box.innerHTML = '<div class="vgewaehlt"><img alt="" loading="lazy" src="' + esc(sicher(g.cover)) + '"><div><b>' + esc(g.name) + '</b><span>' + (vote.wahlPlat ? 'Bereit zum Vorschlagen' : 'Wähl noch die Plattform') + '</span></div></div>' +
+      '<div class="vwahl"><div><span>Was für ein Spiel ist es?</span>' + VOTE_ARTEN.map(function (a) { return '<button type="button" data-wart="' + a[0] + '"' + (vote.wahlArt === a[0] ? ' class="an"' : '') + '>' + a[1] + '</button>'; }).join('') + '</div>' +
+      '<div><span>Wo soll Kaze es spielen?</span>' + (laedt ? '<em>Plattformen werden geladen …</em>' : liste.map(function (p) { return '<button type="button" data-wplat="' + p + '"' + (vote.wahlPlat === p ? ' class="an"' : '') + '>' + PLAT[p] + '</button>'; }).join('')) + '</div></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-wart]'), function (b) { b.onclick = function () { vote.wahlArt = b.getAttribute('data-wart'); wahlZeigen(); }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-wplat]'), function (b) { b.onclick = function () { vote.wahlPlat = b.getAttribute('data-wplat'); wahlZeigen(); }; });
+    if ($('vsend')) $('vsend').disabled = !vote.wahlPlat;
+  }
+  function plattformenLaden(g) {
+    sbFetch('/functions/v1/spielsuche?plattformen=1&id=' + encodeURIComponent(g.id)).then(function (r) { if (vote.wahl !== g) return; vote.wahlPlats = (r && r.plattformen) || []; wahlZeigen(); })
+      .catch(function () { if (vote.wahl !== g) return; vote.wahlPlats = []; wahlZeigen(); });
   }
   function vorschlagen() {
     var g = vote.wahl;
     if (!g) { vote.fehler = 'Bitte wähl ein Spiel aus der Liste aus.'; zeigen(); return; }
-    sFrisch().then(function () { return sbFetch('/rest/v1/vorschlaege', { method: 'POST', body: { spiel: String(g.name).slice(0, 60), spiel_id: String(g.id), cover: g.cover, art: vote.art === 'fun' ? 'fun' : 'story' } }); })
-      .then(function () { vote.wahl = null; vote.suche = ''; }).then(votingLaden).then(zeigen)
+    if (!vote.wahlPlat) { vote.fehler = 'Bitte wähl aus, auf welcher Plattform Kaze es spielen soll.'; zeigen(); return; }
+    var art = vote.wahlArt === 'fun' ? 'fun' : 'story';
+    sFrisch().then(function () { return sbFetch('/rest/v1/vorschlaege', { method: 'POST', body: { spiel: String(g.name).slice(0, 60), spiel_id: String(g.id), cover: g.cover, art: art, plattform: vote.wahlPlat } }); })
+      .then(function () { vote.wahl = null; vote.suche = ''; vote.wahlPlat = ''; vote.wahlPlats = null; }).then(votingLaden).then(zeigen)
       .catch(function (e) { vote.fehler = /3 offene/.test(e.message) ? 'Du hast schon 3 Vorschläge, die auf Freigabe warten.' : /schon vorgeschlagen|duplicate/.test(e.message) ? 'Dieses Spiel wurde schon vorgeschlagen.' : e.message; zeigen(); });
   }
   var VOTE_ARTEN = [['story', '🎮 Story-Games'], ['fun', '🎲 Variety']];
@@ -3109,7 +3135,7 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if (sitzung) {   // Suche oben (Idee von gojynku)
       h += '<div class="vneu"><input id="vinput" maxlength="60" placeholder="' + (fun ? 'Party-, Koop-, Simulator-Spiel … suchen' : 'Story-Game suchen und vorschlagen …') + '" autocomplete="off"><button id="vsend" disabled>Vorschlagen</button></div><div id="vtreffer" class="vtreffer"></div>';
       if (vote.folgt === false) h += '<div class="vhinweis">💜 Deine Stimme zählt, sobald du <a href="https://twitch.tv/kazenity" target="_blank" rel="noopener">Kaze auf Twitch folgst</a> – sie bleibt gespeichert. (Das merkt die Seite nach ein paar Stunden.)</div>';
-      if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎉' : ''); }).join(', ') + '</div>';
+      if (vote.offen.length) h += '<div class="vhinweis">⏳ Wartet auf Freigabe durch Kaze: ' + vote.offen.map(function (o) { return esc(o.spiel) + (o.art === 'fun' ? ' 🎲' : ''); }).join(', ') + '</div>';
     }
     if (plats.length >= 2) h += '<div class="unterreiter klein vplatz">' + ['alle'].concat(plats).map(function (p) { var n = p === 'alle' ? e.length : e.filter(function (x) { return x.plattform === p; }).length; return '<button data-vplat="' + p + '"' + (vote.plat === p ? ' class="aktiv"' : '') + '>' + (p === 'alle' ? 'Alle' : PLAT[p]) + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
     var neuHier = (voteNeuJetzt || []).filter(function (id) { return e.some(function (x) { return x.id === id; }); }).length;
@@ -3133,7 +3159,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
     if ($('vdel')) $('vdel').onclick = datenLoeschenFragen;
     if ($('vlogout')) $('vlogout').onclick = ausloggen;
     if ($('vsend')) $('vsend').onclick = vorschlagen;
-    if ($('vinput')) { $('vinput').oninput = function () { $('vsend').disabled = true; suchen(this.value); }; $('vinput').onkeydown = function (e) { if (e.key === 'Enter' && vote.wahl) vorschlagen(); }; }
+    if (vote.wahl && $('vtreffer') && $('vinput')) { $('vinput').value = vote.wahl.name; wahlZeigen(); }   // Auswahl bleibt beim Neuzeichnen erhalten
+    if ($('vinput')) { $('vinput').oninput = function () { $('vsend').disabled = true; suchen(this.value); }; $('vinput').onkeydown = function (e) { if (e.key === 'Enter' && vote.wahl && vote.wahlPlat) vorschlagen(); }; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-vote]'), function (b) { b.onclick = function () { abstimmen(Number(b.getAttribute('data-vote'))); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-vplat]'), function (b) { b.onclick = function () { vote.plat = b.getAttribute('data-vplat'); zeigen(); }; });
     spieleZeileEvents();
@@ -9791,8 +9818,8 @@ html.t-urushi .plankarte .pbg { filter: sepia(.5) saturate(.85) hue-rotate(-12de
       var wartend = v.filter(function (x) { return !x.frei && !x.gewonnen; });
       var h = '';
       // ⏳ Wartet auf Freigabe – die eine Aufgabe, die regelmäßig ansteht
-      if (wartend.length) h += '<div class="sbox vowarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Wartet auf Freigabe <span class="leise">· ' + wartend.length + '</span></h3><p class="leise">Freigeben mit der Plattform, auf der du es spielen würdest.</p>' + wartend.map(function (x) {
-        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + bald(x) + '</span></div><span class="kzknoepfe">' + PLAT_REIHE.map(function (p) { return '<button class="vtw" data-vakt="frei_' + p + '" data-vnr="' + x.id + '" title="Freigeben als ' + PLAT[p] + '-Spiel">✓ ' + PLAT[p] + '</button>'; }).join('') + wechsel(x) + loesch(x) + '</span></div>';
+      if (wartend.length) h += '<div class="sbox vowarte"><h3><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hourglass"/></svg></span>Wartet auf Freigabe <span class="leise">· ' + wartend.length + '</span></h3><p class="leise">Kategorie und Plattform hat der Vorschlagende gewählt (gold umrandet). Ein Klick gibt frei – oder wähl eine andere Plattform.</p>' + wartend.map(function (x) {
+        return '<div class="kzzeile vozeile">' + cov(x) + '<div class="kztext"><b>' + esc(x.spiel || '?') + katName(kat(x) === 'fun') + '</b><span class="leise">vorgeschlagen von ' + esc(x.von || '–') + (PLAT[x.plattform] ? ' · Wunsch: ' + PLAT[x.plattform] : '') + bald(x) + '</span></div><span class="kzknoepfe">' + PLAT_REIHE.map(function (p) { var w = x.plattform === p; return '<button class="vtw' + (w ? ' wunsch' : '') + '" data-vakt="frei_' + p + '" data-vnr="' + x.id + '" title="Freigeben als ' + PLAT[p] + '-Spiel' + (w ? ' (Wunsch des Vorschlagenden)' : '') + '">✓ ' + PLAT[p] + '</button>'; }).join('') + wechsel(x) + loesch(x) + '</span></div>';
       }).join('') + '</div>';
       // 🎮 / 🎉 Umschalter – immer nur eine Kategorie
       var zahl2 = function (a) { return v.filter(function (x) { return x.frei && !x.gewonnen && kat(x) === a; }).length; };
